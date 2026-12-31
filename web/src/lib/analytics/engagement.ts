@@ -1,4 +1,4 @@
-import { apiUrl } from '@linearbits/shared/api';
+import { serviceApiUrl } from '@/lib/network/apiServer';
 import { analyticsAllowed, subscribeConsent } from '@/lib/consent/consentStore';
 import { shouldDispatchToProvider } from '@/lib/analytics/runtimeConfig';
 import type { AnalyticsEvent, AnalyticsParams } from '@/lib/analytics/track';
@@ -130,7 +130,7 @@ function ensureIdentity(state: EngagementState): Promise<boolean> {
     };
     // The Vite dev server does not proxy /api (only the Google callback).
     // apiUrl is the pad API in local dev and this origin where Learn reverse-proxies it.
-    state.identityReady = fetch(apiUrl('/api/auth/guest'), {
+    state.identityReady = fetch(serviceApiUrl('core', '/api/auth/guest'), {
       method: 'POST',
       credentials: 'include',
     })
@@ -212,7 +212,7 @@ export function recordEngagement(
   if (!payload) return;
   const body = JSON.stringify(payload);
   const send = () =>
-    fetch(apiUrl('/api/engagement/events'), {
+    fetch(serviceApiUrl('core', '/api/engagement/events'), {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', 'X-Analytics-Consent': 'granted' },
@@ -267,7 +267,7 @@ export async function flushEngagementBatch(
     const chunk = state.pendingBatch.splice(0, MAX_BATCH_SIZE);
     const body = JSON.stringify({ events: chunk });
     const send = () =>
-      fetch(apiUrl('/api/engagement/events/batch'), {
+      fetch(serviceApiUrl('core', '/api/engagement/events/batch'), {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json', 'X-Analytics-Consent': 'granted' },

@@ -439,6 +439,7 @@ describe('GlobalSearchDialog', () => {
   });
 
   it('offers Jobs destinations only inside Jobs mode to viewers Jobs is open to', async () => {
+    vi.stubEnv('VITE_CORE_APP_URL', 'https://core.linearbits.test');
     window.history.replaceState(null, '', '/jobs/pipeline');
     jobsAccessState.allowed = false;
     const { unmount } = render(<GlobalSearchDialog open onClose={mocks.onClose} />);
@@ -455,12 +456,19 @@ describe('GlobalSearchDialog', () => {
       learnView.unmount();
 
       window.history.replaceState(null, '', '/jobs/pipeline');
-      render(<GlobalSearchDialog open onClose={mocks.onClose} />);
+      const jobsView = render(<GlobalSearchDialog open onClose={mocks.onClose} />);
       await typeQuery('job search');
       fireEvent.click(screen.getByText('Find tech jobs').closest('button')!);
       expect(workspaceNav.enterJobSearch).toHaveBeenCalledOnce();
       expect(mocks.onClose).toHaveBeenCalled();
+      jobsView.unmount();
+
+      vi.stubEnv('VITE_CORE_APP_URL', '');
+      render(<GlobalSearchDialog open onClose={mocks.onClose} />);
+      await typeQuery('job search');
+      expect(screen.queryByText('Find tech jobs')).toBeNull();
     } finally {
+      vi.unstubAllEnvs();
       jobsAccessState.allowed = false;
       window.history.replaceState(null, '', '/');
     }
@@ -1038,59 +1046,65 @@ describe('GlobalSearchDialog', () => {
   it('scopes commands, placeholders, client catalog, and server requests by active product mode', async () => {
     authState.signedIn = true;
     jobsAccessState.allowed = true;
+    vi.stubEnv('VITE_CORE_APP_URL', 'https://core.linearbits.test');
+    const assignSpy = vi.spyOn(window.location, 'assign').mockImplementation(() => {});
 
-    window.history.replaceState(null, '', '/erp/workspace');
-    serverState.hits = [
-      { kind: 'erp_invoice', id: 'inv-1', title: 'Invoice #1042', category: 'erp', score: 95 },
-      { kind: 'plan', id: 'plan-leak', title: 'Leaked Learn Sprint', score: 90 },
-      { kind: 'job_application', id: 'job-leak', title: 'Leaked Jobs Role', score: 90 },
-    ];
-    const erpView = render(<GlobalSearchDialog open onClose={mocks.onClose} />);
-    const erpInput = screen.getByRole('combobox', { name: 'Search' }) as HTMLInputElement;
-    expect(erpInput.placeholder).toContain('ERP');
-    expect(screen.queryByText('Open Practice')).toBeNull();
-    expect(screen.queryByText('Linear Jobs')).toBeNull();
-    await typeQuery('inv');
-    expect(await screen.findByText('Invoice #1042')).toBeTruthy();
-    expect(screen.queryByText('Leaked Learn Sprint')).toBeNull();
-    expect(screen.queryByText('Leaked Jobs Role')).toBeNull();
-    expect(searchServer).toHaveBeenLastCalledWith('inv', 20, expect.anything(), { scope: 'erp' });
-    await typeQuery('Two Sum');
-    expect(screen.queryByText('Two Sum')).toBeNull();
-    await typeQuery('settings');
-    fireEvent.click((await screen.findByText('Open settings')).closest('button')!);
-    expect(workspaceNav.navigateToAppUrl).toHaveBeenCalledWith('/erp/settings');
-    erpView.unmount();
+    try {
+      window.history.replaceState(null, '', '/erp/workspace');
+      serverState.hits = [
+        { kind: 'erp_invoice', id: 'inv-1', title: 'Invoice #1042', category: 'erp', score: 95 },
+        { kind: 'plan', id: 'plan-leak', title: 'Leaked Learn Sprint', score: 90 },
+        { kind: 'job_application', id: 'job-leak', title: 'Leaked Jobs Role', score: 90 },
+      ];
+      const erpView = render(<GlobalSearchDialog open onClose={mocks.onClose} />);
+      const erpInput = screen.getByRole('combobox', { name: 'Search' }) as HTMLInputElement;
+      expect(erpInput.placeholder).toContain('ERP');
+      expect(screen.queryByText('Open Practice')).toBeNull();
+      expect(screen.queryByText('Linear Jobs')).toBeNull();
+      await typeQuery('inv');
+      expect(await screen.findByText('Invoice #1042')).toBeTruthy();
+      expect(screen.queryByText('Leaked Learn Sprint')).toBeNull();
+      expect(screen.queryByText('Leaked Jobs Role')).toBeNull();
+      expect(searchServer).toHaveBeenLastCalledWith('inv', 20, expect.anything(), { scope: 'erp' });
+      await typeQuery('Two Sum');
+      expect(screen.queryByText('Two Sum')).toBeNull();
+      await typeQuery('settings');
+      fireEvent.click((await screen.findByText('Open settings')).closest('button')!);
+      expect(assignSpy).toHaveBeenCalledWith('https://core.linearbits.test/erp/settings');
+      erpView.unmount();
 
-    window.history.replaceState(null, '', '/jobs/pipeline');
-    serverState.hits = [
-      {
-        kind: 'job_application',
-        id: 'job-1',
-        title: 'Senior Systems Engineer',
-        category: 'jobs',
-        score: 95,
-      },
-      {
-        kind: 'erp_invoice',
-        id: 'inv-leak',
-        title: 'Leaked ERP Invoice',
-        category: 'erp',
-        score: 90,
-      },
-    ];
-    const jobsView = render(<GlobalSearchDialog open onClose={mocks.onClose} />);
-    const jobsInput = screen.getByRole('combobox', { name: 'Search' }) as HTMLInputElement;
-    expect(jobsInput.placeholder).toContain('jobs');
-    expect(screen.queryByText('Open Practice')).toBeNull();
-    await typeQuery('senior');
-    expect(await screen.findByText('Senior Systems Engineer')).toBeTruthy();
-    expect(screen.queryByText('Leaked ERP Invoice')).toBeNull();
-    expect(searchServer).toHaveBeenLastCalledWith('senior', 20, expect.anything(), {
-      scope: 'jobs',
-    });
-    jobsView.unmount();
-
-    window.history.replaceState(null, '', '/learn');
+      window.history.replaceState(null, '', '/jobs/pipeline');
+      serverState.hits = [
+        {
+          kind: 'job_application',
+          id: 'job-1',
+          title: 'Senior Systems Engineer',
+          category: 'jobs',
+          score: 95,
+        },
+        {
+          kind: 'erp_invoice',
+          id: 'inv-leak',
+          title: 'Leaked ERP Invoice',
+          category: 'erp',
+          score: 90,
+        },
+      ];
+      const jobsView = render(<GlobalSearchDialog open onClose={mocks.onClose} />);
+      const jobsInput = screen.getByRole('combobox', { name: 'Search' }) as HTMLInputElement;
+      expect(jobsInput.placeholder).toContain('jobs');
+      expect(screen.queryByText('Open Practice')).toBeNull();
+      await typeQuery('senior');
+      expect(await screen.findByText('Senior Systems Engineer')).toBeTruthy();
+      expect(screen.queryByText('Leaked ERP Invoice')).toBeNull();
+      expect(searchServer).toHaveBeenLastCalledWith('senior', 20, expect.anything(), {
+        scope: 'jobs',
+      });
+      jobsView.unmount();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+      window.history.replaceState(null, '', '/learn');
+    }
   });
 });

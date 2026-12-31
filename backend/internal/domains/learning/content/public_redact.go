@@ -178,11 +178,17 @@ func deleteJSONFields(m map[string]any, names ...string) {
 // keys and authored choice order removed, every other kind untouched. item is
 // not modified.
 func PublicLessonBody(item *ContentItem) json.RawMessage {
+	return PublicLessonBodyForViewer(item, "")
+}
+
+// PublicLessonBodyForViewer returns the learner-safe lesson body with quiz
+// question ordering bound to viewerID (matching the checkpoint endpoint).
+func PublicLessonBodyForViewer(item *ContentItem, viewerID string) json.RawMessage {
 	if item == nil {
 		return nil
 	}
 	cp := *item
-	redactItemLessonBodyForPublic(&cp, "")
+	redactItemLessonBodyForPublic(&cp, viewerID)
 	return cp.LessonBody
 }
 

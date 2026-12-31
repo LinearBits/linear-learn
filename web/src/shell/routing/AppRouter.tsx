@@ -1,6 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
-import { notifyRouterLocationChanged, registerRouterNavigate } from '@/lib/navigation/appRoute';
+import {
+  getAppBasePath,
+  notifyRouterLocationChanged,
+  registerRouterNavigate,
+} from '@/lib/navigation/appRoute';
 
 /**
  * Hands the router's `navigate` to `appRoute.ts` while it is mounted, so
@@ -36,8 +40,9 @@ function RouterSync() {
  * `react-router` off their boot graph.
  */
 export function AppRouter({ children }: { children: ReactNode }) {
+  const basename = getAppBasePath();
   return (
-    <BrowserRouter>
+    <BrowserRouter {...(basename ? { basename } : {})}>
       <RouterSync />
       {children}
     </BrowserRouter>

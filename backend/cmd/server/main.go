@@ -177,7 +177,7 @@ func buildHTTPHandler(
 			"scope":  logging.ScopeLearn,
 		})
 	})
-	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
+	readyHandler := func(w http.ResponseWriter, r *http.Request) {
 		if app == nil || app.db == nil || app.db.Pool() == nil {
 			httputil.WriteErrForRequest(w, r, http.StatusServiceUnavailable, "not_ready", "database unavailable")
 			return
@@ -192,12 +192,17 @@ func buildHTTPHandler(
 			"status": "ready",
 			"scope":  logging.ScopeLearn,
 		})
-	})
+	}
+	mux.HandleFunc("GET /readyz", readyHandler)
+	mux.HandleFunc("GET /api/health", readyHandler)
 	if app != nil {
 		app.register(mux)
 		if app.mediaStore != nil {
 			mediahttp.MountStore(mux, mediaCfg, app.mediaStore)
 		}
+	}
+	if spa := httputil.NewSPAHandler(strings.TrimSpace(os.Getenv("SPA_DIST_DIR")), "/__runner/", "/r/"); spa != nil {
+		mux.Handle("/", spa)
 	}
 
 	limiter := ratelimit.NewKeyed(globalRateBurst, globalRateWindow)

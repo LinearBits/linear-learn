@@ -1,4 +1,5 @@
 import { ArrowRightIcon, BriefcaseBusinessIcon, CheckCircle2Icon, LayersIcon } from 'lucide-react';
+import { coreAppHref } from '@/lib/appUrls';
 import { LandingLink, LandingSectionHeader } from '@/shell/landing/LandingPrimitives';
 import { useRevealOnScroll, useSpotlightGlow } from './useStudioMotion';
 
@@ -15,6 +16,7 @@ const ERP_MODULES = [
 
 function JobsSpotlightCard() {
   const spot = useSpotlightGlow();
+  const jobsHref = coreAppHref('/jobs/overview');
 
   return (
     <article
@@ -77,13 +79,15 @@ function JobsSpotlightCard() {
           <span className="text-xs text-foreground-lighter">
             Scout · Résumés · Pipeline · AI Apply
           </span>
-          <LandingLink
-            href="/jobs/overview"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--tint-sky)] hover:underline"
-          >
-            <span>Explore Linear Jobs</span>
-            <ArrowRightIcon className="size-4" aria-hidden="true" />
-          </LandingLink>
+          {jobsHref ? (
+            <LandingLink
+              href={jobsHref}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--tint-sky)] hover:underline"
+            >
+              <span>Explore Linear Jobs</span>
+              <ArrowRightIcon className="size-4" aria-hidden="true" />
+            </LandingLink>
+          ) : null}
         </div>
       </div>
     </article>
@@ -96,6 +100,7 @@ function cnStageSlot(idx: number): string {
 
 function ErpSpotlightCard() {
   const spot = useSpotlightGlow();
+  const erpHref = coreAppHref('/erp/site');
 
   return (
     <article
@@ -152,13 +157,15 @@ function ErpSpotlightCard() {
 
         <div className="flex items-center justify-between border-t border-border-muted pt-3.5">
           <span className="text-xs text-foreground-lighter">POS · Inventory · Finance · HR</span>
-          <LandingLink
-            href="/erp/site"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--tint-amber)] hover:underline"
-          >
-            <span>Explore Linear ERP</span>
-            <ArrowRightIcon className="size-4" aria-hidden="true" />
-          </LandingLink>
+          {erpHref ? (
+            <LandingLink
+              href={erpHref}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--tint-amber)] hover:underline"
+            >
+              <span>Explore Linear ERP</span>
+              <ArrowRightIcon className="size-4" aria-hidden="true" />
+            </LandingLink>
+          ) : null}
         </div>
       </div>
     </article>

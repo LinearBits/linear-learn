@@ -6,6 +6,128 @@
     <title>LinearBits Learn</title>
     <script>
       (function () {
+        var KEY = 'linear-pad:consent';
+        var GTM_ID = '__LINEAR_LEARN_GTM_ID__';
+        var GTM_ORIGIN = '';
+        var w = window;
+        w.dataLayer = w.dataLayer || [];
+        function gtag() {
+          w.dataLayer.push(arguments);
+        }
+        w.gtag = gtag;
+        gtag('consent', 'default', {
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          analytics_storage: 'denied',
+        });
+        gtag('set', 'ads_data_redaction', true);
+        var loaded = false;
+        function mayLoadGtm() {
+          if (!/^GTM-[A-Z0-9]+$/.test(GTM_ID)) return false;
+          if (!GTM_ORIGIN || location.origin !== GTM_ORIGIN) return false;
+          if (/^\/(?:admin|activate|redeem|reset-password)(?:\/|$)/.test(location.pathname))
+            return false;
+          return !/(?:^|[?&#])(access_token|refresh_token|id_token|[a-z_]*token|code)=/i.test(
+            location.search + '&' + location.hash,
+          );
+        }
+        function loadGtm() {
+          if (loaded) return;
+          loaded = true;
+          if (!decision || !decision.analytics)
+            w.dataLayer.push({
+              'gtm.blocklist': ['customScripts', 'html', 'customPixels', 'nonGoogleScripts'],
+            });
+          w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+          var first = document.getElementsByTagName('script')[0];
+          var tag = document.createElement('script');
+          tag.async = true;
+          tag.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM_ID;
+          first.parentNode.insertBefore(tag, first);
+        }
+        function apply(analytics) {
+          gtag('consent', 'update', {
+            analytics_storage: analytics ? 'granted' : 'denied',
+            ad_storage: analytics ? 'granted' : 'denied',
+            ad_user_data: analytics ? 'granted' : 'denied',
+            ad_personalization: 'denied',
+          });
+          if (analytics && mayLoadGtm()) loadGtm();
+        }
+        function syncConsentChrome() {
+          var visible = !decision && !/^\/(?:admin|erp)(?:\/|$)/.test(location.pathname);
+          document.documentElement.setAttribute('data-consent-visible', visible ? 'true' : 'false');
+        }
+        var REVEAL_MS = 60000;
+        function revealConsent(now) {
+          if (now) {
+            document.documentElement.setAttribute('data-consent-due', '');
+            return;
+          }
+          w.setTimeout(function () {
+            document.documentElement.setAttribute('data-consent-due', '');
+          }, REVEAL_MS);
+        }
+        var decision = null;
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.v === 1 && typeof parsed.analytics === 'boolean')
+              decision = parsed;
+          }
+        } catch (_e) {}
+        if (decision) apply(!!decision.analytics);
+        if (mayLoadGtm()) loadGtm();
+        syncConsentChrome();
+        revealConsent(false);
+        w.__lpConsent = {
+          get: function () {
+            return decision;
+          },
+          set: function (analytics) {
+            decision = { v: 1, analytics: !!analytics, ts: Date.now() };
+            try {
+              localStorage.setItem(KEY, JSON.stringify(decision));
+            } catch (_e) {}
+            apply(!!analytics);
+            syncConsentChrome();
+            w.dispatchEvent(new Event('linear-pad:consent-storage'));
+            return decision;
+          },
+          clear: function () {
+            decision = null;
+            try {
+              localStorage.removeItem(KEY);
+            } catch (_e) {}
+            gtag('consent', 'update', {
+              analytics_storage: 'denied',
+              ad_storage: 'denied',
+              ad_user_data: 'denied',
+              ad_personalization: 'denied',
+            });
+            syncConsentChrome();
+            revealConsent(true);
+            w.dispatchEvent(new Event('linear-pad:consent-storage'));
+          },
+        };
+        w.addEventListener('storage', function (event) {
+          if (event.key !== KEY) return;
+          var next = null;
+          try {
+            var parsed = event.newValue ? JSON.parse(event.newValue) : null;
+            if (parsed && parsed.v === 1 && typeof parsed.analytics === 'boolean') next = parsed;
+          } catch (_e) {}
+          decision = next;
+          apply(!!(decision && decision.analytics));
+          syncConsentChrome();
+          w.dispatchEvent(new Event('linear-pad:consent-storage'));
+        });
+      })();
+    </script>
+    <script>
+      (function () {
         try {
           var mode = localStorage.getItem('linear-pad:theme') || localStorage.getItem('linearbits:theme');
           var root = document.documentElement;
@@ -16,8 +138,10 @@
     </script>
   </head>
   <body>
+    <div id="consent-root" class="ph-no-capture" data-analytics-sensitive="true">
+      <div id="consent-react-root"></div>
+    </div>
     <div id="root"></div>
-    <div id="consent-react-root"></div>
     <script type="module" src="/src/standaloneMain.tsx"></script>
   </body>
 </html>

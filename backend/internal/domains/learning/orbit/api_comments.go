@@ -259,8 +259,12 @@ func (h *Handler) handleDeleteComment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !own {
-		audit.Record(ctx, h.audit, p, r, "orbit.comment.delete", "orbit_comments", id,
-			"removed a learner comment on "+existing.EntityType+" "+existing.EntityID)
+		summary := "removed a learner comment on " + existing.EntityType + " " + existing.EntityID
+		if h.auditLogger != nil {
+			h.auditLogger.RecordAudit(ctx, p, r, "orbit.comment.delete", id, summary)
+		} else {
+			audit.Record(ctx, h.audit, p, r, "orbit.comment.delete", "orbit_comments", id, summary)
+		}
 	}
 	w.WriteHeader(http.StatusNoContent)
 }

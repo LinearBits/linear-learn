@@ -92,6 +92,16 @@ func (s *memoryCoachThreadStore) DeleteAICoachThread(_ context.Context, _, threa
 	return true, nil
 }
 
+func (s *memoryCoachThreadStore) ClaimPendingAICoachConfirmation(_ context.Context, _, threadID, toolCallID string) (*LearningAIPendingToolConfirmation, bool, error) {
+	t, ok := s.threads[threadID]
+	if !ok || t.PendingConfirmation == nil || strings.TrimSpace(toolCallID) == "" || t.PendingConfirmation.ToolCallID != toolCallID {
+		return nil, false, nil
+	}
+	cp := *t.PendingConfirmation
+	t.PendingConfirmation = nil
+	return &cp, true, nil
+}
+
 func (s *memoryCoachThreadStore) AppendAICoachMessages(_ context.Context, _, threadID string, msgs []AICoachMessageInput, pending *LearningAIPendingToolConfirmation, setPending bool, autoTitle string) ([]AICoachMessage, *AICoachThread, error) {
 	t, ok := s.threads[threadID]
 	if !ok {
@@ -296,5 +306,74 @@ func TestAICoachConfirmClosesSiblingsGuardsNilMCPAndRejectsResourceTamper(t *tes
 	mux.ServeHTTP(metaRec, httptest.NewRequest(http.MethodPost, "/api/ai-coach/threads", strings.NewReader(`{"contextKind":"learn","contextMeta":`+bigMeta+`}`)))
 	if metaRec.Code != http.StatusBadRequest {
 		t.Fatalf("expected 400 on oversized contextMeta, got %d %s", metaRec.Code, metaRec.Body.String())
+	}
+}
+
+type countingCoachMCPBridge struct {
+	stubAIMCPBridge
+	execCalls int
+}
+
+func (b *countingCoachMCPBridge) ExecuteCoachTool(ctx context.Context, owner *identitykit.Profile, src, name string, args map[string]any, confirmed bool) (LearningAIMCPCallResult, error) {
+	b.execCalls++
+	return b.stubAIMCPBridge.ExecuteCoachTool(ctx, owner, src, name, args, confirmed)
+}
+
+func TestAICoachConfirmRequiresToolCallIDAndClaimsAtomically(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"choices":[{"message":{"content":"Confirmed."}}]}`)
+	}))
+	defer srv.Close()
+
+	t.Setenv("OPENAI_BASE_URL", srv.URL)
+	client := resumeopenai.NewClientWithKey("sk-test")
+	store := newMemoryCoachThreadStore()
+	owner := &identitykit.Profile{ID: "11111111-1111-4111-8111-111111111111", IsAnonymous: false}
+	h := newAIEnabledHandler(store, coachingTestAuth{profile: owner})
+	h.ConfigureAI(nil, nil, client, 20)
+	bridge := &countingCoachMCPBridge{}
+	h.ConfigureAIMCP(bridge)
+	mux := http.NewServeMux()
+	h.RegisterCoachChat(mux)
+
+	thread, _ := store.CreateAICoachThread(context.Background(), owner.ID, "Confirm guard", "learn", nil, nil)
+	_, _, _ = store.AppendAICoachMessages(context.Background(), owner.ID, thread.ID, []AICoachMessageInput{
+		{Role: "user", Content: "create plan"},
+	}, &LearningAIPendingToolConfirmation{
+		Kind: "tool", ToolCallID: "call_expected", Source: "internal", ServerName: "LinearBits",
+		Name: "create_study_plan", QualifiedName: "linearbits_learn__create_study_plan", Arguments: json.RawMessage(`{"title":"Graphs"}`),
+	}, true, "")
+
+	for _, body := range []string{
+		`{"threadId":"` + thread.ID + `","approved":true}`,
+		`{"threadId":"` + thread.ID + `","approved":true,"toolCallId":"wrong_id"}`,
+	} {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/ai-coach/confirm", strings.NewReader(body)))
+		if rec.Code != http.StatusConflict {
+			t.Fatalf("body=%s status=%d want 409", body, rec.Code)
+		}
+	}
+	if bridge.execCalls != 0 {
+		t.Fatalf("tool executed on invalid/missing toolCallId: %d times", bridge.execCalls)
+	}
+
+	okRec := httptest.NewRecorder()
+	mux.ServeHTTP(okRec, httptest.NewRequest(http.MethodPost, "/api/ai-coach/confirm", strings.NewReader(`{"threadId":"`+thread.ID+`","approved":true,"toolCallId":"call_expected"}`)))
+	if okRec.Code != http.StatusOK {
+		t.Fatalf("valid confirm status=%d want 200 body=%s", okRec.Code, okRec.Body.String())
+	}
+	if bridge.execCalls != 1 {
+		t.Fatalf("expected tool exec once, got %d", bridge.execCalls)
+	}
+
+	replayRec := httptest.NewRecorder()
+	mux.ServeHTTP(replayRec, httptest.NewRequest(http.MethodPost, "/api/ai-coach/confirm", strings.NewReader(`{"threadId":"`+thread.ID+`","approved":true,"toolCallId":"call_expected"}`)))
+	if replayRec.Code != http.StatusConflict {
+		t.Fatalf("replayed confirm status=%d want 409 body=%s", replayRec.Code, replayRec.Body.String())
+	}
+	if bridge.execCalls != 1 {
+		t.Fatalf("replayed confirm executed tool again: %d", bridge.execCalls)
 	}
 }

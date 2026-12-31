@@ -310,6 +310,25 @@ func TestTechPrepValidationRejectsBadPayloads(t *testing.T) {
 	}
 }
 
+func TestTechPrepSkillStateGatesIncidentsSolvedToPro(t *testing.T) {
+	store := newFakeTechPrepStore()
+	free := memoryRoomBookAuth{profile: &identitykit.Profile{
+		ID: "11111111-1111-4111-8111-111111111111", PlanID: "free",
+	}}
+	mux := techPrepMux(store, free)
+
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/api/learning/tech-prep/skills/react", bytes.NewBufferString(`{"mastery":"studying","incidentsSolved":1}`)))
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("free incidentsSolved=1 status=%d want 403 body=%s", rec.Code, rec.Body.String())
+	}
+	rec = httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/api/learning/tech-prep/skills/react", bytes.NewBufferString(`{"mastery":"studying","incidentsSolved":0,"notes":"ok"}`)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("free incidentsSolved=0 status=%d want 200 body=%s", rec.Code, rec.Body.String())
+	}
+}
+
 func TestToggleTechPrepQuestionSyncsPracticedIDs(t *testing.T) {
 	store := newFakeTechPrepStore()
 	pro := memoryRoomBookAuth{profile: &identitykit.Profile{

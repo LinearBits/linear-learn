@@ -1,7 +1,7 @@
 import { safeLocal } from '@/lib/persistence/safeStorage';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { queryClient } from '@/platform/api/query/queryClient';
+import { useAppRuntime } from '@/lib/runtime/RuntimeContext';
 import { useExtensionViewerAccess } from '@/hooks/useExtensionViewerAccess';
 import { canAccessExtension } from '@/lib/extensions/access';
 import type { ActiveProductMode } from '@/lib/navigation/productMode';
@@ -113,6 +113,7 @@ function extensionOwnerMatchesMode(owner: string, mode: ActiveProductMode): bool
 }
 
 export function useNotificationSources(open: boolean, mode: ActiveProductMode = 'learn') {
+  const runtime = useAppRuntime();
   const extensionAccess = useExtensionViewerAccess();
 
   const moduleNotificationsQuery = useQuery<readonly GatedNotification[]>(
@@ -127,7 +128,7 @@ export function useNotificationSources(open: boolean, mode: ActiveProductMode = 
       enabled: open,
       staleTime: Infinity,
     },
-    queryClient,
+    runtime.queryClient,
   );
 
   const serverSourcesQuery = useQuery<NotificationSourceSpec[]>(
@@ -141,7 +142,7 @@ export function useNotificationSources(open: boolean, mode: ActiveProductMode = 
       enabled: open && typeof fetchNotificationSources === 'function',
       staleTime: Infinity,
     },
-    queryClient,
+    runtime.queryClient,
   );
 
   const moduleNotifications = moduleNotificationsQuery.data ?? EMPTY_MODULE_NOTIFICATIONS;

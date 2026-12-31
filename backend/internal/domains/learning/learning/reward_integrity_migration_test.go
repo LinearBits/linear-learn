@@ -96,6 +96,7 @@ func TestRewardEvidenceRejectsClientReportedWork(t *testing.T) {
 		"from learn.problem_submissions s",
 		"a.kind = 'recall' and a.correct",
 		`{"typealong_run",`,
+		"limit 2000",
 	} {
 		if strings.Contains(src, banned) {
 			t.Errorf("reward evidence contains client-reported predicate %q", banned)
@@ -105,7 +106,6 @@ func TestRewardEvidenceRejectsClientReportedWork(t *testing.T) {
 		"trusted_attempts as (",
 		"publishedReads(evidence.reads, readingIDs, day)",
 		"r.catalog.PublishedReadingIDsAll",
-		"limit 2000",
 	} {
 		if !strings.Contains(src, required) {
 			t.Errorf("reward evidence is missing trust gate %q", required)

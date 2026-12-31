@@ -4,7 +4,7 @@ import {
   isServerFailureStatus,
   requestSignal,
 } from '@linearbits/shared/api';
-import { apiServerHttpBase } from '@/lib/network/apiServer';
+import { serviceApiHttpBase } from '@/lib/network/apiServer';
 import { publishSessionUnauthorized } from '@/lib/session/sessionSignal';
 
 export type AiCoachContextKind = 'general' | 'learn' | 'jobs' | 'erp' | 'workspace';
@@ -124,7 +124,7 @@ export type AiCoachStreamEvent =
   | { type: 'error'; error: string };
 
 function apiUrl(path: string): string {
-  const base = apiServerHttpBase().replace(/\/+$/, '');
+  const base = serviceApiHttpBase('learn').replace(/\/+$/, '');
   return `${base}${path}`;
 }
 

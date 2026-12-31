@@ -5,6 +5,8 @@ import (
 	"errors"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+
 	"github.com/LinearBits/linear-learn/internal/platform/database"
 )
 
@@ -61,16 +63,27 @@ func (r *Repository) UseStreakFreeze(ctx context.Context, profileID string, free
 	if err != nil {
 		return err
 	}
+	if r.profiles == nil {
+		return errors.New("learning profile port not configured")
+	}
+	profileExists, err := r.profiles.NonAnonymousProfileExists(ctx, profileID)
+	if err != nil {
+		return err
+	}
+	if !profileExists {
+		return pgx.ErrNoRows
+	}
 	tx, err := r.db.Pool().Begin(ctx)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
-	if r.profiles == nil {
-		return errors.New("learning profile port not configured")
-	}
-	if _, err := r.profiles.LockProfileIDTx(ctx, tx, profileID); err != nil {
+	found, err := r.profiles.LockProfileIDTx(ctx, tx, profileID)
+	if err != nil {
 		return err
+	}
+	if !found {
+		return pgx.ErrNoRows
 	}
 	day := utcDay(freezeDate)
 	var exists bool

@@ -42,8 +42,9 @@ func (h *Handler) handleAddFriend(w http.ResponseWriter, r *http.Request) {
 		FriendProfileID string `json:"friend_profile_id"`
 		Status          string `json:"status"`
 	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxGameRequestBody)
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-		httputil.WriteErr(w, http.StatusBadRequest, "invalid json")
+		httputil.WriteDecodeErr(w, err, "invalid json", "request too large")
 		return
 	}
 	fid, err := database.ParseUUID(strings.TrimSpace(body.FriendProfileID))

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { apiUrl, parseJsonText, requestAbortScope } from '@linearbits/shared/api/request';
+import { parseJsonText, requestAbortScope } from '@linearbits/shared/api/request';
+import { serviceApiUrl } from '@/lib/network/apiServer';
 import { useAppRuntime } from '@/lib/runtime/RuntimeContext';
 
 export type ErpRuntimeOfflineReason = 'disabled' | 'not-mounted';
@@ -24,7 +25,7 @@ async function readStatus(
 ): Promise<{ readonly status: number; readonly body: StatusBody | null }> {
   const scope = requestAbortScope(signal);
   try {
-    const res = await fetch(apiUrl('/api/erp/status'), {
+    const res = await fetch(serviceApiUrl('core', '/api/erp/status'), {
       headers: { Accept: 'application/json' },
       credentials: 'include',
       signal: scope.signal,

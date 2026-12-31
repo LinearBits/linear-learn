@@ -12,7 +12,9 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { useAppPathname, useAppSearch } from '@/lib/navigation/useAppLocation';
-import { queryClient } from '@/platform/api/query/queryClient';
+import type { AppRuntime } from '@/lib/runtime/appRuntimeTypes';
+import { currentAppRuntime } from '@/lib/runtime/currentAppRuntime';
+import { useAppRuntime } from '@/lib/runtime/RuntimeContext';
 import { useAuthOptional } from '@/platform/session/authContext';
 import { humanizeRequestError } from '@/shell/auth/humanizeRequestError';
 import {
@@ -50,8 +52,8 @@ export {
 
 const AI_KEY_QUERY_PREFIX = ['account', 'ai-key-configured'] as const;
 
-export function resetAiKeyNudgeCache(): void {
-  queryClient.removeQueries({ queryKey: AI_KEY_QUERY_PREFIX });
+export function resetAiKeyNudgeCache(runtime: AppRuntime = currentAppRuntime()): void {
+  runtime.queryClient.removeQueries({ queryKey: AI_KEY_QUERY_PREFIX });
 }
 
 async function fetchUserHasAiKey(): Promise<boolean> {
@@ -71,6 +73,7 @@ export function AiKeyNudgePopover({
   /** Optional pathname override for deterministic tests. */
   pathnameOverride?: string;
 } = {}) {
+  const runtime = useAppRuntime();
   const auth = useAuthOptional();
   const userId = auth && !auth.isAnonymous && !auth.loading ? (auth.userId ?? '') : '';
   const identityEpoch = auth?.identityEpoch ?? 0;
@@ -93,7 +96,7 @@ export function AiKeyNudgePopover({
       staleTime: Infinity,
       queryFn: async () => fetchUserHasAiKey(),
     },
-    queryClient,
+    runtime.queryClient,
   );
   const hasKey = accountKey ? (aiKeyQuery.data ?? null) : null;
   const [view, setView] = useState<'prompt' | 'connect' | 'done'>('prompt');
@@ -154,13 +157,13 @@ export function AiKeyNudgePopover({
   useEffect(() => {
     if (typeof window === 'undefined' || !accountKey) return;
     const onChanged = () => {
-      void queryClient.invalidateQueries({ queryKey: [...AI_KEY_QUERY_PREFIX, accountKey] });
+      void runtime.queryClient.invalidateQueries({ queryKey: [...AI_KEY_QUERY_PREFIX, accountKey] });
     };
     window.addEventListener(AI_PROVIDER_CHANGED_EVENT, onChanged);
     return () => {
       window.removeEventListener(AI_PROVIDER_CHANGED_EVENT, onChanged);
     };
-  }, [accountKey]);
+  }, [accountKey, runtime]);
 
   useEffect(() => {
     if (view === 'connect') {
@@ -185,8 +188,11 @@ export function AiKeyNudgePopover({
     const detected = detectProviderFromKey(cleaned);
     if (detected && detected !== providerId) {
       setProviderId(detected);
-      const label = AI_PROVIDER_CATALOG.find((p) => p.id === detected)?.label ?? detected;
-      setSwitchNote(`Detected ${label} key.`);
+      setModel('');
+      setBaseUrl('');
+      setLabel('');
+      const detectedLabel = AI_PROVIDER_CATALOG.find((p) => p.id === detected)?.label ?? detected;
+      setSwitchNote(`Detected ${detectedLabel} key.`);
     } else {
       setSwitchNote('');
     }
@@ -225,7 +231,7 @@ export function AiKeyNudgePopover({
       }
       setApiKey('');
       setView('done');
-      queryClient.setQueryData([...AI_KEY_QUERY_PREFIX, accountKey], true);
+      runtime.queryClient.setQueryData([...AI_KEY_QUERY_PREFIX, accountKey], true);
       if (hideTimerRef.current !== null) window.clearTimeout(hideTimerRef.current);
       hideTimerRef.current = window.setTimeout(() => setView('prompt'), 1800);
     } catch (err) {

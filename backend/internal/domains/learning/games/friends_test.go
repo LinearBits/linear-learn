@@ -84,3 +84,35 @@ func TestAcceptFriendRejectsMalformedRequesterID(t *testing.T) {
 		t.Fatal("a malformed requester id reached the store")
 	}
 }
+
+func TestGamesBodySizeLimitsReturn413(t *testing.T) {
+	me := "11111111-1111-4111-8111-111111111111"
+	store := &fakeStore{}
+	h := NewHandler(store, fakeAuth{profile: &identitykit.Profile{ID: me}})
+	makeOversized := func(limit int) string {
+		buf := make([]byte, limit+1024)
+		for i := range buf {
+			buf[i] = 'a'
+		}
+		return `{"pad":"` + string(buf) + `"}`
+	}
+
+	cases := []struct {
+		method string
+		path   string
+		limit  int
+	}{
+		{http.MethodPost, "/api/matches", maxGamePayloadBody},
+		{http.MethodPost, "/api/friends", maxGameRequestBody},
+		{http.MethodPut, "/api/rooms/ABCD", maxGamePayloadBody},
+		{http.MethodPost, "/api/daily-challenge/score", maxGameRequestBody},
+	}
+	for _, tc := range cases {
+		t.Run(tc.method+" "+tc.path, func(t *testing.T) {
+			rec := serveGames(t, h, tc.method, tc.path, makeOversized(tc.limit))
+			if rec.Code != http.StatusRequestEntityTooLarge {
+				t.Fatalf("status = %d, want 413: %s", rec.Code, rec.Body.String())
+			}
+		})
+	}
+}

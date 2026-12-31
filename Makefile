@@ -12,4 +12,8 @@ build:
 	GOWORK=off go -C backend build ./cmd/server ./cmd/migrate
 
 check: vet test build
-	@[ -f web/package.json ] && npm --prefix web run typecheck && npm --prefix web run build || true
+	if [ -f web/package.json ] && [ -d web/node_modules ]; then \
+		npm --prefix web run typecheck && \
+		npm --prefix web run test:standalone && \
+		npm --prefix web run build; \
+	fi

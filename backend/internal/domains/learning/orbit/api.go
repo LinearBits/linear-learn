@@ -1,6 +1,7 @@
 package orbit
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -21,13 +22,19 @@ import (
 // Authenticator resolves the (optional) signed-in viewer.
 type Authenticator = identitykit.Authenticator
 
+// AuditLogger records privileged orbit moderation actions via Core audit ports.
+type AuditLogger interface {
+	RecordAudit(ctx context.Context, actor *identitykit.Profile, r *http.Request, action, recordID, summary string)
+}
+
 // Handler serves the orbit read and the account-only writes.
 type Handler struct {
-	repo  Store
-	auth  Authenticator
-	flags featureflags.Gate
-	audit auditExecutor
-	now   func() time.Time
+	repo        Store
+	auth        Authenticator
+	flags       featureflags.Gate
+	audit       auditExecutor
+	auditLogger AuditLogger
+	now         func() time.Time
 }
 
 // HandlerOption configures optional dependencies on an orbit Handler.
@@ -41,6 +48,11 @@ func WithFeatureGate(flags featureflags.Gate) HandlerOption {
 // WithAuditExecutor turns on the admin audit trail for moderator deletes.
 func WithAuditExecutor(exec auditExecutor) HandlerOption {
 	return func(h *Handler) { h.audit = exec }
+}
+
+// WithAuditLogger attaches a Core-backed audit logger for moderator deletes.
+func WithAuditLogger(logger AuditLogger) HandlerOption {
+	return func(h *Handler) { h.auditLogger = logger }
 }
 
 func NewHandler(repo Store, auth Authenticator, opts ...HandlerOption) *Handler {

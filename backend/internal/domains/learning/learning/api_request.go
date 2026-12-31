@@ -53,16 +53,25 @@ func writeDecodeError(w http.ResponseWriter, err error) {
 	httputil.WriteErr(w, http.StatusBadRequest, "invalid json")
 }
 
-func requiredLearningID(w http.ResponseWriter, raw, field string) (string, bool) {
+// ValidateLearningID validates a learning identifier using the same bounds and
+// UTF-8 checks as requiredLearningID. Returns the trimmed ID or an error message.
+func ValidateLearningID(raw, field string) (string, string) {
 	id := strings.TrimSpace(raw)
 	if id == "" {
-		httputil.WriteErr(w, http.StatusBadRequest, field+" required")
-		return "", false
+		return "", field + " required"
 	}
 	// Path and query values arrive percent-decoded and may be invalid UTF-8,
 	// which Postgres refuses as a text parameter: that was a 500, not a 400.
 	if len(id) > maxLearningID || strings.ContainsRune(id, 0) || !utf8.ValidString(id) {
-		httputil.WriteErr(w, http.StatusBadRequest, "invalid "+field)
+		return "", "invalid " + field
+	}
+	return id, ""
+}
+
+func requiredLearningID(w http.ResponseWriter, raw, field string) (string, bool) {
+	id, msg := ValidateLearningID(raw, field)
+	if msg != "" {
+		httputil.WriteErr(w, http.StatusBadRequest, msg)
 		return "", false
 	}
 	return id, true

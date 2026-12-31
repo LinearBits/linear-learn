@@ -200,9 +200,9 @@ export function Library() {
                 <LayersIcon size={14} aria-hidden="true" />
                 Simulator Stack ({SIMULATOR_STACK.length})
               </button>
-              {canAuthor ? (
+              {canAuthor && studioArticlesHref() ? (
                 <a
-                  href={studioArticlesHref()}
+                  href={studioArticlesHref()!}
                   className="article-studio__rail-action"
                   data-tone="author"
                 >

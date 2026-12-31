@@ -287,10 +287,10 @@ export function ArticlesLanding() {
               <LibraryIcon size={14} aria-hidden="true" />
               <span>Full library</span>
             </a>
-            {canAuthor ? (
+            {canAuthor && studioArticlesHref() ? (
               <a
                 className="article-landing__btn article-landing__btn--accent"
-                href={studioArticlesHref()}
+                href={studioArticlesHref()!}
               >
                 <PenSquareIcon size={14} aria-hidden="true" />
                 <span>Write in Studio</span>

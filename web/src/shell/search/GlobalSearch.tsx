@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { LoadingLine } from '@linearbits/design/ui/ChromePolish';
-import { queryClient } from '@/platform/api/query/queryClient';
 import { cn } from '@/lib/utils/cn';
 import { chromeText } from '@/shell/chromeUi';
 import { SearchCategoryFilter, matchesSearchScope, type SearchScope } from './SearchCategoryFilter';
@@ -197,6 +196,7 @@ export function GlobalSearchDialog({
   );
 
   const serverAudience = audienceKey;
+  const runtime = useAppRuntime();
   const canSearchAccount = serverAudience !== 'guest' && !authLoading;
   const query = q.trim();
   const serverQuery = debouncedQ.trim();
@@ -215,7 +215,7 @@ export function GlobalSearchDialog({
       staleTime: 0,
       gcTime: 0,
     },
-    queryClient,
+    runtime.queryClient,
   );
   const serverLoading =
     open &&
@@ -356,7 +356,6 @@ export function GlobalSearchDialog({
   // Live snapshot, not the store proxy: the sections memo below reads catalog
   // items (recents, lock hints) and must recompute when the API catalog lands.
   const catalog = useLiveCatalog();
-  const runtime = useAppRuntime();
   const extra = useMemo(() => allCommands.map(commandToSearchDoc), [allCommands]);
   // Recents / default actions stay instant. A non-empty box uses the debounced
   // string, and the memo below keys on this value alone so mid-word keystrokes

@@ -1,19 +1,71 @@
-name: check
+name: Check
 
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  backend:
+  host:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      revision: ${{ steps.host.outputs.revision }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - name: Resolve the matching LinearBits revision
+        id: host
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          repo=https://github.com/LinearBits/linear-bits.git
+          revision=
+          if [ -n "$HEAD_REF" ]; then
+            revision=$(git ls-remote "$repo" "refs/heads/$HEAD_REF" | cut -f1)
+          fi
+          if [ -z "$revision" ]; then
+            revision=$(git ls-remote "$repo" refs/heads/main | cut -f1)
+          fi
+          test -n "$revision"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+
+  check-backend:
+    needs: host
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          go-version: "1.26"
-      - run: GOPROXY=off GOWORK=off go -C backend vet ./...
-      - run: GOPROXY=off GOWORK=off go -C backend test -short -count=1 ./...
-      - run: GOPROXY=off GOWORK=off go -C backend build ./cmd/server ./cmd/migrate
+          path: linear-learn
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: LinearBits/linear-bits
+          ref: ${{ needs.host.outputs.revision }}
+          path: linear-bits
+          sparse-checkout: backend
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: linear-learn/backend/go.mod
+          cache-dependency-path: linear-learn/backend/go.sum
+      - working-directory: linear-learn/backend
+        env:
+          GOWORK: 'off'
+        run: |
+          go vet ./...
+          go test -short -count=1 ./...
+          go build ./cmd/server ./cmd/migrate
+      - working-directory: linear-learn/extensions/study-journal/backend
+        env:
+          GOWORK: 'off'
+        run: |
+          go vet ./...
+          go test -count=1 ./...

@@ -957,3 +957,36 @@ func TestWritesToAnEntityTheCatalogDoesNotShowAreRefused(t *testing.T) {
 		t.Fatalf("reaction on a catalog item: status=%d body=%s", rr.Code, rr.Body.String())
 	}
 }
+
+type recordingAuditLogger struct {
+	action   string
+	recordID string
+	summary  string
+}
+
+func (a *recordingAuditLogger) RecordAudit(_ context.Context, _ *identitykit.Profile, _ *http.Request, action, recordID, summary string) {
+	a.action, a.recordID, a.summary = action, recordID, summary
+}
+
+func TestModeratorDeleteUsesAuditLogger(t *testing.T) {
+	store := newMemStore()
+	posted := serve(t, handler(store, ada()), http.MethodPost, "/api/orbit/item/"+itemID+"/comments", map[string]any{
+		"body": "moderate me",
+	})
+	if posted.Code != http.StatusCreated {
+		t.Fatalf("post comment: %d %s", posted.Code, posted.Body.String())
+	}
+	var created createCommentResponse
+	if err := json.Unmarshal(posted.Body.Bytes(), &created); err != nil {
+		t.Fatal(err)
+	}
+	logger := &recordingAuditLogger{}
+	h := NewHandler(store, stubAuth{p: moderator()}, WithFeatureGate(featureflags.StaticGate{featureflags.Orbit: true}), WithAuditLogger(logger))
+	del := serve(t, h, http.MethodDelete, "/api/orbit/comments/"+created.Comment.ID, nil)
+	if del.Code != http.StatusNoContent {
+		t.Fatalf("moderator delete: %d %s", del.Code, del.Body.String())
+	}
+	if logger.action != "orbit.comment.delete" || logger.recordID != created.Comment.ID {
+		t.Fatalf("unexpected audit record: %+v", logger)
+	}
+}

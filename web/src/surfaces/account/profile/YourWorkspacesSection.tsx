@@ -13,6 +13,7 @@ import { useAppRuntime } from '@/lib/runtime/RuntimeContext';
 import { cn } from '@/lib/utils/cn';
 import { plural } from '@/lib/utils/plural';
 import { focusRing } from '@linearbits/design/ui/typography';
+import { coreAppHref } from '@/lib/appUrls';
 import { navigateToAppUrl } from '@/lib/navigation/appRoute';
 import { jobsLink } from '@/lib/navigation/jobsRoute';
 import { resolveProfileOriginMode, type ActiveProductMode } from '@/lib/navigation/productMode';
@@ -48,7 +49,8 @@ function AppLink({
       return;
     }
     event.preventDefault();
-    navigateToAppUrl(href);
+    if (/^https?:\/\//i.test(href)) window.location.assign(href);
+    else navigateToAppUrl(href);
   };
   return (
     <a href={href} onClick={onClick} className={cn(focusRing, className)}>
@@ -108,30 +110,39 @@ function JobsSummary({ jobs }: { readonly jobs: PeopleJobs }) {
       </dl>
       {jobs.employers.length > 0 ? (
         <ul className="divide-y divide-edge/60" aria-label="Hiring teams">
-          {jobs.employers.map((team) => (
-            <li
-              key={team.organizationId}
-              className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2 text-xs"
-            >
-              <AppLink
-                href={jobsLink('employer', { org: team.organizationId })}
-                className="min-w-0 rounded font-semibold text-ink [overflow-wrap:anywhere] hover:underline"
+          {jobs.employers.map((team) => {
+            const employerHref = coreAppHref(jobsLink('employer', { org: team.organizationId }));
+            return (
+              <li
+                key={team.organizationId}
+                className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2 text-xs"
               >
-                {team.organizationName}
-              </AppLink>
-              <span className="text-ink3">{humanRole(team.role)}</span>
-              {team.status && team.status !== 'active' ? (
-                <span className="pf-pill" data-tone="muted">
-                  {humanRole(team.status)}
-                </span>
-              ) : null}
-              {team.erpLinked ? (
-                <span className="pf-pill" data-tone="good">
-                  ERP linked
-                </span>
-              ) : null}
-            </li>
-          ))}
+                {employerHref ? (
+                  <AppLink
+                    href={employerHref}
+                    className="min-w-0 rounded font-semibold text-ink [overflow-wrap:anywhere] hover:underline"
+                  >
+                    {team.organizationName}
+                  </AppLink>
+                ) : (
+                  <span className="min-w-0 font-semibold text-ink [overflow-wrap:anywhere]">
+                    {team.organizationName}
+                  </span>
+                )}
+                <span className="text-ink3">{humanRole(team.role)}</span>
+                {team.status && team.status !== 'active' ? (
+                  <span className="pf-pill" data-tone="muted">
+                    {humanRole(team.status)}
+                  </span>
+                ) : null}
+                {team.erpLinked ? (
+                  <span className="pf-pill" data-tone="good">
+                    ERP linked
+                  </span>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       ) : null}
     </Group>
@@ -161,6 +172,7 @@ function RecordLine({
 }
 
 function WorkspaceRow({ workspace }: { readonly workspace: PeopleErpWorkspace }) {
+  const openHref = coreAppHref(erpWorkspaceHref(workspace));
   return (
     <li className="pf-inset space-y-1.5">
       <div className="flex flex-wrap items-center gap-2">
@@ -168,14 +180,16 @@ function WorkspaceRow({ workspace }: { readonly workspace: PeopleErpWorkspace })
           {workspace.tenantName}
         </p>
         <span className="pf-pill">{humanRole(workspace.role)}</span>
-        <AppLink
-          href={erpWorkspaceHref(workspace)}
-          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold text-[var(--ph-ink,var(--accent))] hover:underline"
-        >
-          Open
-          <ArrowUpRightIcon className="h-3 w-3" aria-hidden />
-          <span className="sr-only"> {workspace.tenantName}</span>
-        </AppLink>
+        {openHref ? (
+          <AppLink
+            href={openHref}
+            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold text-[var(--ph-ink,var(--accent))] hover:underline"
+          >
+            Open
+            <ArrowUpRightIcon className="h-3 w-3" aria-hidden />
+            <span className="sr-only"> {workspace.tenantName}</span>
+          </AppLink>
+        ) : null}
       </div>
       {workspace.companies.length > 0 ? (
         <p className="text-xs text-ink2">

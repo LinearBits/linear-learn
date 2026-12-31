@@ -1,3 +1,4 @@
+import { coreAppHref, isCoreAppConfigured } from '@/lib/appUrls';
 import { chordHint } from '@/lib/utils/keyboard';
 import type { FeatureFlagKey } from '@/lib/featureFlags';
 import { writeClipboardText } from '@/platform/clipboard';
@@ -84,10 +85,22 @@ function isBuiltInCommandInMode(id: string, mode: 'learn' | 'jobs' | 'erp'): boo
   return !isJobsCommand;
 }
 
+function openCoreOrLocal(path: string, navigateToAppUrl: (url: string) => void): void {
+  const target = coreAppHref(path);
+  if (target) {
+    window.location.assign(target);
+    return;
+  }
+  navigateToAppUrl(path);
+}
+
+const CORE_ROUTED_PAGES = new Set<AppPage>(['jobs', 'erp', 'admin', 'book', 'company']);
+
 export function buildBuiltInPaletteCommands(
   deps: BuiltInPaletteCommandDeps,
 ): CommandPaletteCommand[] {
   const productMode = deps.productMode ?? 'learn';
+  const coreConfigured = isCoreAppConfigured();
   const {
     activeItemId,
     canvasAdd,
@@ -254,7 +267,7 @@ export function buildBuiltInPaletteCommands(
       flags: ROUTE_FLAG_GATES.certifications.keys,
       run: () => enterCertifications(),
     },
-    ...(jobsAccess
+    ...(jobsAccess && coreConfigured
       ? [
           {
             id: 'nav:jobs',
@@ -302,7 +315,7 @@ export function buildBuiltInPaletteCommands(
             hint: 'action' as const,
             keywords: ['employers', 'company directory', 'hiring companies', 'careers page'],
             flags: ROUTE_FLAG_GATES.jobs.keys,
-            run: () => navigateToAppUrl(jobsLink('companies')),
+            run: () => openCoreOrLocal(jobsLink('companies'), navigateToAppUrl),
           },
           {
             id: 'nav:jobs-market',
@@ -310,7 +323,7 @@ export function buildBuiltInPaletteCommands(
             hint: 'action' as const,
             keywords: ['market pulse', 'hiring trends', 'in-demand skills', 'job market'],
             flags: ROUTE_FLAG_GATES.jobs.keys,
-            run: () => navigateToAppUrl(jobsLink('market')),
+            run: () => openCoreOrLocal(jobsLink('market'), navigateToAppUrl),
           },
           {
             id: 'nav:jobs-salaries',
@@ -318,7 +331,7 @@ export function buildBuiltInPaletteCommands(
             hint: 'action' as const,
             keywords: ['salary', 'pay', 'compensation', 'benchmark', 'offer'],
             flags: ROUTE_FLAG_GATES.jobs.keys,
-            run: () => navigateToAppUrl(jobsLink('salaries')),
+            run: () => openCoreOrLocal(jobsLink('salaries'), navigateToAppUrl),
           },
           {
             id: 'nav:jobs-inbox',
@@ -326,7 +339,7 @@ export function buildBuiltInPaletteCommands(
             hint: 'action' as const,
             keywords: ['recruiter email', 'messages', 'replies', 'apply inbox'],
             flags: ROUTE_FLAG_GATES.jobs.keys,
-            run: () => navigateToAppUrl(jobsLink('inbox')),
+            run: () => openCoreOrLocal(jobsLink('inbox'), navigateToAppUrl),
           },
           {
             id: 'nav:jobs-interviews',
@@ -334,7 +347,7 @@ export function buildBuiltInPaletteCommands(
             hint: 'action' as const,
             keywords: ['interview requests', 'onsite', 'phone screen', 'interview calendar'],
             flags: ROUTE_FLAG_GATES.jobs.keys,
-            run: () => navigateToAppUrl(jobsLink('interviews')),
+            run: () => openCoreOrLocal(jobsLink('interviews'), navigateToAppUrl),
           },
           {
             id: 'nav:jobs-mock',
@@ -342,7 +355,7 @@ export function buildBuiltInPaletteCommands(
             hint: 'action' as const,
             keywords: ['mock interview', 'practice interview', 'behavioral', 'interview practice'],
             flags: ROUTE_FLAG_GATES.jobs.keys,
-            run: () => navigateToAppUrl(jobsLink('mockInterviews')),
+            run: () => openCoreOrLocal(jobsLink('mockInterviews'), navigateToAppUrl),
           },
           {
             id: 'nav:jobs-scheduler',
@@ -350,7 +363,7 @@ export function buildBuiltInPaletteCommands(
             hint: 'action' as const,
             keywords: ['availability', 'booking link', 'calendar', 'schedule interview'],
             flags: ROUTE_FLAG_GATES.jobs.keys,
-            run: () => navigateToAppUrl(jobsLink('scheduler')),
+            run: () => openCoreOrLocal(jobsLink('scheduler'), navigateToAppUrl),
           },
           {
             id: 'nav:jobs-writing-kit',
@@ -358,7 +371,7 @@ export function buildBuiltInPaletteCommands(
             hint: 'action' as const,
             keywords: ['cover letter', 'writing kit', 'screening answers', 'templates'],
             flags: ROUTE_FLAG_GATES.jobs.keys,
-            run: () => navigateToAppUrl(jobsLink('applyCoverLetters')),
+            run: () => openCoreOrLocal(jobsLink('applyCoverLetters'), navigateToAppUrl),
           },
           {
             id: 'nav:jobs-work-search',
@@ -366,7 +379,7 @@ export function buildBuiltInPaletteCommands(
             hint: 'action' as const,
             keywords: ['unemployment', 'work search log', 'job search record', 'benefits'],
             flags: ROUTE_FLAG_GATES.jobs.keys,
-            run: () => navigateToAppUrl(jobsLink('workSearch')),
+            run: () => openCoreOrLocal(jobsLink('workSearch'), navigateToAppUrl),
           },
           {
             id: 'nav:jobs-hiring',
@@ -374,7 +387,7 @@ export function buildBuiltInPaletteCommands(
             hint: 'action' as const,
             keywords: ['employer', 'post a job', 'candidates', 'recruiting', 'hire'],
             flags: ROUTE_FLAG_GATES.jobs.keys,
-            run: () => navigateToAppUrl(jobsLink('employer')),
+            run: () => openCoreOrLocal(jobsLink('employer'), navigateToAppUrl),
           },
           {
             id: 'nav:jobs-preferences',
@@ -387,13 +400,27 @@ export function buildBuiltInPaletteCommands(
         ]
       : []),
     // Pages that declare `commands` in their `*.route.ts`, gated as the page.
-    ...ROUTE_COMMANDS.map(({ page, to, ...command }) => {
-      const gate = ROUTE_GATES[page];
-      return {
-        ...command,
-        ...(gate ? { flags: gate.keys } : {}),
-        run: () => navigateToAppUrl(`${pagePath(page)}${to ?? ''}`),
-      };
+    ...ROUTE_COMMANDS.flatMap(({ page, to, ...command }) => {
+      if (CORE_ROUTED_PAGES.has(page)) {
+        if (!coreConfigured) return [];
+        const gateSpec = ROUTE_GATES[page];
+        const path = `/${page}${to ?? ''}`;
+        return [
+          {
+            ...command,
+            ...(gateSpec ? { flags: gateSpec.keys } : {}),
+            run: () => openCoreOrLocal(path, navigateToAppUrl),
+          },
+        ];
+      }
+      const gateSpec = ROUTE_GATES[page];
+      return [
+        {
+          ...command,
+          ...(gateSpec ? { flags: gateSpec.keys } : {}),
+          run: () => navigateToAppUrl(`${pagePath(page)}${to ?? ''}`),
+        },
+      ];
     }),
     {
       id: 'collab:hub',
@@ -493,11 +520,15 @@ export function buildBuiltInPaletteCommands(
       (command) => gate(command.flags ?? []) && isBuiltInCommandInMode(command.id, productMode),
     )
     .map((command) =>
-      command.id === 'settings' && productMode !== 'learn'
+      command.id === 'settings' && productMode !== 'learn' && coreConfigured
         ? {
             ...command,
             hint: productMode === 'erp' ? 'ERP settings' : 'Jobs settings',
-            run: () => navigateToAppUrl(productMode === 'erp' ? '/erp/settings' : '/jobs/settings'),
+            run: () =>
+              openCoreOrLocal(
+                productMode === 'erp' ? '/erp/settings' : '/jobs/settings',
+                navigateToAppUrl,
+              ),
           }
         : command,
     );

@@ -81,14 +81,25 @@ func (r *ReminderRepository) Save(
 	if err != nil {
 		return in, err
 	}
+	if r.profiles == nil {
+		return in, errors.New("reminder profile port not configured")
+	}
+	if checker, ok := r.profiles.(interface {
+		NonAnonymousProfileExists(ctx context.Context, id string) (bool, error)
+	}); ok {
+		exists, err := checker.NonAnonymousProfileExists(ctx, profileID)
+		if err != nil {
+			return in, err
+		}
+		if !exists {
+			return in, pgx.ErrNoRows
+		}
+	}
 	tx, err := r.db.Pool().Begin(ctx)
 	if err != nil {
 		return in, err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
-	if r.profiles == nil {
-		return in, errors.New("reminder profile port not configured")
-	}
 	found, err := r.profiles.LockProfileIDTx(ctx, tx, profileID)
 	if err != nil {
 		return in, err

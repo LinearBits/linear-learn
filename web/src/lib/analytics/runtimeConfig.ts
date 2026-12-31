@@ -6,7 +6,7 @@
  * ecommerce, PostHog, and first-party engagement sinks while preserving strict
  * Consent Mode v2 fail-closed guarantees.
  */
-import { apiUrl } from '@linearbits/shared/api';
+import { serviceApiUrl } from '@/lib/network/apiServer';
 import { createRuntimeToken, type AppRuntime } from '@/lib/runtime/appRuntimeTypes';
 import { currentAppRuntime } from '@/lib/runtime/currentAppRuntime';
 
@@ -159,7 +159,7 @@ export async function loadAnalyticsRuntimeConfig(
   }
   const state = configState(runtime);
   if (!force && state.inflightFetch) return state.inflightFetch;
-  const url = apiUrl('/api/analytics/config');
+  const url = serviceApiUrl('core', '/api/analytics/config');
   state.inflightFetch = fetch(url, { credentials: 'omit' })
     .then(async (res) => {
       if (!res.ok) return state.activeConfigs;

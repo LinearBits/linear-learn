@@ -22,6 +22,8 @@ const (
 	// Scores stay inside the integer columns the function writes them to.
 	maxMatchScore         = 1_000_000_000
 	maxMatchMetadataBytes = 8 << 10
+	maxGameRequestBody    = 64 << 10
+	maxGamePayloadBody    = 2 << 20
 )
 
 func (h *Handler) handleStatsMe(w http.ResponseWriter, r *http.Request) {
@@ -172,6 +174,7 @@ func (h *Handler) handleSubmitMatch(w http.ResponseWriter, r *http.Request) {
 		Participants json.RawMessage `json:"participants"`
 		Metadata     json.RawMessage `json:"metadata"`
 	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxGamePayloadBody)
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		httputil.WriteDecodeErr(w, err, "invalid json", "this match result is too large")
 		return

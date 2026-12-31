@@ -142,12 +142,9 @@ func (h *Handler) runQuotaFor(ctx context.Context, p *identitykit.Profile, now t
 		return RunQuota{}, false, ErrRunQuotaUnavailable
 	}
 	period, resetsAt := h.runQuotaWindow(ctx, now)
-	remaining := 0
-	if limit > 0 {
-		remaining, err = h.runQuota.remaining(ctx, p.ID, limit, now)
-		if err != nil {
-			return RunQuota{}, false, fmt.Errorf("%w: %w", ErrRunQuotaUnavailable, err)
-		}
+	remaining, err := h.runQuota.remaining(ctx, p.ID, max(limit, 0), now)
+	if err != nil {
+		return RunQuota{}, false, fmt.Errorf("%w: %w", ErrRunQuotaUnavailable, err)
 	}
 	return RunQuota{Limit: limit, Remaining: max(remaining, 0), Period: period, ResetsAt: resetsAt}, true, nil
 }
@@ -163,15 +160,12 @@ func (h *Handler) spendRunQuota(ctx context.Context, p *identitykit.Profile, non
 	if limit == entitlementkit.Unlimited {
 		return RunQuota{Unlimited: true}, true, true, nil
 	}
-	period, resetsAt := h.runQuotaWindow(ctx, now)
-	quota = RunQuota{Limit: limit, Period: period, ResetsAt: resetsAt}
-	if limit <= 0 {
-		return quota, false, true, nil
-	}
 	if h.runQuota == nil {
 		return RunQuota{}, false, false, ErrRunQuotaUnavailable
 	}
-	spend, err := h.runQuota.spend(ctx, p.ID, limit, now, "run:"+nonce)
+	period, resetsAt := h.runQuotaWindow(ctx, now)
+	quota = RunQuota{Limit: limit, Period: period, ResetsAt: resetsAt}
+	spend, err := h.runQuota.spend(ctx, p.ID, max(limit, 0), now, "run:"+nonce)
 	if err != nil {
 		return RunQuota{}, false, false, fmt.Errorf("%w: %w", ErrRunQuotaUnavailable, err)
 	}

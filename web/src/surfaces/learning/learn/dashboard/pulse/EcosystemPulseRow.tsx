@@ -14,7 +14,7 @@ import {
 import { useCopyFeedback } from '@/hooks/useCopyFeedback';
 import { countLabel } from '@/lib/utils/plural';
 import { isImeComposing } from '@/lib/utils/keyboard';
-import { getAppBasePath } from '@/lib/navigation/appRoute';
+import { coreAppHref } from '@/lib/appUrls';
 import { calendlyEventTypesQuery } from '@/platform/api/queries/calendlyQueries';
 import { useAuthOptional } from '@/platform/session/authContext';
 import { useAccountQuery } from '@/platform/api/query/accountQuery';
@@ -90,6 +90,7 @@ export const EcosystemPulseRow = memo(function EcosystemPulseRow({
   }, [boardPromptOpen, boardTitle, onCreateStudyBoard]);
 
   const { token: bookingToken, status: bookingStatus } = useBookingLink();
+  const bookingUrl = bookingToken ? coreAppHref(`/book/${encodeURIComponent(bookingToken)}`) : null;
   const handleCopyBookingLink = useCallback(() => {
     if (bookingLocked) {
       bookingPlan.prompt();
@@ -100,11 +101,9 @@ export const EcosystemPulseRow = memo(function EcosystemPulseRow({
       onSelectTab('scheduling');
       return;
     }
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    const base = getAppBasePath() || '';
-    const bookingUrl = `${origin}${base}/book/${bookingToken}`;
+    if (!bookingUrl) return;
     void copy(bookingUrl);
-  }, [bookingLocked, bookingPlan, bookingToken, copy, onSelectTab]);
+  }, [bookingLocked, bookingPlan, bookingToken, bookingUrl, copy, onSelectTab]);
 
   return (
     <section
@@ -236,45 +235,47 @@ export const EcosystemPulseRow = memo(function EcosystemPulseRow({
           </div>
 
           <div className="mt-4 flex items-center justify-between border-t border-edge/40 pt-3">
-            <button
-              tabIndex={bookingToken === undefined ? -1 : 0}
-              type="button"
-              onClick={handleCopyBookingLink}
-              disabled={bookingToken === undefined}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-ink transition-colors hover:text-accent disabled:opacity-50"
-              title={
-                bookingToken === null
-                  ? 'Create a booking link to share'
-                  : 'Copy your public booking link'
-              }
-            >
-              {copied ? (
-                <>
-                  <CheckIcon className="h-3.5 w-3.5 text-good" />
-                  <span className="text-good font-semibold">Link Copied!</span>
-                </>
-              ) : bookingToken === null ? (
-                <>
-                  <ProLockGlyph locked={bookingLocked}>
-                    <PlusIcon className="h-3.5 w-3.5 text-ink3" />
-                  </ProLockGlyph>
-                  <span>
-                    Set Up Booking Link
-                    {bookingLocked ? <span className="sr-only">{PRO_LOCK_SR_SUFFIX}</span> : null}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <ProLockGlyph locked={bookingLocked}>
-                    <CopyIcon className="h-3.5 w-3.5 text-ink3" />
-                  </ProLockGlyph>
-                  <span>
-                    Copy Booking Link
-                    {bookingLocked ? <span className="sr-only">{PRO_LOCK_SR_SUFFIX}</span> : null}
-                  </span>
-                </>
-              )}
-            </button>
+            {bookingToken && !bookingUrl ? null : (
+              <button
+                tabIndex={bookingToken === undefined ? -1 : 0}
+                type="button"
+                onClick={handleCopyBookingLink}
+                disabled={bookingToken === undefined}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-ink transition-colors hover:text-accent disabled:opacity-50"
+                title={
+                  bookingToken === null
+                    ? 'Create a booking link to share'
+                    : 'Copy your public booking link'
+                }
+              >
+                {copied ? (
+                  <>
+                    <CheckIcon className="h-3.5 w-3.5 text-good" />
+                    <span className="text-good font-semibold">Link Copied!</span>
+                  </>
+                ) : bookingToken === null ? (
+                  <>
+                    <ProLockGlyph locked={bookingLocked}>
+                      <PlusIcon className="h-3.5 w-3.5 text-ink3" />
+                    </ProLockGlyph>
+                    <span>
+                      Set Up Booking Link
+                      {bookingLocked ? <span className="sr-only">{PRO_LOCK_SR_SUFFIX}</span> : null}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <ProLockGlyph locked={bookingLocked}>
+                      <CopyIcon className="h-3.5 w-3.5 text-ink3" />
+                    </ProLockGlyph>
+                    <span>
+                      Copy Booking Link
+                      {bookingLocked ? <span className="sr-only">{PRO_LOCK_SR_SUFFIX}</span> : null}
+                    </span>
+                  </>
+                )}
+              </button>
+            )}
             <button
               tabIndex={0}
               type="button"

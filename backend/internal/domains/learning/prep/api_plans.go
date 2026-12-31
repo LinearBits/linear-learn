@@ -1,6 +1,7 @@
 package prep
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/LinearBits/linear-bits/shared/httputil"
 	"github.com/LinearBits/linear-bits/shared/pgtext"
+	"github.com/LinearBits/linear-learn/internal/platform/identitykit"
 )
 
 func (h *Handler) handleListPrepPlans(w http.ResponseWriter, r *http.Request) {
@@ -68,28 +70,52 @@ func (h *Handler) handleListPrepPlans(w http.ResponseWriter, r *http.Request) {
 	httputil.WriteJSON(w, http.StatusOK, list)
 }
 
+// CreatePlanInput carries the fields accepted when creating a study plan
+// through HTTP or internal MCP callers.
+type CreatePlanInput struct {
+	Title            string          `json:"title"`
+	ItemIDs          []string        `json:"itemIds"`
+	Origin           string          `json:"origin"`
+	SourceTemplateID string          `json:"sourceTemplateId"`
+	GenerationParams json.RawMessage `json:"generationParams"`
+}
+
 func (h *Handler) handleCreatePrepPlan(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	p, ok := h.ownerProfile(w, r)
 	if !ok {
 		return
 	}
-	if code, msg := h.requirePlansAccess(ctx, p); code != 0 {
-		httputil.WriteErr(w, code, msg)
-		return
-	}
-	if !h.storeAvailable(w) {
-		return
-	}
-	var body struct {
-		Title            string          `json:"title"`
-		ItemIDs          []string        `json:"itemIds"`
-		Origin           string          `json:"origin"`
-		SourceTemplateID string          `json:"sourceTemplateId"`
-		GenerationParams json.RawMessage `json:"generationParams"`
-	}
+	var body CreatePlanInput
 	if !decodePrepJSON(w, r, &body, true) {
 		return
+	}
+	plan, status, msg, err := h.CreateStudyPlanForProfile(ctx, p, body)
+	if err != nil {
+		httputil.LogAndWriteErrForRequest(w, r, err, status, msg)
+		return
+	}
+	if status != 0 {
+		httputil.WriteErr(w, status, msg)
+		return
+	}
+	httputil.WriteJSON(w, http.StatusOK, plan)
+}
+
+// CreateStudyPlanForProfile creates a study plan after enforcing release flags,
+// signed-in access, origin policy, item-ID validation, and catalog lock checks.
+// On refusal it returns a non-zero HTTP status and user-safe message; err is
+// non-nil only for server-side failures.
+func (h *Handler) CreateStudyPlanForProfile(
+	ctx context.Context,
+	p *identitykit.Profile,
+	body CreatePlanInput,
+) (*PrepPlan, int, string, error) {
+	if code, msg := h.requirePlansAccess(ctx, p); code != 0 {
+		return nil, code, msg, nil
+	}
+	if h.repo == nil {
+		return nil, http.StatusServiceUnavailable, "prep store unavailable", nil
 	}
 	body.ItemIDs = canonicalPrepItemIDs(body.ItemIDs)
 	origin := body.Origin
@@ -101,16 +127,13 @@ func (h *Handler) handleCreatePrepPlan(w http.ResponseWriter, r *http.Request) {
 	switch origin {
 	case "template", "generated":
 	default:
-		httputil.WriteErr(w, http.StatusBadRequest, "only template or generated plans can be created")
-		return
+		return nil, http.StatusBadRequest, "only template or generated plans can be created", nil
 	}
 	if len(body.GenerationParams) > maxGenerationParamsBytes {
-		httputil.WriteErr(w, http.StatusBadRequest, "generation params too large")
-		return
+		return nil, http.StatusBadRequest, "generation params too large", nil
 	}
 	if strings.ContainsRune(body.Title, 0) {
-		httputil.WriteErr(w, http.StatusBadRequest, "invalid title")
-		return
+		return nil, http.StatusBadRequest, "invalid title", nil
 	}
 
 	var (
@@ -128,27 +151,22 @@ func (h *Handler) handleCreatePrepPlan(w http.ResponseWriter, r *http.Request) {
 		// republished. Ordinary templates still ignore itemIds completely.
 		s := strings.TrimSpace(body.SourceTemplateID)
 		if s == "" {
-			httputil.WriteErr(w, http.StatusBadRequest, "sourceTemplateId required for template origin")
-			return
+			return nil, http.StatusBadRequest, "sourceTemplateId required for template origin", nil
 		}
 		if len(s) > maxPrepPlanItemID || strings.ContainsRune(s, 0) {
-			httputil.WriteErr(w, http.StatusBadRequest, "invalid source template")
-			return
+			return nil, http.StatusBadRequest, "invalid source template", nil
 		}
 		tpl, err := h.publishedTemplate(ctx, s)
 		if err != nil {
-			httputil.LogAndWriteErrForRequest(w, r, err, http.StatusInternalServerError, "template lookup failed")
-			return
+			return nil, http.StatusInternalServerError, "template lookup failed", err
 		}
 		if tpl == nil {
-			httputil.WriteErr(w, http.StatusBadRequest, "unknown source template")
-			return
+			return nil, http.StatusBadRequest, "unknown source template", nil
 		}
 		itemIDs = tpl.ItemIDs
 		if tpl.IsFreeSet {
 			if body.ItemIDs == nil {
-				httputil.WriteErr(w, http.StatusBadRequest, "itemIds required for Free Practice")
-				return
+				return nil, http.StatusBadRequest, "itemIds required for Free Practice", nil
 			}
 			requested := make(map[string]struct{}, len(body.ItemIDs))
 			for _, id := range body.ItemIDs {
@@ -161,8 +179,7 @@ func (h *Handler) handleCreatePrepPlan(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 			if len(itemIDs) == 0 {
-				httputil.WriteErr(w, http.StatusBadRequest, "Free Practice requires a published item")
-				return
+				return nil, http.StatusBadRequest, "Free Practice requires a published item", nil
 			}
 		}
 		if itemIDs == nil {
@@ -174,8 +191,7 @@ func (h *Handler) handleCreatePrepPlan(w http.ResponseWriter, r *http.Request) {
 		// generated — trust client itemIds (already filtered to catalog-openable
 		// ids by the session builder) and keep provenance for shuffle/replay.
 		if strings.TrimSpace(body.SourceTemplateID) != "" {
-			httputil.WriteErr(w, http.StatusBadRequest, "sourceTemplateId only valid for template origin")
-			return
+			return nil, http.StatusBadRequest, "sourceTemplateId only valid for template origin", nil
 		}
 		itemIDs = body.ItemIDs
 		if itemIDs == nil {
@@ -184,42 +200,53 @@ func (h *Handler) handleCreatePrepPlan(w http.ResponseWriter, r *http.Request) {
 		title = sanitizePrepPlanTitle(body.Title)
 		if len(body.GenerationParams) > 0 {
 			if jsonHasNUL(body.GenerationParams) {
-				httputil.WriteErr(w, http.StatusBadRequest, "invalid generation params")
-				return
+				return nil, http.StatusBadRequest, "invalid generation params", nil
 			}
 			// Half an emoji (an unpaired surrogate escape) decodes fine in Go
 			// but jsonb refuses it (22P02), which was a 500.
 			safe, err := pgtext.JSONB(body.GenerationParams)
 			if err != nil {
-				httputil.WriteErr(w, http.StatusBadRequest, "invalid generation params")
-				return
+				return nil, http.StatusBadRequest, "invalid generation params", nil
 			}
 			generationParams = safe
 		}
 	}
 
 	if len(itemIDs) > maxPrepPlanItems {
-		httputil.WriteErr(w, http.StatusBadRequest, "too many items")
-		return
+		return nil, http.StatusBadRequest, "too many items", nil
 	}
 	if _, msg := validatePrepItemIDs(itemIDs); msg != "" {
-		httputil.WriteErr(w, http.StatusBadRequest, msg)
-		return
+		return nil, http.StatusBadRequest, msg, nil
 	}
-	locked, ok := h.lockedItems(w, ctx, p, itemIDs)
-	if !ok || (origin != "template" && rejectLockedPrepItems(w, itemIDs, locked)) {
-		return
+	if h.itemGate == nil {
+		return nil, http.StatusServiceUnavailable, "item access unavailable", nil
+	}
+	var locked map[string]bool
+	if checked, ok := h.itemGate.(checkedItemAccessGate); ok {
+		var err error
+		locked, err = checked.ItemsLockedForProfileIDsChecked(ctx, p, itemIDs)
+		if err != nil {
+			return nil, http.StatusServiceUnavailable, "item access unavailable", err
+		}
+	} else {
+		locked = h.itemGate.ItemsLockedForProfileIDs(ctx, p, itemIDs)
+	}
+	if origin != "template" {
+		for _, id := range itemIDs {
+			isLocked, known := locked[id]
+			if !known || isLocked {
+				return nil, http.StatusForbidden, "item access denied", nil
+			}
+		}
 	}
 	plan, err := h.repo.CreatePrepPlan(ctx, p.ID, title, origin, sourceTemplateID, generationParams, itemIDs)
 	if err != nil {
-		httputil.LogAndWriteErrForRequest(w, r, err, http.StatusInternalServerError, "create failed")
-		return
+		return nil, http.StatusInternalServerError, "create failed", err
 	}
 	if plan == nil {
-		httputil.LogAndWriteErrForRequest(w, r, errors.New("prep store returned nil plan"), http.StatusInternalServerError, "create failed")
-		return
+		return nil, http.StatusInternalServerError, "create failed", errors.New("prep store returned nil plan")
 	}
-	httputil.WriteJSON(w, http.StatusOK, projectPrepPlan(plan, locked))
+	return projectPrepPlan(plan, locked), 0, "", nil
 }
 
 func (h *Handler) handleGetPrepPlan(w http.ResponseWriter, r *http.Request) {

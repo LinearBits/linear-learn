@@ -5,8 +5,8 @@ import {
   replaceAppUrl,
   pagePath,
   getHashBody,
-  buildAppUrl,
 } from '@/lib/navigation/appRoute';
+import { coreAppHref } from '@/lib/appUrls';
 import {
   calendlyHashBody,
   interviewsSchedulingPath,
@@ -303,9 +303,11 @@ export function useLearnFamilyEnters({
   );
 
   const enterAdmin = useCallback(() => {
+    const target = coreAppHref('/admin');
+    if (!target) return;
     leaveStudioContext();
     if (typeof window !== 'undefined' && typeof window.location?.assign === 'function') {
-      window.location.assign(buildAppUrl('admin'));
+      window.location.assign(target);
       return;
     }
     setRoute('admin');

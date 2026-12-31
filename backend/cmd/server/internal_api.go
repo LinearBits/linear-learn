@@ -21,6 +21,7 @@ import (
 	"github.com/LinearBits/linear-learn/internal/domains/learning/learndrip"
 	"github.com/LinearBits/linear-learn/internal/domains/learning/learning"
 	"github.com/LinearBits/linear-learn/internal/domains/learning/prep"
+	"github.com/LinearBits/linear-learn/internal/platform/domainevents"
 )
 
 func newLearnInternalVerifier(cfg standaloneConfig) (*serviceauth.Verifier, error) {
@@ -56,21 +57,29 @@ func wrapLearnInternalRoutes(base http.Handler, app *learnApp, verifier *service
 	})
 }
 
+func requireInternalIssuers(allowed []string, h http.HandlerFunc) http.Handler {
+	return serviceauth.RequireIssuers(allowed, func(w http.ResponseWriter, r *http.Request, _ error) {
+		httputil.WriteErrForRequest(w, r, http.StatusForbidden, "forbidden", "issuer not permitted for this route")
+	})(h)
+}
+
 func buildLearnInternalMux(app *learnApp) *http.ServeMux {
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /api/internal/v1/people/learn-presence", handleInternalLearnPresence(app))
-	mux.HandleFunc("POST /api/internal/v1/search", handleInternalLearnSearch(app))
-	mux.HandleFunc("GET /api/internal/v1/billing/learn-value/{id}", handleInternalLearnValue(app))
-	mux.HandleFunc("GET /api/internal/v1/learn/enrollments/one", handleInternalEnrollmentOne(app))
-	mux.HandleFunc("POST /api/internal/v1/learn/enrollments/changed-after", handleInternalEnrollmentsChangedAfter(app))
-	mux.HandleFunc("POST /api/internal/v1/learn/enrollments/batch", handleInternalEnrollmentsBatch(app))
-	mux.HandleFunc("POST /api/internal/v1/learn/catalog-courses", handleInternalCatalogCourses(app))
-	mux.HandleFunc("GET /api/internal/v1/admin/learn/summary", handleInternalAdminSummary(app))
-	mux.HandleFunc("POST /api/internal/v1/mcp/discover", handleInternalMCPDiscover(app))
-	mux.HandleFunc("POST /api/internal/v1/mcp/invoke", handleInternalMCPInvoke(app))
-	mux.HandleFunc("POST /api/internal/v1/privacy/export", handleInternalPrivacyExport(app.db, app.privacyReg))
-	mux.HandleFunc("POST /api/internal/v1/privacy/erase", handleInternalPrivacyErase(app.db, app.privacyReg))
-	mux.HandleFunc("POST /api/internal/v1/events/webhook", handleInternalWebhook(app))
+	coreOnly := []string{"linear-core"}
+	coreAndERP := []string{"linear-core", "linear-erp"}
+	mux.Handle("POST /api/internal/v1/people/learn-presence", requireInternalIssuers(coreOnly, handleInternalLearnPresence(app)))
+	mux.Handle("POST /api/internal/v1/search", requireInternalIssuers(coreOnly, handleInternalLearnSearch(app)))
+	mux.Handle("GET /api/internal/v1/billing/learn-value/{id}", requireInternalIssuers(coreOnly, handleInternalLearnValue(app)))
+	mux.Handle("GET /api/internal/v1/learn/enrollments/one", requireInternalIssuers(coreAndERP, handleInternalEnrollmentOne(app)))
+	mux.Handle("POST /api/internal/v1/learn/enrollments/changed-after", requireInternalIssuers(coreAndERP, handleInternalEnrollmentsChangedAfter(app)))
+	mux.Handle("POST /api/internal/v1/learn/enrollments/batch", requireInternalIssuers(coreAndERP, handleInternalEnrollmentsBatch(app)))
+	mux.Handle("POST /api/internal/v1/learn/catalog-courses", requireInternalIssuers(coreAndERP, handleInternalCatalogCourses(app)))
+	mux.Handle("GET /api/internal/v1/admin/learn/summary", requireInternalIssuers(coreOnly, handleInternalAdminSummary(app)))
+	mux.Handle("POST /api/internal/v1/mcp/discover", requireInternalIssuers(coreOnly, handleInternalMCPDiscover(app)))
+	mux.Handle("POST /api/internal/v1/mcp/invoke", requireInternalIssuers(coreOnly, handleInternalMCPInvoke(app)))
+	mux.Handle("POST /api/internal/v1/privacy/export", requireInternalIssuers(coreOnly, handleInternalPrivacyExport(app.db, app.privacyReg)))
+	mux.Handle("POST /api/internal/v1/privacy/erase", requireInternalIssuers(coreOnly, handleInternalPrivacyErase(app.db, app.privacyReg)))
+	mux.Handle("POST /api/internal/v1/events/webhook", requireInternalIssuers(coreOnly, handleInternalWebhook(app)))
 	return mux
 }
 
@@ -98,27 +107,32 @@ func handleInternalLearnPresence(app *learnApp) http.HandlerFunc {
 		pid := strings.TrimSpace(req.ProfileID)
 		out := learncontract.LearnPresence{ProfileID: pid}
 		if app.learningRepo != nil && pid != "" {
-			if val, err := app.learningRepo.ValueProgress(r.Context(), pid); err == nil {
-				out.SolvedProblems = val.Solved
-				out.MasteredProblems = val.Mastered
-				out.BestStreakDays = val.BestStreakDays
-				out.DueReviewCount = val.DueReviews
+			val, err := app.learningRepo.ValueProgress(r.Context(), pid)
+			if err != nil {
+				httputil.LogAndWriteErrForRequest(w, r, err, http.StatusInternalServerError, "learn progress lookup failed")
+				return
 			}
-			if enrolls, err := app.learningRepo.ListEnrollments(r.Context(), pid, 50); err == nil {
-				out.EnrolledCourses = len(enrolls)
-				for _, e := range enrolls {
-					if e.CompletedAt != nil {
-						out.CompletedCourses++
-					}
-				}
+			out.SolvedProblems = val.Solved
+			out.MasteredProblems = val.Mastered
+			out.BestStreakDays = val.BestStreakDays
+			out.DueReviewCount = val.DueReviews
+			enrolled, completed, err := app.learningRepo.CountEnrollments(r.Context(), pid)
+			if err != nil {
+				httputil.LogAndWriteErrForRequest(w, r, err, http.StatusInternalServerError, "enrollment count failed")
+				return
 			}
+			out.EnrolledCourses = enrolled
+			out.CompletedCourses = completed
 		}
 		if app.credRepo != nil && pid != "" {
-			if creds, err := app.credRepo.List(r.Context(), pid); err == nil {
-				for _, c := range creds {
-					if c.Status == credential.StatusIssued && c.RevokedAt == nil {
-						out.IssuedCredentials++
-					}
+			creds, err := app.credRepo.List(r.Context(), pid)
+			if err != nil {
+				httputil.LogAndWriteErrForRequest(w, r, err, http.StatusInternalServerError, "credential lookup failed")
+				return
+			}
+			for _, c := range creds {
+				if c.Status == credential.StatusIssued && c.RevokedAt == nil {
+					out.IssuedCredentials++
 				}
 			}
 		}
@@ -194,17 +208,19 @@ func handleInternalLearnValue(app *learnApp) http.HandlerFunc {
 		pid := strings.TrimSpace(r.PathValue("id"))
 		var out learncontract.LearnValueSummary
 		if app.learningRepo != nil && pid != "" {
-			if val, err := app.learningRepo.ValueProgress(r.Context(), pid); err == nil {
-				out.SolvedCount = val.Solved
-				out.ReviewCount = val.DueReviews
+			val, err := app.learningRepo.ValueProgress(r.Context(), pid)
+			if err != nil {
+				httputil.LogAndWriteErrForRequest(w, r, err, http.StatusInternalServerError, "learn value lookup failed")
+				return
 			}
-			if enrolls, err := app.learningRepo.ListEnrollments(r.Context(), pid, 50); err == nil {
-				for _, e := range enrolls {
-					if e.CompletedAt != nil {
-						out.CoursesDone++
-					}
-				}
+			out.SolvedCount = val.Solved
+			out.ReviewCount = val.DueReviews
+			_, completed, err := app.learningRepo.CountEnrollments(r.Context(), pid)
+			if err != nil {
+				httputil.LogAndWriteErrForRequest(w, r, err, http.StatusInternalServerError, "enrollment count failed")
+				return
 			}
+			out.CoursesDone = completed
 		}
 		httputil.WriteJSON(w, http.StatusOK, out)
 	}
@@ -255,7 +271,15 @@ func handleInternalEnrollmentsChangedAfter(app *learnApp) http.HandlerFunc {
 		if !decodeInternalJSON(w, r, 64<<10, &req) {
 			return
 		}
-		afterAt, _ := time.Parse(time.RFC3339Nano, strings.TrimSpace(req.AfterUpdatedAt))
+		var afterAt time.Time
+		if raw := strings.TrimSpace(req.AfterUpdatedAt); raw != "" {
+			var err error
+			afterAt, err = time.Parse(time.RFC3339Nano, raw)
+			if err != nil {
+				httputil.WriteErrForRequest(w, r, http.StatusBadRequest, "invalid_cursor", "after_updated_at must be an RFC3339 timestamp")
+				return
+			}
+		}
 		limit := min(max(req.Limit, 1), 500)
 		rows, err := app.learningRepo.EnrollmentProgressChangedAfter(r.Context(), req.ProfileIDs, afterAt, req.AfterProfileID, req.AfterCourseID, limit)
 		if err != nil {
@@ -422,7 +446,7 @@ func handleInternalWebhook(app *learnApp) http.HandlerFunc {
 			app.entEngine.InvalidateResolveCache(strings.TrimSpace(req.ProfileID))
 			app.entEngine.InvalidatePaywallCatalog()
 		}
-		if app.onboardingDripWorker != nil && strings.TrimSpace(req.Topic) == "user.signed_up" && strings.TrimSpace(req.ProfileID) != "" {
+		if app.onboardingDripWorker != nil && strings.TrimSpace(req.Topic) == domainevents.AccountCreated.Name() && strings.TrimSpace(req.ProfileID) != "" {
 			app.onboardingDripWorker.Start(r.Context(), strings.TrimSpace(req.ProfileID))
 		}
 		w.WriteHeader(http.StatusNoContent)

@@ -4,7 +4,7 @@ import {
   getIntegrationCatalog,
   type CustomEndpointPreset,
 } from '@/platform/api/profileIntegrationsApi';
-import { queryClient } from '@/platform/api/query/queryClient';
+import { useAppRuntime } from '@/lib/runtime/RuntimeContext';
 
 export const INTEGRATION_CATALOG_QUERY_KEY = ['integrations', 'catalog'] as const;
 
@@ -14,6 +14,7 @@ export const INTEGRATION_CATALOG_QUERY_KEY = ['integrations', 'catalog'] as cons
  * as an offline/error fallback.
  */
 export function useCustomEndpointPresets(enabled: boolean): readonly CustomEndpointPreset[] {
+  const runtime = useAppRuntime();
   const { data } = useQuery(
     {
       queryKey: INTEGRATION_CATALOG_QUERY_KEY,
@@ -27,7 +28,7 @@ export function useCustomEndpointPresets(enabled: boolean): readonly CustomEndpo
         return catalog.customPresets;
       },
     },
-    queryClient,
+    runtime.queryClient,
   );
   return data ?? DEFAULT_CUSTOM_ENDPOINT_PRESETS;
 }
