@@ -257,15 +257,16 @@ func (r *Repository) evaluateCourses(e *learnerEvidence) map[string][]CourseEvid
 			row.CheckpointVersion = ar.version
 		}
 		if it.Kind == "problem" {
+			wantVersion := normalizeContentVersion(it.ContentVersion)
 			var matched []runEvidence
 			for _, rec := range runs[it.ItemID] {
-				if rec.version == it.ContentVersion {
+				if normalizeContentVersion(rec.version) == wantVersion {
 					matched = append(matched, rec)
 				}
 			}
 			if it.ProblemKey != it.ItemID {
 				for _, rec := range runs[it.ProblemKey] {
-					if rec.version == it.ContentVersion {
+					if normalizeContentVersion(rec.version) == wantVersion {
 						matched = append(matched, rec)
 					}
 				}

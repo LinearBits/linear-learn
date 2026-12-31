@@ -96,10 +96,6 @@ var (
 )
 
 func (a learningPortsAdapter) LockProfileIDTx(ctx context.Context, tx pgx.Tx, id string) (bool, error) {
-	exists, err := a.c.client.NonAnonymousProfileExists(ctx, id)
-	if err != nil || !exists {
-		return false, err
-	}
 	if err := advisoryLockProfileTx(ctx, tx, id); err != nil {
 		return false, err
 	}
@@ -302,6 +298,22 @@ func (a orbitProfileAdapter) SummariesByIDs(ctx context.Context, ids []string) (
 	return out, nil
 }
 
+type orbitAuditAdapter struct{ c *corePorts }
+
+func (a orbitAuditAdapter) RecordAudit(ctx context.Context, actor *identitykit.Profile, _ *http.Request, action, recordID, summary string) {
+	if a.c == nil || a.c.client == nil || actor == nil {
+		return
+	}
+	_ = a.c.client.RecordAudit(ctx, learncontract.AuditEntry{
+		ActorProfileID: actor.ID,
+		ActorRole:      actor.AdminRole,
+		Action:         action,
+		ResourceType:   "orbit_comments",
+		ResourceID:     recordID,
+		Summary:        summary,
+	})
+}
+
 type learndripPortsAdapter struct{ c *corePorts }
 
 func (a learndripPortsAdapter) DripProfilesByIDs(ctx context.Context, ids []string) (map[string]learndrip.ProfileCandidate, error) {
@@ -368,11 +380,11 @@ func (a learndripPortsAdapter) ListQuietActivityProfiles(ctx context.Context, cu
 
 type remindersPortsAdapter struct{ c *corePorts }
 
+func (a remindersPortsAdapter) NonAnonymousProfileExists(ctx context.Context, id string) (bool, error) {
+	return a.c.client.NonAnonymousProfileExists(ctx, id)
+}
+
 func (a remindersPortsAdapter) LockProfileIDTx(ctx context.Context, tx pgx.Tx, id string) (bool, error) {
-	exists, err := a.c.client.NonAnonymousProfileExists(ctx, id)
-	if err != nil || !exists {
-		return false, err
-	}
 	if err := advisoryLockProfileTx(ctx, tx, id); err != nil {
 		return false, err
 	}

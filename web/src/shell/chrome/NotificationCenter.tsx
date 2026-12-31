@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { BellIcon } from 'lucide-react';
-import { queryClient } from '@/platform/api/query/queryClient';
+import { useAppRuntime } from '@/lib/runtime/RuntimeContext';
 import { NotificationInboxHeader } from './NotificationInboxHeader';
 import { NotificationInboxPanel } from './NotificationInboxPanel';
 import { useAppHeaderExtraNotifications } from '@/shell/AppHeaderContext';
@@ -87,6 +87,7 @@ export function NotificationCenter({
   onNavigate: (url: string) => void;
   pollBadge?: boolean;
 }) {
+  const runtime = useAppRuntime();
   const panelId = useId();
   const pathname = useAppPathname();
   const search = useAppSearch();
@@ -242,7 +243,7 @@ export function NotificationCenter({
       staleTime: 0,
       gcTime: 0,
     },
-    queryClient,
+    runtime.queryClient,
   );
   const loading = inboxEnabled && inboxQuery.isFetching;
 

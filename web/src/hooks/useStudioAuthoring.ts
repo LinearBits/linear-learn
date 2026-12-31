@@ -1,5 +1,5 @@
 import { canOpenYouTubeStudio } from '@/lib/adminAccess';
-import { pagePath } from '@/lib/navigation/appRoute';
+import { coreAppHref } from '@/lib/appUrls';
 import { useAuthOptional } from '@/platform/session/authContext';
 
 /**
@@ -11,10 +11,10 @@ export function useCanAuthorStudioContent(): boolean {
   return Boolean(auth && !auth.impersonating && canOpenYouTubeStudio(auth.profile ?? null));
 }
 
-/** Articles admin, optionally opened on one article. */
-export function studioArticlesHref(slug?: string): string {
+/** Articles admin on Core, optionally opened on one article. Returns `null` when Core origin is unset. */
+export function studioArticlesHref(slug?: string): string | null {
   const params = new URLSearchParams();
   if (slug) params.set('article', slug);
   const query = params.toString();
-  return `${pagePath('admin')}/articles${query ? `?${query}` : ''}`;
+  return coreAppHref(`/admin/articles${query ? `?${query}` : ''}`);
 }

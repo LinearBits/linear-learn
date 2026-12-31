@@ -330,6 +330,33 @@ func TestFreeRunWithoutAnAllowanceRuleStaysProRequired(t *testing.T) {
 	}
 }
 
+func TestZeroBaseLimitStillQueriesCreditLedger(t *testing.T) {
+	meter := newMemoryRunQuotaMeter()
+	ownerID := freeAuth().profile.ID
+	now := time.Now().UTC()
+	// Pre-load a credit balance on top of a 0 base daily allowance.
+	meter.balance[meter.key(ownerID, now)] = 2
+	mux := quotaMux(t, freeAuth(), quotaTestEngine(0), meter)
+
+	before := decodeBody(t, getRunQuota(mux))
+	if before["remaining"] != float64(2) {
+		t.Fatalf("expected remaining=2 from credit ledger at limit=0, got %v", before)
+	}
+	rec := postQuotaRunToken(mux, "run", "a1b2c3d4e5f60718")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 spending credit at limit=0, got %d body=%s", rec.Code, rec.Body.String())
+	}
+	after := decodeBody(t, getRunQuota(mux))
+	if after["remaining"] != float64(1) {
+		t.Fatalf("expected remaining=1 after spend, got %v", after)
+	}
+	// Missing meter at limit=0 must fail closed with 503 rather than guessing 0.
+	nilMeterMux := quotaMux(t, freeAuth(), quotaTestEngine(0), nil)
+	if rec := postQuotaRunToken(nilMeterMux, "run", "b1b2c3d4e5f60718"); rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("nil meter status=%d want 503 body=%s", rec.Code, rec.Body.String())
+	}
+}
+
 // A meter outage must neither mint a free run nor wall the learner: 503.
 func TestFreeRunMeterOutageAnswers503(t *testing.T) {
 	meter := newMemoryRunQuotaMeter()

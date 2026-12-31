@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -8,6 +9,8 @@ import (
 
 	"github.com/LinearBits/linear-bits/shared/learncontract/httpport"
 	"github.com/LinearBits/linear-bits/shared/serviceauth"
+	"github.com/LinearBits/linear-learn/internal/domains/learning/learning"
+	"github.com/LinearBits/linear-learn/internal/platform/domainevents"
 	"github.com/LinearBits/linear-learn/internal/platform/featureflags"
 )
 
@@ -114,5 +117,104 @@ func TestStandaloneInternalAPIAuthAndContracts(t *testing.T) {
 	}
 	if eraseRes.Product != "learn" {
 		t.Fatalf("PrivacyErase product = %q", eraseRes.Product)
+	}
+}
+
+func TestHasMCPScopeFailsClosed(t *testing.T) {
+	if hasMCPScope(nil, scopeLearnRead) {
+		t.Fatal("empty scopes must fail closed")
+	}
+	if hasMCPScope([]string{scopeLearnRead}, "") {
+		t.Fatal("empty required scope must fail closed")
+	}
+	if hasMCPScope([]string{scopeLearnRead}, scopeLearnWrite) {
+		t.Fatal("mismatched scope must fail closed")
+	}
+	if !hasMCPScope([]string{scopeLearnRead}, scopeLearnRead) {
+		t.Fatal("exact scope must be allowed")
+	}
+	if !hasMCPScope([]string{"*"}, scopeLearnWrite) {
+		t.Fatal("wildcard scope must be allowed")
+	}
+}
+
+func TestInternalAPIIssuerRestrictionsAndInvalidCursor(t *testing.T) {
+	const secret = "learn-standalone-test-secret-0123456789"
+	verifier, err := newLearnInternalVerifier(standaloneConfig{
+		LearnInternalSecret:  secret,
+		LearnServiceAudience: "linear-learn",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	app := &learnApp{
+		flags: featureflags.StaticGate{featureflags.Learn: true},
+	}
+	app.mcpServer = newLearnMCPServer(app)
+	reg, err := buildLearnPrivacyRegistry(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	app.privacyReg = reg
+	srv := httptest.NewServer(wrapLearnInternalRoutes(http.NewServeMux(), app, verifier))
+	t.Cleanup(srv.Close)
+
+	doSigned := func(issuer, scope, method, path, body string) int {
+		signer, err := serviceauth.NewSigner(secret, issuer, time.Minute)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tok, err := signer.Sign(serviceauth.IdentityClaims{Audience: "linear-learn", Scope: scope})
+		if err != nil {
+			t.Fatal(err)
+		}
+		req, err := http.NewRequestWithContext(t.Context(), method, srv.URL+path, bytes.NewBufferString(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Authorization", "Bearer "+tok)
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = resp.Body.Close()
+		return resp.StatusCode
+	}
+
+	// ERP cannot call core-only routes, even with a valid erp token.
+	for _, tc := range []struct{ method, path, body string }{
+		{http.MethodPost, "/api/internal/v1/privacy/export", `{"profile_id":"00000000-0000-0000-0000-000000000001"}`},
+		{http.MethodPost, "/api/internal/v1/privacy/erase", `{"profile_id":"00000000-0000-0000-0000-000000000001"}`},
+		{http.MethodGet, "/api/internal/v1/billing/learn-value/u1", ""},
+		{http.MethodGet, "/api/internal/v1/admin/learn/summary", ""},
+		{http.MethodPost, "/api/internal/v1/people/learn-presence", `{"profile_id":"u1"}`},
+		{http.MethodPost, "/api/internal/v1/events/webhook", `{"topic":"` + domainevents.AccountCreated.Name() + `","profile_id":"u1"}`},
+		{http.MethodPost, "/api/internal/v1/search", `{"query":"two sum","limit":5}`},
+		{http.MethodPost, "/api/internal/v1/mcp/discover", `{"profile_id":"u1","scopes":["learn:read"]}`},
+	} {
+		if code := doSigned("linear-erp", "erp", tc.method, tc.path, tc.body); code != http.StatusForbidden {
+			t.Fatalf("linear-erp %s %s = %d, want 403", tc.method, tc.path, code)
+		}
+	}
+	// ERP is permitted on catalog-courses and enrollments.
+	if code := doSigned("linear-erp", "erp", http.MethodPost, "/api/internal/v1/learn/catalog-courses", `{"course_ids":["c1"]}`); code != http.StatusOK {
+		t.Fatalf("linear-erp catalog-courses = %d, want 200", code)
+	}
+	// Jobs is denied on enrollments and catalog-courses.
+	if code := doSigned("linear-jobs", "jobs", http.MethodPost, "/api/internal/v1/learn/catalog-courses", `{"course_ids":["c1"]}`); code != http.StatusForbidden {
+		t.Fatalf("linear-jobs catalog-courses = %d, want 403", code)
+	}
+
+	// Malformed after_updated_at must return 400 invalid_cursor before querying the repo.
+	req := httptest.NewRequest(http.MethodPost, "/api/internal/v1/learn/enrollments/changed-after", bytes.NewBufferString(`{"after_updated_at":"not-a-date","limit":10}`))
+	rec := httptest.NewRecorder()
+	handleInternalEnrollmentsChangedAfter(&learnApp{learningRepo: &learning.Repository{}}).ServeHTTP(rec, req)
+	if rec.Code != http.StatusBadRequest || !bytes.Contains(rec.Body.Bytes(), []byte("invalid_cursor")) {
+		t.Fatalf("invalid_cursor = (%d, %s), want (400, invalid_cursor)", rec.Code, rec.Body.String())
+	}
+	// Core webhook accepts account.created cleanly with 204.
+	if code := doSigned("linear-core", "platform", http.MethodPost, "/api/internal/v1/events/webhook", `{"topic":"`+domainevents.AccountCreated.Name()+`","profile_id":"00000000-0000-0000-0000-000000000001"}`); code != http.StatusNoContent {
+		t.Fatalf("account.created webhook = %d, want 204", code)
 	}
 }

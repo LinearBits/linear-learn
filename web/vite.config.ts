@@ -5,6 +5,14 @@ import { defineConfig, loadEnv, type PluginOption, type UserConfig } from 'vite'
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { memoryLanguagePath } from './scripts/lib/memoryLanguage.mjs';
+import { codeRunnerDisabled } from './scripts/productionServer.mjs';
+import { articleCoverUploadPlugin } from './scripts/viteArticleCoverUpload.mts';
+import {
+  codeRunnerProxyPlugin,
+  loadPistonLinodeState,
+  shouldEnableCodeRunnerProxy,
+} from './scripts/viteCodeRunnerProxy.mts';
+import { localCodeRunnerPlugin } from './scripts/viteLocalCodeRunner.mts';
 import {
   isSiblingMountAttached,
   resolveSiblingCoursesDir,
@@ -67,13 +75,23 @@ for (const candidate of [
   }
 }
 
+const isEnabled = (value: string | undefined) => value === '1' || value === 'true';
+
 export default defineConfig(({ command, mode }): UserConfig => {
   const fileEnv = loadEnv(mode, here, '');
-  const env = { ...process.env, ...fileEnv };
+  const env = {
+    ...process.env,
+    ...(codeRunnerDisabled(fileEnv) ? {} : loadPistonLinodeState(repoRoot)),
+    ...fileEnv,
+  };
   const routerBase = (env.VITE_LEARN_ROUTER_BASE ?? '').trim().replace(/\/+$/, '');
-  const pwaScope = routerBase === '/learn' ? '/learn/' : '/';
+  const basePath = routerBase === '/learn' ? '/learn/' : '/';
+  const pwaScope = basePath;
   const apiTarget = env.VITE_LEARN_API_URL?.trim() || 'http://127.0.0.1:8072';
   const coreTarget = env.VITE_CORE_API_URL?.trim() || 'http://127.0.0.1:8070';
+  const runnerEnabled = !codeRunnerDisabled(env);
+  const localCodeRunner = runnerEnabled && isEnabled(env.VITE_LOCAL_CODE_RUNNER);
+  const remoteCodeRunner = runnerEnabled && !env.VITEST && shouldEnableCodeRunnerProxy(env);
 
   const plugins: PluginOption[] = [
     {
@@ -116,6 +134,12 @@ export default defineConfig(({ command, mode }): UserConfig => {
       },
     },
     react(),
+    localCodeRunnerPlugin(localCodeRunner),
+    codeRunnerProxyPlugin(
+      env,
+      localCodeRunner ? 'local' : remoteCodeRunner ? 'proxy' : undefined,
+    ),
+    articleCoverUploadPlugin(),
     ...VitePWA({
       registerType: 'prompt',
       manifest: false,
@@ -148,7 +172,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
 
   return {
     root: here,
-    base: '/',
+    base: basePath,
     define: env.VITEST
       ? {}
       : {
@@ -276,12 +300,32 @@ export default defineConfig(({ command, mode }): UserConfig => {
       host: process.env.VITE_LAN_DEV === '1' ? true : '127.0.0.1',
       fs: { allow: FS_ALLOW },
       proxy: {
+        // Core-owned routes (matched before `/api` fallback to Learn).
         '/api/auth': { target: coreTarget, changeOrigin: false },
         '/api/billing': { target: coreTarget, changeOrigin: false },
-        '/api/config/apps': { target: coreTarget, changeOrigin: false },
+        '/api/config': { target: coreTarget, changeOrigin: false },
+        '/api/profiles': { target: coreTarget, changeOrigin: false },
+        '/api/integrations': { target: coreTarget, changeOrigin: false },
+        '/api/engagement': { target: coreTarget, changeOrigin: false },
+        '/api/analytics': { target: coreTarget, changeOrigin: false },
+        '/api/notifications': { target: coreTarget, changeOrigin: false },
+        '/api/search': { target: coreTarget, changeOrigin: false },
+        '/api/referrals': { target: coreTarget, changeOrigin: false },
+        '/api/calendly': { target: coreTarget, changeOrigin: false },
+        '/api/people': { target: coreTarget, changeOrigin: false },
+        '/api/comps': { target: coreTarget, changeOrigin: false },
+        '/api/feedback': { target: coreTarget, changeOrigin: false },
+        '/api/extension-storage': { target: coreTarget, changeOrigin: false },
+        '/api/erp': { target: coreTarget, changeOrigin: false },
+        '/api/jobs': { target: coreTarget, changeOrigin: false },
+        '/api/mcp': { target: coreTarget, changeOrigin: false },
+        // Learn owns POST /api/interviews/{id}/attest; all other /api/interviews/* live on Core.
+        '^/api/interviews/[^/]+/attest(?:$|\\?)': { target: apiTarget, changeOrigin: false },
+        '/api/interviews': { target: coreTarget, changeOrigin: false },
+        '/new': { target: coreTarget, changeOrigin: false },
+        '/collab': { target: coreTarget, changeOrigin: false, ws: true },
         '/api': { target: apiTarget, changeOrigin: false, ws: true },
         '/ws': { target: apiTarget, changeOrigin: false, ws: true },
-        '/collab': { target: coreTarget, changeOrigin: false, ws: true },
       },
     },
     build: {

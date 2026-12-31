@@ -43,7 +43,7 @@ type learnResourceDef struct {
 
 func hasMCPScope(scopes []string, required string) bool {
 	if len(scopes) == 0 || required == "" {
-		return true
+		return false
 	}
 	return slices.Contains(scopes, required) || slices.Contains(scopes, "*")
 }
@@ -53,6 +53,16 @@ func (m *learnMCPServer) on(ctx context.Context, key featureflags.Key) bool {
 }
 
 func (m *learnMCPServer) tools(ctx context.Context, scopes []string) []learnToolDef {
+	return m.toolsForViewer(ctx, nil, scopes)
+}
+
+func (m *learnMCPServer) toolsForViewer(ctx context.Context, viewer *identitykit.Profile, scopes []string) []learnToolDef {
+	resolveViewer := func(profileID string) *identitykit.Profile {
+		if viewer != nil && viewer.ID == profileID {
+			return viewer
+		}
+		return &identitykit.Profile{ID: profileID}
+	}
 	var out []learnToolDef
 	add := func(scope, name, title, description string, hints mcp.Hints, schema mcp.Schema, run func(context.Context, string, map[string]any) (any, error)) {
 		if !hasMCPScope(scopes, scope) {
@@ -151,9 +161,23 @@ func (m *learnMCPServer) tools(ctx context.Context, scopes []string) []learnTool
 				if profileID == "" {
 					return nil, mcp.UserError("Sign in required.")
 				}
-				itemID := itemalias.Canonical(mcpStringArg(args, "itemId"))
+				rawItemID, msg := learning.ValidateLearningID(mcpStringArg(args, "itemId"), "itemId")
+				if msg != "" {
+					return nil, mcp.UserError(msg)
+				}
+				itemID := itemalias.Canonical(rawItemID)
 				if itemID == "" {
 					return nil, mcp.UserError("Provide an item ID.")
+				}
+				if m.app.learningHandler == nil {
+					return nil, mcp.UserError("Catalog unavailable.")
+				}
+				locked, err := m.app.learningHandler.BookmarkItemLocked(ctx, resolveViewer(profileID), itemID)
+				if err != nil {
+					return nil, mcp.UserError("Catalog unavailable.")
+				}
+				if locked {
+					return nil, mcp.UserError("Item access denied.")
 				}
 				bookmarked, _ := args["bookmarked"].(bool)
 				var addIDs, removeIDs []string
@@ -245,10 +269,16 @@ func (m *learnMCPServer) tools(ctx context.Context, scopes []string) []learnTool
 				if item.Kind == "article" && !m.on(ctx, featureflags.Articles) {
 					return nil, mcp.UserError("Articles are currently unavailable.")
 				}
+				if m.app.contentHandler == nil {
+					return nil, mcp.UserError("Lesson access unavailable.")
+				}
+				if m.app.contentHandler.ItemLockedForProfile(ctx, resolveViewer(profileID), item) {
+					return nil, mcp.UserError("Lesson access denied.")
+				}
 				return map[string]any{
 					"id": item.ID, "title": item.Title, "kind": item.Kind, "summary": item.Summary,
 					"objectives": item.LearningObjectives, "skills": item.SkillIDs,
-					"body": content.PublicLessonBody(item),
+					"body": content.PublicLessonBodyForViewer(item, profileID),
 				}, nil
 			})
 	}
@@ -288,31 +318,50 @@ func (m *learnMCPServer) tools(ctx context.Context, scopes []string) []learnTool
 				return plan, nil
 			})
 		add(scopeLearnWrite, "create_study_plan", "Create a study plan",
-			"Create a custom study plan with a title and optional problem item IDs.",
+			"Create a generated or template-backed study plan with a title and optional problem item IDs.",
 			mcp.Hints{},
 			mcp.Input(mcp.Fields{
-				"title":   mcp.Text("Plan title.", 120),
-				"itemIds": mcp.Array("Optional problem item IDs.", mcp.Text("Item ID.", 120), 0, 50),
+				"title":            mcp.Text("Plan title.", 120),
+				"origin":           mcp.Text("Plan origin: generated (default) or template.", 20),
+				"sourceTemplateId": mcp.Text("Published template ID when origin is template.", 120),
+				"itemIds":          mcp.Array("Optional problem item IDs.", mcp.Text("Item ID.", 120), 0, 50),
 			}, "title"),
 			func(ctx context.Context, profileID string, args map[string]any) (any, error) {
 				if profileID == "" {
 					return nil, mcp.UserError("Sign in required.")
 				}
-				title := mcpStringArg(args, "title")
-				if title == "" {
-					return nil, mcp.UserError("Provide a plan title.")
+				if m.app.prepHandler == nil {
+					return nil, mcp.UserError("Study plans are currently unavailable.")
+				}
+				origin := mcpStringArg(args, "origin")
+				if origin == "" {
+					origin = "generated"
 				}
 				var itemIDs []string
 				if rawItems, ok := args["itemIds"].([]any); ok {
+					itemIDs = make([]string, 0, len(rawItems))
 					for _, raw := range rawItems {
-						if s, ok := raw.(string); ok {
-							if canonical := itemalias.Canonical(strings.TrimSpace(s)); canonical != "" {
-								itemIDs = append(itemIDs, canonical)
-							}
+						s, ok := raw.(string)
+						if !ok {
+							return nil, mcp.UserError("invalid item id")
 						}
+						itemIDs = append(itemIDs, s)
 					}
 				}
-				return m.app.prepRepo.CreatePrepPlan(ctx, profileID, title, "manual", nil, json.RawMessage(`{"source":"mcp"}`), itemIDs)
+				plan, status, msg, err := m.app.prepHandler.CreateStudyPlanForProfile(ctx, resolveViewer(profileID), prep.CreatePlanInput{
+					Title:            mcpStringArg(args, "title"),
+					ItemIDs:          itemIDs,
+					Origin:           origin,
+					SourceTemplateID: mcpStringArg(args, "sourceTemplateId"),
+					GenerationParams: json.RawMessage(`{"source":"mcp"}`),
+				})
+				if err != nil {
+					return nil, err
+				}
+				if status != 0 {
+					return nil, mcp.UserError(msg)
+				}
+				return plan, nil
 			})
 	}
 
@@ -411,7 +460,11 @@ func (m *learnMCPServer) discover(ctx context.Context, scopes []string) learncon
 }
 
 func (m *learnMCPServer) callTool(ctx context.Context, profileID string, scopes []string, name string, args map[string]any) mcp.CallResult {
-	for _, t := range m.tools(ctx, scopes) {
+	return m.callToolForViewer(ctx, nil, profileID, scopes, name, args)
+}
+
+func (m *learnMCPServer) callToolForViewer(ctx context.Context, viewer *identitykit.Profile, profileID string, scopes []string, name string, args map[string]any) mcp.CallResult {
+	for _, t := range m.toolsForViewer(ctx, viewer, scopes) {
 		if t.spec.Name != name {
 			continue
 		}
@@ -462,11 +515,16 @@ func (m *learnMCPServer) getPrompt(_ context.Context, name string, args map[stri
 }
 
 // Local AI Coach MCP bridge backed by in-process Learn tools/resources/prompts.
+var (
+	coachToolScopes     = []string{scopeLearnRead, scopeLearnWrite}
+	coachResourceScopes = []string{scopeLearnRead}
+)
+
 func (m *learnMCPServer) CoachTools(ctx context.Context, owner *identitykit.Profile) ([]learning.LearningAIMCPTool, error) {
 	if owner == nil || owner.IsAnonymous {
 		return nil, nil
 	}
-	tools := m.tools(ctx, nil)
+	tools := m.toolsForViewer(ctx, owner, coachToolScopes)
 	out := make([]learning.LearningAIMCPTool, 0, len(tools))
 	for _, t := range tools {
 		schemaRaw, _ := json.Marshal(t.spec.InputSchema)
@@ -488,7 +546,7 @@ func (m *learnMCPServer) ExecuteCoachTool(ctx context.Context, owner *identityki
 	if owner == nil || owner.IsAnonymous {
 		return learning.LearningAIMCPCallResult{IsError: true, Text: "Sign in required."}, nil
 	}
-	res := m.callTool(ctx, owner.ID, nil, name, args)
+	res := m.callToolForViewer(ctx, owner, owner.ID, coachToolScopes, name, args)
 	text := ""
 	if len(res.Content) > 0 {
 		text = res.Content[0].Text
@@ -505,7 +563,7 @@ func (m *learnMCPServer) CoachResources(ctx context.Context, owner *identitykit.
 	if owner == nil || owner.IsAnonymous {
 		return nil, nil
 	}
-	res := m.resources(ctx, nil)
+	res := m.resources(ctx, coachResourceScopes)
 	out := make([]learning.LearningAIMCPResource, 0, len(res))
 	for _, r := range res {
 		out = append(out, learning.LearningAIMCPResource{
@@ -520,7 +578,7 @@ func (m *learnMCPServer) ReadCoachResource(ctx context.Context, owner *identityk
 	if owner == nil || owner.IsAnonymous {
 		return learning.LearningAIMCPCallResult{IsError: true, Text: "Sign in required."}, nil
 	}
-	c, err := m.readResource(ctx, owner.ID, nil, uri)
+	c, err := m.readResource(ctx, owner.ID, coachResourceScopes, uri)
 	if err != nil {
 		return learning.LearningAIMCPCallResult{IsError: true, Text: err.Error()}, nil
 	}

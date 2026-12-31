@@ -147,6 +147,21 @@ func (h *Handler) markLockVerdictsChecked(
 	return barred, nil
 }
 
+// BookmarkItemLocked reports whether p is barred from bookmarking or removing
+// a bookmark on itemID, using the same catalog check as the bookmark HTTP API.
+// Fails closed when the handler or gate is unavailable.
+func (h *Handler) BookmarkItemLocked(ctx context.Context, p *identitykit.Profile, itemID string) (bool, error) {
+	if h == nil || p == nil || itemID == "" {
+		return true, nil
+	}
+	locked, err := h.markLockVerdictsChecked(ctx, p, []string{itemID})
+	if err != nil {
+		return true, err
+	}
+	isLocked, known := locked[itemID]
+	return !known || isLocked, nil
+}
+
 // memoryRoomItemFree reports whether ANY of the ids names a catalog item this
 // viewer may already open, or a problem they have already paid to open. Fails
 // CLOSED: a missing gate, an unknown id, and a locked id all read as "not

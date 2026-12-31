@@ -1,5 +1,5 @@
 import { isRecord } from '@/lib/utils/isRecord';
-import { apiServerHttpBase } from '@/lib/network/apiServer';
+import { serviceApiHttpBase } from '@/lib/network/apiServer';
 import {
   isServerFailureStatus,
   requestAbortScope,
@@ -110,7 +110,7 @@ async function send(
   const audience = currentAccountSession().signal;
   const request = requestAbortScope(audience, init.timeoutMs ?? REQUEST_TIMEOUT_MS);
   try {
-    const res = await fetch(`${apiServerHttpBase()}${path}`, {
+    const res = await fetch(`${serviceApiHttpBase('core')}${path}`, {
       method: init.method ?? 'GET',
       credentials: 'include',
       cache: 'no-store',

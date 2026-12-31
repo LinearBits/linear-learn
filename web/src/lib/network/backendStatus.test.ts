@@ -49,18 +49,18 @@ describe('backendStatus', () => {
     vi.unstubAllGlobals();
   });
 
-  it('probes /api/healthz when the API is same-origin with the page', async () => {
+  it('probes /api/health when the API is same-origin with the page', async () => {
     vi.stubEnv('VITE_API_SERVER_URL', 'https://linearbits.com');
     vi.stubGlobal('location', {
       hostname: 'linearbits.com',
       protocol: 'https:',
       origin: 'https://linearbits.com',
     });
-    expect(backendHealthProbePath()).toBe('/api/healthz');
+    expect(backendHealthProbePath()).toBe('/api/health');
     const fetchMock = stubHealthz(true);
     await expect(probeBackend(runtime)).resolves.toBe(true);
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining('/api/healthz'),
+      expect.stringContaining('/api/health'),
       expect.objectContaining({ method: 'GET' }),
     );
   });

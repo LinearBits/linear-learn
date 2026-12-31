@@ -9,6 +9,7 @@ import {
   NotebookPenIcon,
   ShieldCheckIcon,
 } from 'lucide-react';
+import { coreAppHref } from '@/lib/appUrls';
 import { DOJO_HUB_LABEL } from '@/lib/seo/site';
 import {
   prefetchAnalyticsPage,
@@ -208,7 +209,7 @@ export function buildToolsAndSecondaryNav(ctx: NavBuildContext, primary: NavItem
     });
   }
 
-  if (canOpenAdmin) {
+  if (canOpenAdmin && coreAppHref('/admin')) {
     masteryMenu.push({
       id: 'admin',
       label: 'Admin Panel',

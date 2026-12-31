@@ -5,7 +5,7 @@
  * ended/disabled links) counts as "closed"; anything else is "unreachable" and
  * safe to retry.
  */
-import { apiServerHttpBase } from '@/lib/network/apiServer';
+import { serviceApiHttpBase } from '@/lib/network/apiServer';
 import type { PublicInterviewSession } from '@/platform/api/interviewApi';
 
 export type PublicSessionProbe =
@@ -33,7 +33,7 @@ async function probeOnce(
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetchImpl(
-      `${apiServerHttpBase()}/api/interviews/token/${encodeURIComponent(token)}`,
+      `${serviceApiHttpBase('core')}/api/interviews/token/${encodeURIComponent(token)}`,
       { signal: ctrl.signal },
     );
     // Only definitive "gone" statuses mean closed. The API answers 404 for an

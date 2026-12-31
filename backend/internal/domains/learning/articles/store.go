@@ -20,7 +20,22 @@ var (
 	ErrArticleNotFound = errors.New("article not found")
 	// ErrArticleConflict reports an optimistic lock or duplicate slug conflict.
 	ErrArticleConflict = errors.New("article update conflict")
+	// ErrInvalidArticleInput reports a malformed client input field such as expectedUpdatedAt.
+	ErrInvalidArticleInput = errors.New("invalid expectedUpdatedAt")
 )
+
+func parseExpectedUpdatedAt(raw string) (*time.Time, error) {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return nil, nil
+	}
+	parsed, err := time.Parse(time.RFC3339Nano, trimmed)
+	if err != nil {
+		return nil, ErrInvalidArticleInput
+	}
+	utc := parsed.UTC()
+	return &utc, nil
+}
 
 // ArticleVersion represents a saved article revision inside Articles Studio.
 type ArticleVersion struct {
@@ -249,7 +264,41 @@ func LoadAdminArticles(ctx context.Context, pool *pgxpool.Pool) ([]ArticleRecord
 	if list == nil {
 		list = []ArticleRecord{}
 	}
-	return list, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	if len(list) == 0 {
+		return list, nil
+	}
+	slugs := make([]string, len(list))
+	idxBySlug := make(map[string]int, len(list))
+	for i := range list {
+		slugs[i] = list[i].Slug
+		idxBySlug[list[i].Slug] = i
+	}
+	vRows, err := pool.Query(ctx, `
+		SELECT id, article_slug, version_seq, version_label, status, title, content, notes, created_at
+		FROM learn.article_versions
+		WHERE article_slug = ANY($1::text[])
+		ORDER BY article_slug ASC, version_seq DESC
+	`, slugs)
+	if err != nil {
+		return nil, err
+	}
+	defer vRows.Close()
+	for vRows.Next() {
+		var v ArticleVersion
+		if err := vRows.Scan(
+			&v.ID, &v.ArticleSlug, &v.VersionNumber, &v.VersionLabel,
+			&v.Status, &v.Title, &v.ArticleJSON, &v.Notes, &v.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		if idx, ok := idxBySlug[v.ArticleSlug]; ok {
+			list[idx].Versions = append(list[idx].Versions, v)
+		}
+	}
+	return list, vRows.Err()
 }
 
 // UpsertArticle creates or updates a learn.articles record cleanly in a transaction.
@@ -297,6 +346,11 @@ func UpsertArticle(ctx context.Context, pool *pgxpool.Pool, slug string, in Upse
 		pubAt = &now
 	}
 
+	expectedUpdatedAt, err := parseExpectedUpdatedAt(in.ExpectedUpdatedAt)
+	if err != nil {
+		return nil, err
+	}
+
 	tx, err := pool.Begin(ctx)
 	if err != nil {
 		return nil, err
@@ -304,16 +358,23 @@ func UpsertArticle(ctx context.Context, pool *pgxpool.Pool, slug string, in Upse
 	defer func() { _ = tx.Rollback(ctx) }()
 
 	var existsUpdated time.Time
-	err = tx.QueryRow(ctx, `SELECT updated_at FROM learn.articles WHERE slug = $1 AND deleted_at IS NULL`, slug).Scan(&existsUpdated)
+	err = tx.QueryRow(ctx, `SELECT updated_at FROM learn.articles WHERE slug = $1 AND deleted_at IS NULL FOR UPDATE`, slug).Scan(&existsUpdated)
 	if err == nil && in.Create {
 		return nil, ErrArticleConflict
 	}
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return nil, err
 	}
-	if err == nil && strings.TrimSpace(in.ExpectedUpdatedAt) != "" {
-		if exp, parseErr := time.Parse(time.RFC3339Nano, strings.TrimSpace(in.ExpectedUpdatedAt)); parseErr == nil && !existsUpdated.Equal(exp) {
-			return nil, ErrArticleConflict
+	if err == nil && expectedUpdatedAt != nil && !existsUpdated.Equal(*expectedUpdatedAt) {
+		return nil, ErrArticleConflict
+	}
+	if in.CreateNewVersion {
+		if err := tx.QueryRow(ctx, `
+			SELECT coalesce(max(version_seq), 0) + 1
+			FROM learn.article_versions
+			WHERE article_slug = $1
+		`, slug).Scan(&ver); err != nil {
+			return nil, err
 		}
 	}
 
@@ -391,6 +452,10 @@ func UpsertArticle(ctx context.Context, pool *pgxpool.Pool, slug string, in Upse
 
 // PatchArticleStatus updates publish/review metadata on an existing article.
 func PatchArticleStatus(ctx context.Context, pool *pgxpool.Pool, slug string, in StatusPatchInput) (*ArticleRecord, error) {
+	expectedUpdatedAt, err := parseExpectedUpdatedAt(in.ExpectedUpdatedAt)
+	if err != nil {
+		return nil, err
+	}
 	status := normalizeStatus(in.Status)
 	now := time.Now().UTC()
 	var notes *string
@@ -398,7 +463,24 @@ func PatchArticleStatus(ctx context.Context, pool *pgxpool.Pool, slug string, in
 		v := strings.TrimSpace(*in.ReviewNotes)
 		notes = &v
 	}
-	tag, err := pool.Exec(ctx, `
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	var existsUpdated time.Time
+	err = tx.QueryRow(ctx, `SELECT updated_at FROM learn.articles WHERE slug = $1 AND deleted_at IS NULL FOR UPDATE`, slug).Scan(&existsUpdated)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrArticleNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	if expectedUpdatedAt != nil && !existsUpdated.Equal(*expectedUpdatedAt) {
+		return nil, ErrArticleConflict
+	}
+	tag, err := tx.Exec(ctx, `
 		UPDATE learn.articles
 		SET status = $2,
 		    is_public = ($2 = 'published'),
@@ -415,6 +497,9 @@ func PatchArticleStatus(ctx context.Context, pool *pgxpool.Pool, slug string, in
 	}
 	if tag.RowsAffected() == 0 {
 		return nil, ErrArticleNotFound
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, err
 	}
 	list, err := LoadAdminArticles(ctx, pool)
 	if err != nil {

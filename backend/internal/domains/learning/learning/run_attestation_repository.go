@@ -151,10 +151,11 @@ for update`, uid, in.ProblemID).Scan(
 	); err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return false, err
 	}
+	canonicalVersion := normalizeContentVersion(in.ContentVersion)
 	if _, err := qtx.UpsertProblemProgress(ctx, sqlcgen.UpsertProblemProgressParams{
 		ProfileID: uid, ProblemID: in.ProblemID, Attempts: 1, Correct: 1,
 		Streak: streak, BestStreak: streak, Mastered: true, RunPassed: true,
-		RunPassedVersion: in.ContentVersion, RunPassedAt: passedAt, LastAttemptAt: passedAt,
+		RunPassedVersion: canonicalVersion, RunPassedAt: passedAt, LastAttemptAt: passedAt,
 	}); err != nil {
 		return false, err
 	}
@@ -208,7 +209,7 @@ func recordRunPassProvenance(
 	prior runPassPrior,
 ) error {
 	assisted := runPassAssisted(prior.solutionViewedAt, issuedAt)
-	if prior.runPassed && !prior.assisted && assisted && prior.version == in.ContentVersion {
+	if prior.runPassed && !prior.assisted && assisted && normalizeContentVersion(prior.version) == normalizeContentVersion(in.ContentVersion) {
 		return nil
 	}
 	var source, bundle []byte

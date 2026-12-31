@@ -162,9 +162,34 @@ func (h *Handler) handleConfirmAICoachTool(w http.ResponseWriter, r *http.Reques
 		httputil.WriteErr(w, http.StatusConflict, "no pending action to confirm")
 		return
 	}
-	if body.ToolCallID != "" && pending.ToolCallID != "" && body.ToolCallID != pending.ToolCallID {
+	toolCallID := strings.TrimSpace(body.ToolCallID)
+	if toolCallID == "" || pending.ToolCallID == "" || toolCallID != pending.ToolCallID {
 		httputil.WriteErr(w, http.StatusConflict, "confirmation token does not match pending action")
 		return
+	}
+
+	var args map[string]any
+	if body.Approved {
+		rawArgs := pending.Arguments
+		if pending.Kind == "resource" && len(bytes.TrimSpace(body.Arguments)) > 0 {
+			httputil.WriteErr(w, http.StatusBadRequest, "resource read arguments cannot be modified")
+			return
+		}
+		if len(bytes.TrimSpace(body.Arguments)) > 0 {
+			var obj map[string]any
+			if err := json.Unmarshal(body.Arguments, &obj); err != nil || obj == nil {
+				httputil.WriteErr(w, http.StatusBadRequest, "arguments must be a JSON object")
+				return
+			}
+			rawArgs = body.Arguments
+		}
+		args = map[string]any{}
+		if len(bytes.TrimSpace(rawArgs)) > 0 {
+			if err := json.Unmarshal(rawArgs, &args); err != nil || args == nil {
+				httputil.WriteErr(w, http.StatusBadRequest, "arguments must be a JSON object")
+				return
+			}
+		}
 	}
 
 	client, status, err := h.resolveCoachClient(ctx, owner)
@@ -175,6 +200,42 @@ func (h *Handler) handleConfirmAICoachTool(w http.ResponseWriter, r *http.Reques
 	if client == nil {
 		httputil.WriteErr(w, http.StatusServiceUnavailable, "No AI provider is configured. Add a key in Settings → AI Providers.")
 		return
+	}
+
+	meterRef := fmt.Sprintf("coach-confirm:%s:%s", thread.ID, toolCallID)
+	quotaRem, refund, qErr, limitReached := h.spendPlatformQuotaIfNeeded(ctx, owner, status, meterRef)
+	if qErr != nil {
+		h.writeErr(w, r, qErr, http.StatusServiceUnavailable, "AI quota check unavailable, try again shortly")
+		return
+	}
+	if limitReached {
+		httputil.WriteJSON(w, http.StatusPaymentRequired, entitlementkit.LimitReachedBody(ctx, h.engine,
+			entitlementkit.Allowance{Key: entitlementkit.MeterAIRequests, Period: h.engine.MeterAllowancePeriod(ctx, entitlementkit.MeterAIRequests)}, ""))
+		return
+	}
+
+	// Atomically clear pending_confirmation before executing any side-effecting tool
+	// so concurrent confirmations cannot double-execute the same tool call.
+	if claimer, ok := store.(aiCoachPendingClaimer); ok {
+		claimed, claimedOK, cErr := claimer.ClaimPendingAICoachConfirmation(ctx, owner.ID, thread.ID, toolCallID)
+		if cErr != nil {
+			refund()
+			h.writeErr(w, r, cErr, http.StatusInternalServerError, "could not claim pending action")
+			return
+		}
+		if !claimedOK || claimed == nil {
+			refund()
+			httputil.WriteErr(w, http.StatusConflict, "pending action already handled")
+			return
+		}
+		pending = claimed
+	} else {
+		_, _, cErr := store.AppendAICoachMessages(ctx, owner.ID, thread.ID, nil, nil, true, "")
+		if cErr != nil {
+			refund()
+			h.writeErr(w, r, cErr, http.StatusInternalServerError, "could not clear pending action")
+			return
+		}
 	}
 
 	var toolMsg AICoachMessageInput
@@ -191,26 +252,6 @@ func (h *Handler) handleConfirmAICoachTool(w http.ResponseWriter, r *http.Reques
 		toolMsg.IsError = true
 		stepTrace = append(stepTrace, LearningAIToolStep{Name: pending.Name, Source: pending.ServerName, OK: false, DurationMs: 0})
 	} else {
-		rawArgs := pending.Arguments
-		if pending.Kind == "resource" && len(bytes.TrimSpace(body.Arguments)) > 0 {
-			httputil.WriteErr(w, http.StatusBadRequest, "resource read arguments cannot be modified")
-			return
-		}
-		if len(bytes.TrimSpace(body.Arguments)) > 0 {
-			var obj map[string]any
-			if err := json.Unmarshal(body.Arguments, &obj); err != nil || obj == nil {
-				httputil.WriteErr(w, http.StatusBadRequest, "arguments must be a JSON object")
-				return
-			}
-			rawArgs = body.Arguments
-		}
-		args := map[string]any{}
-		if len(bytes.TrimSpace(rawArgs)) > 0 {
-			if err := json.Unmarshal(rawArgs, &args); err != nil || args == nil {
-				httputil.WriteErr(w, http.StatusBadRequest, "arguments must be a JSON object")
-				return
-			}
-		}
 		start := time.Now()
 		var (
 			res     LearningAIMCPCallResult
@@ -269,11 +310,12 @@ func (h *Handler) handleConfirmAICoachTool(w http.ResponseWriter, r *http.Reques
 	}
 	appended, updatedThread, err := store.AppendAICoachMessages(ctx, owner.ID, thread.ID, toAppend, nil, true, "")
 	if err != nil || updatedThread == nil {
+		refund()
 		h.writeErr(w, r, err, http.StatusInternalServerError, "could not record confirmation result")
 		return
 	}
 	fullHistory := append(history, appended...)
-	h.executeCoachChatTurn(w, r, owner, store, client, status, updatedThread, fullHistory, true, pending.Name, appended, nil, func() {})
+	h.executeCoachChatTurn(w, r, owner, store, client, status, updatedThread, fullHistory, true, pending.Name, appended, quotaRem, refund)
 }
 
 func (h *Handler) executeCoachChatTurn(

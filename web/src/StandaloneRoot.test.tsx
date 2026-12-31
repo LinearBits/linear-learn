@@ -1,13 +1,20 @@
 /**
  * @vitest-environment happy-dom
  */
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  publishAccountSession,
+  refreshAccountSession,
+  resetAccountSessionForTests,
+} from '@/lib/session/accountSession';
+import { createTestRuntime } from '@/lib/runtime/createAppRuntime';
 import { StandaloneRoot } from './StandaloneRoot';
 
 describe('StandaloneRoot (Linear Learn)', () => {
   afterEach(() => {
     cleanup();
+    resetAccountSessionForTests();
     vi.restoreAllMocks();
   });
 
@@ -59,4 +66,37 @@ describe('StandaloneRoot (Linear Learn)', () => {
     ).toBe(true);
     expect(await screen.findByRole('banner', undefined, { timeout: 15_000 })).toBeTruthy();
   }, 20_000);
+
+  it('registers account-session reset/refresh on runtime and unsubscribes on unmount', () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ apps: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    const runtime = createTestRuntime();
+    const resetSpy = vi.spyOn(runtime, 'resetAccountState');
+    const refreshSpy = vi.spyOn(runtime, 'refreshAccountState');
+
+    const { unmount } = render(
+      <StandaloneRoot runtime={runtime}>
+        <div>child</div>
+      </StandaloneRoot>,
+    );
+
+    act(() => publishAccountSession({ id: 'u1', anonymous: false }));
+    expect(resetSpy).toHaveBeenCalledTimes(1);
+
+    act(() => refreshAccountSession());
+    expect(refreshSpy).toHaveBeenCalledTimes(1);
+
+    unmount();
+    resetSpy.mockClear();
+    refreshSpy.mockClear();
+
+    act(() => publishAccountSession({ id: 'u2', anonymous: false }));
+    act(() => refreshAccountSession());
+    expect(resetSpy).not.toHaveBeenCalled();
+    expect(refreshSpy).not.toHaveBeenCalled();
+  });
 });

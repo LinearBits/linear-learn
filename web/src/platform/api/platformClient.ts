@@ -4,7 +4,6 @@ import {
   INVALID_RESPONSE_ERROR_MESSAGE,
   NETWORK_ERROR_MESSAGE,
   SERVER_ERROR_MESSAGE,
-  apiUrl,
   checkResponse,
   isServerFailureStatus,
   parseJsonText,
@@ -12,6 +11,7 @@ import {
   requestAbortScope,
   type ResponseSchema,
 } from '@linearbits/shared/api';
+import { resolvedApiUrl } from '@/lib/network/apiServer';
 import { publishSessionUnauthorized } from '@/lib/session/sessionSignal';
 import { reportCrash } from '@/lib/telemetry/crashReporter';
 import {
@@ -211,14 +211,14 @@ async function probeHealthz(
   const path = backendHealthProbePath();
   const abortScope = requestAbortScope(undefined);
   try {
-    const res = await fetch(apiUrl(path), { signal: abortScope.signal });
+    const res = await fetch(resolvedApiUrl(path), { signal: abortScope.signal });
     if (!res.ok) {
       reportRequestFailure(path, 'GET', res.status, null, state);
       reportBackendFailure(path, res.status);
       return { platformAvailable: false, arcadeAvailable: false };
     }
     const body = (await res.json()) as HealthzBody;
-    const healthy = body.ok === true || body.status === 'ok';
+    const healthy = body.ok === true || body.status === 'ok' || body.status === 'ready';
     if (healthy) reportBackendReachable();
     else reportBackendFailure(path, 503);
     return { platformAvailable: healthy, arcadeAvailable: healthy && Boolean(body.arcade) };
@@ -353,7 +353,7 @@ async function performPlatformFetchResultInner<T>(
         effectiveSignal = abortScope.signal;
       }
       const res = await (bootRequest ??
-        fetch(apiUrl(path), {
+        fetch(resolvedApiUrl(path), {
           ...requestInit,
           headers,
           credentials,

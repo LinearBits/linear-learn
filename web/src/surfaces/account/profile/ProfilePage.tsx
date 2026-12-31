@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils/cn';
 import { useIsMobile } from '@/lib/utils/useMediaQuery';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { pageTitle } from '@/lib/seo';
+import { coreAppHref } from '@/lib/appUrls';
 import { subscribeAppUrl, navigateToAppUrl } from '@/lib/navigation/appRoute';
 import {
   productModeHomePath,
@@ -376,12 +377,24 @@ export function ProfilePage() {
         );
       case 'toolkit':
         return <InterviewToolkitGrid onSelect={openTool} showLabel={false} />;
-      case 'scheduling':
+      case 'scheduling': {
+        const bookingHref = coreAppHref('/book');
         return (
           <div className="rounded-xl border border-edge bg-panel p-5 text-sm text-ink2">
-            Booking links and interview scheduling live in Core / Jobs (`<a href="/book" className="text-accent underline">/book</a>`).
+            {bookingHref ? (
+              <>
+                Booking links and interview scheduling live in Core / Jobs (
+                <a href={bookingHref} className="text-accent underline">
+                  /book
+                </a>
+                ).
+              </>
+            ) : (
+              'Booking links and interview scheduling live in Core / Jobs.'
+            )}
           </div>
         );
+      }
       case 'billing':
         return (
           <>

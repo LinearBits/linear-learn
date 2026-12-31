@@ -1,4 +1,4 @@
-import { apiServerHttpBase } from '@/lib/network/apiServer';
+import { serviceApiHttpBase } from '@/lib/network/apiServer';
 import type { AuthProviderCapabilities, PhoneAuthChannel } from '@/platform/session/authContext';
 
 // The sign-in options AuthProvider offers and the OAuth redirects it reads back.
@@ -47,7 +47,7 @@ export function normalizeProviders(
 export function oauthStartUrl(startPath: string): string | null {
   if (!startPath.startsWith('/') || startPath.startsWith('//')) return null;
   try {
-    const apiBase = new URL(apiServerHttpBase());
+    const apiBase = new URL(serviceApiHttpBase('core'));
     const target = new URL(startPath, apiBase);
     if (target.origin !== apiBase.origin) return null;
     const returnTo = `${window.location.pathname}${window.location.search}${window.location.hash}`;

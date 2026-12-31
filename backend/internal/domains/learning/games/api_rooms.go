@@ -137,8 +137,9 @@ func (h *Handler) handleUpsertRoom(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	var body map[string]any
+	r.Body = http.MaxBytesReader(w, r.Body, maxGamePayloadBody)
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-		httputil.WriteErr(w, http.StatusBadRequest, "invalid json")
+		httputil.WriteDecodeErr(w, err, "invalid json", "request too large")
 		return
 	}
 	if body == nil {

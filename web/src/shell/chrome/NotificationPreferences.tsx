@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CheckIcon } from 'lucide-react';
-import { queryClient } from '@/platform/api/query/queryClient';
+import { useAppRuntime } from '@/lib/runtime/RuntimeContext';
 import { chromeText } from '@linearbits/design/ui/chromeTypography';
 import { cn } from '@/lib/utils/cn';
 import {
@@ -11,6 +11,7 @@ import {
 } from '@/platform/api/notificationsApi';
 
 export function useNotificationPreferences(active: boolean) {
+  const runtime = useAppRuntime();
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState<string>();
   const [saveError, setSaveError] = useState<string>();
@@ -28,7 +29,7 @@ export function useNotificationPreferences(active: boolean) {
       staleTime: Infinity,
       gcTime: Infinity,
     },
-    queryClient,
+    runtime.queryClient,
   );
 
   const prefs = prefsQuery.data ?? [];
@@ -55,7 +56,7 @@ export function useNotificationPreferences(active: boolean) {
     if (res?.ok) {
       const isUpdatedPreference = (pref: NotificationPreference) =>
         pref.workspace === 'all' && pref.event === eventName && pref.channel === 'in_app';
-      queryClient.setQueryData<NotificationPreference[]>(queryKey, (current = []) => {
+      runtime.queryClient.setQueryData<NotificationPreference[]>(queryKey, (current = []) => {
         return res.data?.some(isUpdatedPreference)
           ? res.data
           : [...current.filter((pref) => !isUpdatedPreference(pref)), updated];

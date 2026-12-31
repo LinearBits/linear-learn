@@ -1,4 +1,4 @@
-import { apiUrl } from '@linearbits/shared/api/request';
+import { serviceApiUrl } from '@/lib/network/apiServer';
 import { currentAccountSession } from '@/lib/session/accountSession';
 
 /**
@@ -139,7 +139,8 @@ function isTransientStatus(status: number): boolean {
 }
 
 function endpointPath(extensionId: string, safeKey: string): string {
-  return apiUrl(
+  return serviceApiUrl(
+    'core',
     `/api/extension-storage/${encodeURIComponent(extensionId)}/${encodeURIComponent(safeKey)}`,
   );
 }
@@ -250,7 +251,7 @@ async function deleteParts(at: StoredKey, range: PartRange | null): Promise<void
 async function listStoredKeys(extensionId: string, signal?: AbortSignal): Promise<string[]> {
   const session = currentAccountSession();
   if (!session.accountId || typeof fetch !== 'function') return [];
-  const url = apiUrl(`/api/extension-storage/${encodeURIComponent(extensionId)}`);
+  const url = serviceApiUrl('core', `/api/extension-storage/${encodeURIComponent(extensionId)}`);
   const res = await send('GET', url, signal ?? session.signal);
   try {
     const payload = res?.ok ? ((await res.json()) as { keys?: unknown } | null) : null;

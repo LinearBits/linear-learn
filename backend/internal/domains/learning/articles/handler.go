@@ -3,6 +3,7 @@ package articles
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 
@@ -193,11 +194,13 @@ func (h *Handler) recordAudit(ctx context.Context, actor *identitykit.Profile, a
 
 func writeMutationError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
-	case err == ErrArticleNotFound:
+	case errors.Is(err, ErrInvalidArticleInput):
+		httputil.WriteErrForRequest(w, r, http.StatusBadRequest, "invalid_expected_updated_at", "expectedUpdatedAt must be an RFC3339 timestamp")
+	case errors.Is(err, ErrArticleNotFound):
 		httputil.WriteErrForRequest(w, r, http.StatusNotFound, "not_found", err.Error())
-	case err == ErrArticleConflict:
+	case errors.Is(err, ErrArticleConflict):
 		httputil.WriteErrForRequest(w, r, http.StatusConflict, "conflict", err.Error())
 	default:
-		httputil.LogAndWriteErrForRequest(w, r, err, http.StatusBadRequest, err.Error())
+		httputil.LogAndWriteErrForRequest(w, r, err, http.StatusInternalServerError, "could not update article")
 	}
 }

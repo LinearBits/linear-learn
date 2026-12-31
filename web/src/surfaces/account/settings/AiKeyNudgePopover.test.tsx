@@ -264,6 +264,66 @@ describe('AiKeyNudgePopover', () => {
     expect(mockGetIntegrationCatalog).toHaveBeenCalledTimes(1);
   });
 
+  it('resets model, baseUrl, and label when pasting a key auto-switches providers', async () => {
+    mockUseAuthOptional.mockReturnValue({
+      userId: 'user-autoswitch',
+      isAnonymous: false,
+      loading: false,
+      identityEpoch: 1,
+    });
+    mockGetProfileIntegrations.mockResolvedValue({
+      ok: true,
+      data: { openai: { configured: false }, ai: { providers: [] }, storage: { providers: [] } },
+    });
+    mockGetIntegrationCatalog.mockResolvedValue({
+      aiProviders: [],
+      storageProviders: [],
+      customPresets: [
+        {
+          id: 'live-preset',
+          label: 'LiveGateway',
+          baseUrl: 'https://gateway.example.test/v1',
+          defaultModel: 'custom-model-99',
+        },
+      ],
+      localEndpointsAllowed: false,
+    });
+    mockConnectAIProvider.mockResolvedValue({
+      ok: true,
+      data: {
+        openai: { configured: false },
+        ai: {
+          activeProvider: 'anthropic',
+          providers: [
+            { provider: 'anthropic', configured: true, active: true, model: 'claude-sonnet-4-6' },
+          ],
+        },
+        storage: { providers: [] },
+      },
+    });
+
+    render(<AiKeyNudgePopover pathnameOverride="/jobs/resumes" />);
+    await screen.findByTestId('ai-key-nudge-popover');
+    fireEvent.click(screen.getByRole('button', { name: /^Connect key$/i }));
+    fireEvent.change(screen.getByLabelText(/^AI Provider$/i), { target: { value: 'custom' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'LiveGateway' }));
+
+    fireEvent.change(screen.getByLabelText(/^API Key/i), {
+      target: { value: 'sk-ant-api03-test-key-1234567890' },
+    });
+    expect(screen.getByText(/Detected Claude \(Anthropic\)/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Test & Connect/i }));
+    await waitFor(() =>
+      expect(mockConnectAIProvider).toHaveBeenCalledWith({
+        provider: 'anthropic',
+        apiKey: 'sk-ant-api03-test-key-1234567890',
+        model: 'claude-sonnet-4-6',
+        activate: true,
+      }),
+    );
+  });
+
   it('leaves once a key is connected in Settings, and stays away after a quick exit', async () => {
     mockUseAuthOptional.mockReturnValue({
       userId: 'user-elsewhere',

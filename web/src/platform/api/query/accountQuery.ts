@@ -8,10 +8,11 @@
  * moment the session changes.
  */
 import { skipToken, useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useAppRuntime } from '@/lib/runtime/RuntimeContext';
+import { currentAppRuntime } from '@/lib/runtime/currentAppRuntime';
 import { currentAccountSession } from '@/lib/session/accountSession';
 import { useAccountIdentity } from '@/platform/session/useAccountSession';
 import type { PlatformResult } from '../platformClient';
-import { queryClient } from './queryClient';
 
 /** Everything in a key after the identity: domain, resource, then arguments. */
 export type AccountKeyParts = readonly [domain: string, resource: string, ...args: unknown[]];
@@ -69,6 +70,7 @@ export function useAccountQuery<T>(
   query: AccountQuery<T> | null,
   options: AccountQueryOptions = {},
 ): UseQueryResult<T, Error> {
+  const runtime = useAppRuntime();
   const identity = useAccountIdentity();
   const read = query && options.enabled !== false ? query.read : null;
   return useQuery<T, Error, T, AccountQueryKey>(
@@ -80,13 +82,13 @@ export function useAccountQuery<T>(
         ? { refetchInterval: options.refetchInterval }
         : {}),
     },
-    queryClient,
+    runtime.queryClient,
   );
 }
 
 /** Reads `query` outside React; resolves from cache while it is fresh. */
 export function fetchAccountQuery<T>(query: AccountQuery<T>): Promise<T> {
-  return queryClient.fetchQuery<T, Error, T, AccountQueryKey>({
+  return currentAppRuntime().queryClient.fetchQuery<T, Error, T, AccountQueryKey>({
     queryKey: accountQueryKey(currentAccountSession().identity, query.key),
     queryFn: ({ signal }) => query.read(signal),
     ...(query.staleTime !== undefined ? { staleTime: query.staleTime } : {}),
@@ -94,7 +96,9 @@ export function fetchAccountQuery<T>(query: AccountQuery<T>): Promise<T> {
 }
 
 export function readAccountQueryData<T>(query: AccountQuery<T>): T | undefined {
-  return queryClient.getQueryData<T>(accountQueryKey(currentAccountSession().identity, query.key));
+  return currentAppRuntime().queryClient.getQueryData<T>(
+    accountQueryKey(currentAccountSession().identity, query.key),
+  );
 }
 
 /**
@@ -107,12 +111,14 @@ export function setAccountQueryData<T>(
   data: T | ((current: T | undefined) => T),
 ): void {
   if (identity !== currentAccountSession().identity) return;
-  queryClient.setQueryData<T>(accountQueryKey(identity, query.key), data);
+  currentAppRuntime().queryClient.setQueryData<T>(accountQueryKey(identity, query.key), data);
 }
 
 /** Stops in-flight reads of `query` so a write's result is not painted over. */
 export function cancelAccountQuery(identity: string, query: AccountQuery<unknown>): Promise<void> {
-  return queryClient.cancelQueries({ queryKey: accountQueryKey(identity, query.key) });
+  return currentAppRuntime().queryClient.cancelQueries({
+    queryKey: accountQueryKey(identity, query.key),
+  });
 }
 
 /**
@@ -120,7 +126,7 @@ export function cancelAccountQuery(identity: string, query: AccountQuery<unknown
  * refetches the mounted ones. `['learning']` refreshes a whole domain.
  */
 export function invalidateAccountQueries(parts: readonly unknown[] = []): Promise<void> {
-  return queryClient.invalidateQueries({
+  return currentAppRuntime().queryClient.invalidateQueries({
     queryKey: [currentAccountSession().identity, ...parts],
   });
 }
@@ -136,13 +142,14 @@ export function coalesceAccountTask(
   run: () => Promise<void>,
   onJoinedDone?: () => void,
 ): void {
+  const client = currentAppRuntime().queryClient;
   const queryKey = accountQueryKey(identity, parts);
-  const existing = queryClient.getQueryCache().find({ queryKey });
+  const existing = client.getQueryCache().find({ queryKey });
   if (existing?.promise) {
     if (onJoinedDone) void existing.promise.then(onJoinedDone, onJoinedDone);
     return;
   }
-  void queryClient
+  void client
     .fetchQuery({
       queryKey,
       queryFn: async () => {

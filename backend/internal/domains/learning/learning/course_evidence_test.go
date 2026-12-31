@@ -90,3 +90,25 @@ func TestRunAttestationV2PassesTheJudgeBundleDigestThrough(t *testing.T) {
 		t.Fatalf("judge bundle digest=%q want %q", got, digest)
 	}
 }
+
+func TestCourseEvidenceAndMasteredTopicsNormalizeVersions(t *testing.T) {
+	r := NewRepository(nil)
+	ev := &learnerEvidence{
+		items: []CourseEvidenceItemMeta{
+			{CourseID: "c1", ItemID: "p1", ProblemKey: "two-sum", Kind: "problem", ContentVersion: "1.0.0"},
+		},
+		runs: []runEvidence{
+			{problemID: "p1", version: "1", passed: true},
+		},
+	}
+	byCourse := r.evaluateCourses(ev)
+	if len(byCourse["c1"]) != 1 || !byCourse["c1"][0].Complete {
+		t.Fatalf("expected version 1 run to satisfy 1.0.0 requirement, got %+v", byCourse["c1"])
+	}
+	topics := []RewardTopicProblemsMeta{
+		{Items: []RewardTopicProblemMeta{{ItemID: "p1", ProblemKey: "two-sum", ContentVersion: "1.0.0"}}},
+	}
+	if got := masteredTopics(ev.runs, topics); got != 1 {
+		t.Fatalf("masteredTopics = %d, want 1", got)
+	}
+}

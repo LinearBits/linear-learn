@@ -329,6 +329,57 @@ func (r *Repository) DeleteAICoachThread(ctx context.Context, profileID, threadI
 	return tag.RowsAffected() > 0, nil
 }
 
+// aiCoachPendingClaimer atomically consumes a pending confirmation matching
+// toolCallID so concurrent confirmations cannot execute the same tool twice.
+type aiCoachPendingClaimer interface {
+	ClaimPendingAICoachConfirmation(ctx context.Context, profileID, threadID, toolCallID string) (*LearningAIPendingToolConfirmation, bool, error)
+}
+
+func (r *Repository) ClaimPendingAICoachConfirmation(
+	ctx context.Context,
+	profileID, threadID, toolCallID string,
+) (*LearningAIPendingToolConfirmation, bool, error) {
+	uid, err := database.ParseUUID(profileID)
+	if err != nil {
+		return nil, false, err
+	}
+	tid, err := database.ParseUUID(threadID)
+	if err != nil {
+		return nil, false, nil //nolint:nilerr // malformed thread UUID maps to not found/unclaimed
+	}
+	if strings.TrimSpace(toolCallID) == "" {
+		return nil, false, nil
+	}
+	var raw []byte
+	err = r.db.Pool().QueryRow(ctx, `
+		with target as (
+			select id, pending_confirmation
+			from learn.ai_coach_threads
+			where id = $1
+			  and profile_id = $2
+			  and pending_confirmation is not null
+			  and pending_confirmation ->> 'toolCallId' = $3
+			for update
+		)
+		update learn.ai_coach_threads t
+		set pending_confirmation = null, updated_at = now()
+		from target
+		where t.id = target.id
+		returning target.pending_confirmation
+	`, tid, uid, toolCallID).Scan(&raw)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, false, nil
+	}
+	if err != nil {
+		return nil, false, err
+	}
+	var pending LearningAIPendingToolConfirmation
+	if err := json.Unmarshal(raw, &pending); err != nil || pending.Name == "" {
+		return nil, false, err
+	}
+	return &pending, true, nil
+}
+
 func (r *Repository) AppendAICoachMessages(
 	ctx context.Context,
 	profileID, threadID string,

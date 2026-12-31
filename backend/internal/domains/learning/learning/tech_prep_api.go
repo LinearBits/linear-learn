@@ -302,10 +302,11 @@ func (h *Handler) handlePutTechPrepProfile(w http.ResponseWriter, r *http.Reques
 }
 
 func (h *Handler) handlePutTechPrepSkillState(w http.ResponseWriter, r *http.Request) {
-	owner, ok := h.owner(w, r)
+	viewer, ok := h.ownerProfile(w, r)
 	if !ok {
 		return
 	}
+	owner := viewer.ID
 	store, ok := h.techPrepStore(w)
 	if !ok {
 		return
@@ -340,6 +341,17 @@ func (h *Handler) handlePutTechPrepSkillState(w http.ResponseWriter, r *http.Req
 	if body.IncidentsSolved < 0 || body.IncidentsSolved > maxTechPrepIncidentsCount {
 		httputil.WriteErr(w, http.StatusBadRequest, "invalid incidentsSolved count")
 		return
+	}
+	if body.IncidentsSolved > 0 {
+		hasPro, code, msg := h.viewerHasCompanyLoops(r.Context(), viewer)
+		if code != 0 {
+			httputil.WriteErr(w, code, msg)
+			return
+		}
+		if !hasPro {
+			httputil.WriteErr(w, http.StatusForbidden, "pro required for incident drills")
+			return
+		}
 	}
 	if len(body.PracticedQuestionIDs) > maxTechPrepPracticedIDs {
 		httputil.WriteErr(w, http.StatusBadRequest, "too many practiced question ids")

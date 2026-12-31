@@ -1,5 +1,6 @@
 import type { SessionMeta } from '@/lib/session';
-import { apiServerHttpBase, normalizeRoomCode } from '@/surfaces/collaboration/realtime';
+import { normalizeRoomCode } from '@/surfaces/collaboration/realtime';
+import { serviceApiHttpBase } from '@/lib/network/apiServer';
 import { parsePageFromPathname } from '@/lib/navigation/appRoute';
 import { publishSessionUnauthorized } from '@/lib/session/sessionSignal';
 import { timeoutSignal } from '@linearbits/shared/api';
@@ -21,7 +22,7 @@ export const COLLAB_ROOM = { capacity: BOARD_ROOM_CAPACITY, membersOnly: true } 
  * and there is no locally made fallback: the server would refuse to bind it.
  */
 export async function fetchHostRoomCode(): Promise<string> {
-  const res = await fetch(`${apiServerHttpBase()}/new`, {
+  const res = await fetch(`${serviceApiHttpBase('core')}/new`, {
     credentials: 'include',
     signal: timeoutSignal(HOST_ROOM_CODE_TIMEOUT_MS),
   });

@@ -20,7 +20,7 @@ import {
   UserIcon,
 } from 'lucide-react';
 import { GITHUB_REPO_URL } from '@/lib/chrome/githubRepo';
-import { getCompanyUrl } from '@/lib/appUrls';
+import { coreAppHref } from '@/lib/appUrls';
 import { productModeForPathname } from '@/lib/navigation/productMode';
 import { requestReferralFocus } from '@/lib/navigation/referralFocus';
 import { openShortcutsHelp } from '@/shell/workspace/shortcutsHelpStore';
@@ -210,7 +210,7 @@ export function buildNavMenuGroups(ctx: NavBuildContext): NavGroup[] {
       onSelect: requestPageTour,
     });
   }
-  const companyUrl = getCompanyUrl();
+  const companyUrl = coreAppHref('/company');
   if (mode !== 'erp') {
     supportItems.push({
       id: 'shortcuts',
@@ -236,23 +236,23 @@ export function buildNavMenuGroups(ctx: NavBuildContext): NavGroup[] {
       onSelect: () => window.open(GITHUB_REPO_URL, '_blank', 'noopener,noreferrer'),
     },
   );
-  supportItems.push(
-    {
-      id: 'about',
-      label: 'About',
-      icon: InfoIcon,
-      active: navActive('about', route === 'about'),
-      onSelect: navSelect('about', enterAbout),
-    },
-    {
+  supportItems.push({
+    id: 'about',
+    label: 'About',
+    icon: InfoIcon,
+    active: navActive('about', route === 'about'),
+    onSelect: navSelect('about', enterAbout),
+  });
+  if (companyUrl) {
+    supportItems.push({
       id: 'company',
       label: 'Company',
       icon: Building2Icon,
       active: false,
       onSelect: () => window.location.assign(companyUrl),
       href: companyUrl,
-    },
-  );
+    });
+  }
   groups.push({ id: 'support', label: GROUP_LABEL.support, items: supportItems });
 
   return groups;

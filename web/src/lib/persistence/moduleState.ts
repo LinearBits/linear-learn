@@ -1,5 +1,5 @@
 import type { ModuleStateStore } from '@linearbits/sdk';
-import { apiUrl } from '@linearbits/shared/api/request';
+import { serviceApiUrl } from '@/lib/network/apiServer';
 import { currentAccountSession, type AccountSession } from '@/lib/session/accountSession';
 import { combinedAbortScope } from '@/lib/session/abortScope';
 import {
@@ -139,7 +139,7 @@ export function createModuleStateStore(
         let res: Response;
         try {
           res = await customFetch(
-            apiUrl(`/api/extension-storage/${encodeURIComponent(moduleId)}/${key}`),
+            serviceApiUrl('core', `/api/extension-storage/${encodeURIComponent(moduleId)}/${key}`),
             {
               method: 'GET',
               credentials: 'include',
@@ -168,7 +168,7 @@ export function createModuleStateStore(
         }
         if (!isAvailable()) return false;
         const res = await customFetch(
-          apiUrl(`/api/extension-storage/${encodeURIComponent(moduleId)}/${key}`),
+          serviceApiUrl('core', `/api/extension-storage/${encodeURIComponent(moduleId)}/${key}`),
           {
             method: 'PUT',
             credentials: 'include',

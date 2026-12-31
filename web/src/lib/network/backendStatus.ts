@@ -10,13 +10,12 @@ import { currentAppRuntime } from '@/lib/runtime/currentAppRuntime';
 
 /**
  * Dedicated API hosts expose pad liveness at `/healthz`. When the SPA and the
- * API share an origin (Learn reverse-proxies pad), `/healthz` is Learn's own
- * probe, so the client asks `/api/healthz` instead.
+ * API share an origin, Learn serves readiness at `/api/health`.
  */
 export function backendHealthProbePath(): string {
   if (typeof location === 'undefined') return '/healthz';
   try {
-    if (new URL(apiServerHttpBase()).origin === location.origin) return '/api/healthz';
+    if (new URL(apiServerHttpBase()).origin === location.origin) return '/api/health';
   } catch {
     // Invalid VITE_API_SERVER_URL still uses the dedicated-host probe path.
   }
@@ -72,7 +71,7 @@ const PROBE_TIMEOUT_MS = 6_000;
 const BACKEND_FAILURE_EVENT = 'linearbits:backend-failure';
 const BACKEND_REACHABLE_EVENT = 'linearbits:backend-reachable';
 /** Health probes manage the status themselves. */
-const UNOBSERVED_API_PATH = /^\/(?:api\/)?healthz$/;
+const UNOBSERVED_API_PATH = /^\/(?:api\/)?healthz?$/;
 const OBSERVED_FETCH = Symbol.for('linearbits.backendStatus.observedFetch');
 
 interface BackendStatusState {

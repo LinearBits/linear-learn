@@ -71,6 +71,22 @@ func (r *Repository) ListEnrollments(ctx context.Context, ownerID string, limit 
 	return out, nil
 }
 
+// CountEnrollments returns total and completed course enrollments for ownerID
+// without truncating at a page limit.
+func (r *Repository) CountEnrollments(ctx context.Context, ownerID string) (enrolled int, completed int, err error) {
+	uid, err := database.ParseUUID(ownerID)
+	if err != nil {
+		return 0, 0, err
+	}
+	err = r.db.Pool().QueryRow(ctx, `
+		select count(*)::int,
+		       count(*) filter (where completed_at is not null)::int
+		from learn.course_enrollments
+		where profile_id = $1`, uid,
+	).Scan(&enrolled, &completed)
+	return enrolled, completed, err
+}
+
 func (r *Repository) UpsertEnrollments(ctx context.Context, ownerID string, items []EnrollmentDTO) ([]EnrollmentDTO, error) {
 	uid, err := database.ParseUUID(ownerID)
 	if err != nil {

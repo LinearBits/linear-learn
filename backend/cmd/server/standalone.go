@@ -320,8 +320,13 @@ func buildLearnApp(
 	)
 
 	mailSvc := mail.NewFromEnv()
+	// NOTE: corePorts implements aispend.IdempotentAccountReservationLedger, not
+	// aispend.Ledger (Append/MonthToDateCents). GuardOptions.CeilingCents is a
+	// monthly global cap; wire a remote Ledger + AccountGuard once learncontract
+	// exposes them.
 	aiGuard := aispend.NewGuard(aispend.GuardOptions{
-		Ledger: &aispend.MemoryLedger{},
+		Ledger:       &aispend.MemoryLedger{},
+		CeilingCents: cfg.AIDailyCeilingCents,
 	})
 	learningHandler := learning.NewHandler(
 		learningRepo,
@@ -399,7 +404,7 @@ func buildLearnApp(
 		orbitRepo,
 		ports,
 		orbit.WithFeatureGate(flags),
-		orbit.WithAuditExecutor(db.Pool()),
+		orbit.WithAuditLogger(orbitAuditAdapter{c: ports}),
 	)
 
 	techskillsHandler := techskills.NewHandler(

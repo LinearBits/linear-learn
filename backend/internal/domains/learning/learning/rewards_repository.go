@@ -88,6 +88,16 @@ func (r *Repository) AwardXP(
 	if amount > maxLearningXPAward {
 		return 0, errLearningXPAwardTooLarge
 	}
+	if r.profiles == nil {
+		return 0, errors.New("learning profile port not configured")
+	}
+	exists, err := r.profiles.NonAnonymousProfileExists(ctx, ownerID)
+	if err != nil {
+		return 0, err
+	}
+	if !exists {
+		return 0, pgx.ErrNoRows
+	}
 	tx, err := r.db.Pool().Begin(ctx)
 	if err != nil {
 		return 0, err
@@ -238,8 +248,6 @@ with trusted_attempts as (
   where a.profile_id = $1
     and a.kind = 'learning_event'
     and (a.detail ? 'fsrsGrade' or (a.detail ? 'scheduler' and not a.detail ? 'practice'))
-  order by a.created_at desc
-  limit 2000
 )
 select
   (select count(*) from learn.learning_daily_completions c
@@ -460,13 +468,14 @@ func masteredTopics(runs []runEvidence, topics []RewardTopicProblemsMeta) int {
 	passes := map[pass]bool{}
 	for _, run := range runs {
 		if run.passed {
-			passes[pass{run.problemID, run.version}] = true
+			passes[pass{run.problemID, normalizeContentVersion(run.version)}] = true
 		}
 	}
 	n := 0
 	for _, topic := range topics {
 		if len(topic.Items) > 0 && !slices.ContainsFunc(topic.Items, func(it RewardTopicProblemMeta) bool {
-			return !passes[pass{it.ItemID, it.ContentVersion}] && !passes[pass{it.ProblemKey, it.ContentVersion}]
+			ver := normalizeContentVersion(it.ContentVersion)
+			return !passes[pass{it.ItemID, ver}] && !passes[pass{it.ProblemKey, ver}]
 		}) {
 			n++
 		}

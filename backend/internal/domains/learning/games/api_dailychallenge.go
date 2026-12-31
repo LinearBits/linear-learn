@@ -120,8 +120,9 @@ func (h *Handler) handleDailyScore(w http.ResponseWriter, r *http.Request) {
 		Nonce   string `json:"nonce"`
 		Answers []int  `json:"answers"`
 	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxGameRequestBody)
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-		httputil.WriteErr(w, http.StatusBadRequest, "invalid json")
+		httputil.WriteDecodeErr(w, err, "invalid json", "request too large")
 		return
 	}
 	if body.Nonce == "" {

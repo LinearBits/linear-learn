@@ -13,7 +13,6 @@ import {
 import { docScenes } from './articleDocFormat';
 import { ArticleBoundary } from './ArticleBoundary';
 import { ArticleDocView } from './ArticleDocView';
-import { navigateToAppUrl } from '@/lib/navigation/appRoute';
 import { replaceAppUrl, subscribeAppUrl } from '@/hooks/appRoute';
 import { recordReading } from './readingHistory';
 import { usePassed, useReaderPrefs, useReadingProgress } from './readerHooks';
@@ -51,6 +50,7 @@ export function Reader({
   inHeader?: boolean;
 }) {
   const canAuthor = useCanAuthorStudioContent();
+  const editInStudioHref = canAuthor && showStudioLink ? studioArticlesHref(summary.slug) : null;
   useAppHeader({ title: summary.title, enabled: inHeader });
   // Read once per article, as it opens: a copy saved elsewhere while it is open
   // does not swap the page under the reader.
@@ -212,9 +212,9 @@ export function Reader({
               entity={{ kind: 'app', type: 'article', id: summary.slug, title: summary.title }}
             />
             <CollabSurfaceCapsule variant="toolbar" />
-            {canAuthor && showStudioLink ? (
+            {editInStudioHref ? (
               <a
-                href={studioArticlesHref(summary.slug)}
+                href={editInStudioHref}
                 className="article-reader__tool article-reader__edit"
                 onClick={(event) => {
                   if (
@@ -226,7 +226,7 @@ export function Reader({
                   )
                     return;
                   event.preventDefault();
-                  navigateToAppUrl(studioArticlesHref(summary.slug));
+                  window.location.assign(editInStudioHref);
                 }}
               >
                 <PenSquareIcon size={14} aria-hidden="true" />

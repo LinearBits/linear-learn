@@ -1,4 +1,4 @@
-import { apiServerHttpBase } from '@/lib/network/apiServer';
+import { serviceApiHttpBase } from '@/lib/network/apiServer';
 import { platformAuthRequest, platformFetch, platformFetchResult } from './platformClient';
 import type { UsageLimitDenial } from './usageLimitApi';
 import type {
@@ -349,7 +349,7 @@ export async function getAnalytics(): Promise<CalendlyAnalytics | null> {
 
 /** Absolute URL of a booking's downloadable .ics (public, manage-token gated). */
 export function bookingIcsUrl(manageToken: string): string {
-  return `${apiServerHttpBase()}${BASE}/manage/${encodeURIComponent(manageToken)}/calendar.ics`;
+  return `${serviceApiHttpBase('core')}${BASE}/manage/${encodeURIComponent(manageToken)}/calendar.ics`;
 }
 
 // ---------------------------------------------------------------------------
