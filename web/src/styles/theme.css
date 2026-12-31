@@ -1,0 +1,26 @@
+/*
+ * Shared shell chrome: studio, canvas, panel, dialog, node and game component
+ * rules. Deferred off the boot path via styles/ensureThemeCss.ts.
+ *
+ * The token layer this sheet reads now lives in tokens.css, imported below.
+ * The two were one 18,244-line file until 2026-09-12, and because a token file
+ * must be exempt from check-tokens.mjs's raw-colour rule, all 17,980 lines of
+ * component CSS were exempt with it. Define new `--*` custom properties in
+ * tokens.css; component rules here are policed like every other stylesheet and
+ * carry a shrink-only COLOR_LITERAL_BASELINE entry.
+ */
+@import './tokens.css';
+@import './theme/viz-chrome.css';
+@import './theme/editor-recall.css';
+@import './theme/code-studio.css';
+@import './theme/canvas-settings.css';
+@import './theme/panel-nodes.css';
+@import './theme/panel-toolbar.css';
+@import './theme/reference-workbench.css';
+@import './theme/aside-depiction.css';
+@import './theme/problem-learning.css';
+@import './theme/pattern-guide.css';
+@import './theme/problem-brief.css';
+@import './theme/problem-io.css';
+@import './theme/problem-tree.css';
+@import './theme/assemble-polish.css';

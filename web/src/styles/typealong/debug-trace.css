@@ -1,0 +1,719 @@
+/* Debug trace drawer */
+.tal-run__debug {
+  display: flex;
+  height: min(17.5rem, 46%);
+  flex-shrink: 0;
+  flex-direction: column;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 26%, var(--edge));
+  background: var(--panel);
+  outline: none;
+}
+
+.tal-run__debug--embedded .tal-run__debug-status,
+.tal-run__debug--embedded .tal-run__debug-record {
+  white-space: nowrap;
+}
+
+.tal-run__debug--embedded .tal-run__debug-case {
+  min-width: 0;
+}
+
+.tal-run__debug--embedded .tal-run__debug-case select {
+  max-width: 11rem;
+}
+
+.tal-run__debug--embedded .tal-run__debug-head-actions {
+  margin-inline-start: auto;
+}
+
+.tal-run__debug-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--edge) 72%, transparent);
+  padding: 0.3rem 0.5rem;
+}
+
+.tal-run__debug-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+  font-weight: 760;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.tal-run__debug-case select {
+  max-width: 13rem;
+  border: 1px solid color-mix(in srgb, var(--edge) 82%, transparent);
+  border-radius: 0.38rem;
+  padding: 0.14rem 0.3rem;
+  background: var(--panel);
+  color: var(--ink2);
+  font-size: var(--fs-2xs);
+  outline: none;
+}
+
+.tal-run__debug-case select:focus-visible,
+.tal-run__debug-speed select:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--edge));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.tal-run__debug-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  color: var(--ink3);
+  font-family: var(--mono, ui-monospace, monospace);
+}
+
+.tal-run__debug-status--bad {
+  color: var(--bad-text);
+}
+
+.tal-run__debug-status--stale {
+  color: var(--warn, #b45309);
+}
+
+.tal-run__debug-head-actions {
+  display: inline-flex;
+  margin-inline-start: auto;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.tal-run__debug-record {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--edge));
+  border-radius: 0.42rem;
+  padding: 0.2rem 0.5rem;
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
+.tal-run__debug-record:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 18%, var(--panel));
+}
+
+.tal-run__debug-record:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.tal-run__debug-head-actions > button:last-child {
+  display: inline-grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border-radius: 0.34rem;
+  color: var(--ink3);
+}
+
+.tal-run__debug-head-actions > button:last-child:hover {
+  background: var(--panel2);
+  color: var(--ink);
+}
+
+.tal-run__debug-transport {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--edge) 68%, transparent);
+  padding: 0.28rem 0.5rem;
+}
+
+.tal-run__debug-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.tal-run__debug-buttons > button {
+  display: inline-grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border-radius: 0.36rem;
+  color: var(--ink2);
+}
+
+.tal-run__debug-buttons > button:hover:not(:disabled) {
+  background: var(--panel2);
+  color: var(--ink);
+}
+
+.tal-run__debug-buttons > button:disabled {
+  opacity: 0.4;
+}
+
+.tal-run__debug-buttons svg {
+  width: 0.78rem;
+  height: 0.78rem;
+}
+
+.tal-run__debug-play {
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--edge));
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+}
+
+.tal-run__debug-slider {
+  min-width: 0;
+  flex: 1;
+  height: 0.24rem;
+  appearance: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 22%, var(--panel2));
+  outline: none;
+}
+
+.tal-run__debug-slider::-webkit-slider-thumb {
+  width: 0.75rem;
+  height: 0.75rem;
+  appearance: none;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  cursor: pointer;
+}
+
+.tal-run__debug-slider::-moz-range-thumb {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  cursor: pointer;
+}
+
+.tal-run__debug-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+.tal-run__debug-slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+.tal-run__debug-counter {
+  min-width: 3.4rem;
+  color: var(--ink2);
+  font-family: var(--mono, ui-monospace, monospace);
+  text-align: center;
+}
+
+.tal-run__debug-speed select {
+  border: 1px solid color-mix(in srgb, var(--edge) 82%, transparent);
+  border-radius: 0.36rem;
+  padding: 0.12rem 0.26rem;
+  background: var(--panel);
+  color: var(--ink2);
+  font-size: var(--fs-2xs);
+  outline: none;
+}
+
+.tal-run__debug-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 44%, var(--edge));
+  border-radius: 999px;
+  padding: 0.12rem 0.42rem;
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
+.tal-run__debug-filter svg {
+  width: 0.58rem;
+  height: 0.58rem;
+}
+
+.tal-run__debug-body {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+
+.tal-run__debug-empty {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 1rem;
+  color: var(--ink3);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+.tal-run__debug-empty--bad {
+  color: var(--bad-text);
+}
+
+.tal-run__debug-empty--bad > span {
+  max-width: 34rem;
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: var(--fs-2xs);
+  white-space: pre-wrap;
+}
+
+.tal-run__debug-steps {
+  min-height: 0;
+  overflow: auto;
+  border-right: 1px solid color-mix(in srgb, var(--edge) 68%, transparent);
+  padding: 0.3rem;
+}
+
+.tal-run__debug-steps > li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.tal-run__debug-steps .tal-run__debug-step {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: baseline;
+  gap: 0.4rem;
+  border-radius: 0.38rem;
+  padding: 0.18rem 0.32rem;
+  color: var(--ink2);
+  font-size: var(--fs-2xs);
+  text-align: left;
+}
+
+.tal-run__debug-steps .tal-run__debug-step:hover {
+  background: color-mix(in srgb, var(--panel2) 75%, transparent);
+}
+
+.tal-run__debug-steps .tal-run__debug-step[data-active='true'] {
+  background: color-mix(in srgb, var(--accent) 13%, var(--panel2));
+  color: var(--ink);
+}
+
+.tal-run__debug-step-n {
+  min-width: 1.5rem;
+  flex-shrink: 0;
+  color: var(--ink3);
+  font-family: var(--mono, ui-monospace, monospace);
+  text-align: right;
+}
+
+.tal-run__debug-step-line {
+  flex-shrink: 0;
+  border-radius: 0.26rem;
+  margin-inline-end: 0.1rem;
+  padding: 0.14rem 0.3rem;
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel2));
+  color: var(--ink);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 0.56rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tal-run__debug-step-line:hover,
+.tal-run__debug-step-line:focus-visible {
+  background: color-mix(in srgb, var(--accent) 22%, var(--panel2));
+}
+
+.tal-run__debug-step-line[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.tal-run__debug-steps code {
+  overflow: hidden;
+  min-width: 0;
+  font-size: 0.58rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tal-run__debug-inspect {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow: auto;
+  padding: 0.45rem 0.55rem;
+}
+
+.tal-run__debug-inspect-label {
+  color: var(--ink3);
+  font-weight: 760;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tal-run__debug-vars {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-2xs);
+}
+
+.tal-run__debug-vars th {
+  width: 32%;
+  padding: 0.18rem 0.4rem 0.18rem 0.1rem;
+  color: var(--ink2);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-weight: 650;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.tal-run__debug-vars td {
+  padding: 0.18rem 0.1rem;
+}
+
+.tal-run__debug-vars td code {
+  display: block;
+  overflow-x: auto;
+  color: var(--ink);
+  font-size: 0.58rem;
+  white-space: pre;
+}
+
+.tal-run__debug-vars tr {
+  border-bottom: 1px solid color-mix(in srgb, var(--edge) 46%, transparent);
+}
+
+.tal-run__debug-vars tr[data-changed='true'] th {
+  color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+}
+
+.tal-run__debug-vars tr[data-changed='true'] td code {
+  animation: tal-run-var-flash 700ms ease-out both;
+  color: color-mix(in srgb, var(--accent) 72%, var(--ink));
+  font-weight: 650;
+}
+
+.tal-run__debug-novars {
+  color: var(--ink3);
+  font-size: var(--fs-2xs);
+}
+
+.tal-run__debug-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--warn, #b45309);
+  font-size: 0.56rem;
+}
+
+.tal-run__debug-output {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.tal-run__debug-output > span {
+  color: var(--ink3);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.tal-run__debug-output > pre {
+  overflow: auto;
+  max-height: 6rem;
+  border: 1px solid color-mix(in srgb, var(--edge) 70%, transparent);
+  border-radius: 0.4rem;
+  padding: 0.3rem 0.4rem;
+  background: color-mix(in srgb, var(--panel2) 45%, transparent);
+  color: var(--ink);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 0.58rem;
+}
+
+.tal-run__debug-output[data-kind='stderr'] > pre {
+  border-color: color-mix(in srgb, var(--bad) 30%, var(--edge));
+  color: var(--bad-text);
+}
+
+.tal-run__sub-detail {
+  display: grid;
+  gap: 0.3rem;
+  grid-column: 1 / -1;
+}
+
+.tal-run__sub-detail pre {
+  max-height: 9rem;
+  overflow: auto;
+  margin: 0;
+  border-radius: 0.3rem;
+  padding: 0.35rem 0.4rem;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: var(--fs-2xs);
+  white-space: pre;
+}
+
+.tal-run__sub-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tal-run__sub-restore,
+.tal-run__sub-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  justify-self: start;
+  border: 1px solid color-mix(in srgb, var(--edge) 80%, transparent);
+  border-radius: 0.3rem;
+  padding: 0.15rem 0.4rem;
+  color: var(--ink2);
+  background: transparent;
+  font-size: var(--fs-2xs);
+  font-weight: 620;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.tal-run__sub-restore:hover,
+.tal-run__sub-copy:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.tal-run__hist-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.tal-run__hist-filter-btn {
+  border: 1px solid color-mix(in srgb, var(--edge) 70%, transparent);
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.35rem;
+  background: transparent;
+  color: var(--ink2);
+  font-size: var(--fs-2xs);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.tal-run__hist-filter-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.tal-run__hist-filter-btn.is-active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* ── Run stage, narrow ────────────────────────────────────────────────────────
+   These live here, not in learn-studio.css, because this sheet is injected
+   lazily (ensureTypeAlongCssLoaded) and therefore lands AFTER it: at equal
+   specificity every rule below used to lose to its own base rule, so the whole
+   narrow-width behaviour of the Run stage was dead. */
+
+@container run-console (max-width: 40rem) {
+  .tal-run__io-head {
+    flex-wrap: wrap;
+    max-width: 100%;
+    row-gap: 0.28rem;
+  }
+}
+
+@container run-console (max-width: 31rem) {
+  .tal-run__io-head {
+    gap: 0.28rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .tal-run__bar {
+    align-items: center;
+    flex-direction: row;
+    gap: 0.28rem;
+    padding: 0.24rem 0.32rem;
+  }
+
+  .tal-run__bar-actions {
+    min-width: max-content;
+  }
+
+  .tal-run__run-button kbd,
+  .tal-run__status:not(.tal-run__timer) {
+    display: none;
+  }
+
+  .tal-run__reference-peek {
+    top: 0.35rem;
+    right: 0.35rem;
+    width: calc(100% - 0.7rem);
+    max-height: calc(100% - 0.7rem);
+  }
+
+  .tal-run__guidebar {
+    min-height: 2.15rem;
+    overflow-x: auto;
+    padding-inline: 0.32rem;
+  }
+
+  .tal-run__guide-label > span {
+    display: none;
+  }
+
+  .tal-run__guidebar .tal-hud-rail {
+    min-width: max-content;
+  }
+
+  .tal-run__io--compact {
+    height: min(44vh, 17rem);
+  }
+
+  .tal-run__io--expanded {
+    height: min(62vh, 24rem);
+  }
+}
+
+@container run-studio (max-width: 720px) {
+  .tal-run__bar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.24rem;
+    overflow-x: visible;
+    padding: 0.24rem 0.32rem;
+  }
+
+  .tal-run__bar-actions {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .tal-run__bar-trail {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .tal-run__select-wrap {
+    max-width: min(100%, 15rem);
+  }
+
+  .tal-run__select {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .tal-run__run-button kbd,
+  .tal-run__status:not(.tal-run__timer) {
+    display: none;
+  }
+}
+
+@container run-studio (max-width: 560px) {
+  .tal-run__guide-label > span {
+    display: none;
+  }
+
+  .tal-run__guidebar {
+    overflow-x: auto;
+  }
+}
+
+.tal-run__bar {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--panel) 90%, var(--panel2)),
+    color-mix(in srgb, var(--panel2) 34%, var(--panel))
+  );
+}
+
+.tal-run__launch {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 32%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.tal-run__run-button {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 28%, transparent);
+}
+
+.tal-run__run-button:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--accent) 92%, var(--ink));
+}
+
+.tal-run__suite-button:not(.tal-run__suite-button--stop) {
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  color: var(--accent-text);
+}
+
+.tal-run__suite-button:not(.tal-run__suite-button--stop):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 20%, var(--panel));
+}
+
+.tal-run__select-wrap,
+.tal-run__timer {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 12%, transparent);
+}
+
+.tal-run__timer[aria-pressed='true'] {
+  border-color: color-mix(in srgb, #f59e0b 55%, var(--edge));
+  background: color-mix(in srgb, #f59e0b 16%, var(--panel));
+  color: color-mix(in srgb, #fbbf24 74%, var(--ink));
+}
+
+:root:not(.dark) .tal-run__timer[aria-pressed='true'] {
+  background: color-mix(in srgb, #fef3c7 80%, var(--panel));
+  color: var(--run-warning-ink);
+}
+
+.tal-run__result-card,
+.tal-run__suite-summary {
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--edge) 80%, transparent);
+}
+
+.tal-run__result-card[data-result='ok'],
+.tal-run__suite-summary[data-result='ok'] {
+  box-shadow: inset 3px 0 0 var(--good);
+}
+
+.tal-run__result-card[data-result='bad'],
+.tal-run__suite-summary[data-result='bad'] {
+  box-shadow: inset 3px 0 0 var(--bad);
+}
+
+.tal-run__suite-summary > strong {
+  padding: 0.08rem 0.38rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel2) 70%, transparent);
+}
+
+.tal-run__suite-results li[data-result='ok'] {
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--good) 70%, transparent);
+}
+
+.tal-run__suite-results li[data-result='bad'] {
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--bad) 70%, transparent);
+}

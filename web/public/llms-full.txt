@@ -1,0 +1,532 @@
+# LinearBits
+
+> LinearBits Learn helps you prepare for coding interviews. Memory Rooms illustrate how algorithms work. You can trace each step, write your solution in Code Studio, and revisit the pattern on a spaced review schedule.
+
+LinearBits is an interactive single-page app. Every learning URL listed below
+serves pre-rendered semantic learning content before JavaScript runs;
+personalized practice surfaces hydrate in the browser. This file is the
+authoritative plain-text map of the public learning experience.
+
+Every problem, lesson, Python reference solution, Memory Room, Doodle, Code Insight, and recall practice session is free with an account (and Easy problems open without signing in), with your progress saved in this browser. Pro saves your learning to your account on every device, and adds Go and Java solutions, Game Dojos, practice plans, timed assessments, hosted code execution, verified submissions, debug traces, AI coaching, and more live Canvas capacity.
+
+## Product
+
+- [LinearBits Learn — Never forget an algorithm. Recall in seconds.](https://linearbits.com/): Turn coding patterns into tactile Memory Rooms, trace live animations, rebuild code from memory in seconds, and rehearse live mock interviews.
+- [LinearBits — Never forget an algorithm. Recall in seconds.](https://linearbits.com/company): LinearBits Learn prepares SWE, Senior, and Staff engineers for coding, system design, and production-incident interviews with visual Memory Rooms, step-by-step algorithm animations, interactive simulators, structured courses, Full-Stack Tech Prep, and active recall in Code Studio.
+- [Pricing](https://linearbits.com/pricing): Plan comparison and prices. Every problem, lesson, Python reference solution, Memory Room, Doodle, Code Insight, and recall practice session is free with an account (and Easy problems open without signing in), with your progress saved in this browser. Pro saves your learning to your account on every device, and adds Go and Java solutions, Game Dojos, practice plans, timed assessments, hosted code execution, verified submissions, debug traces, AI coaching, and more live Canvas capacity.
+- [Enterprise plan](https://linearbits.com/enterprise): Pro for a whole company: per-person pricing with a fixed maximum.
+- [Discord coding riddles](https://linearbits.com/integrations/discord): A Discord webhook template for sharing coding riddles with a study group.
+- [MCP server](https://linearbits.com/mcp): Install the official LinearBits MCP server (com.linearbits/linearbits) across AI assistants and IDEs over OAuth 2.1 or Personal Access Tokens.
+- [Self-reported streak badge](https://linearbits.com/streak-badge): Downloadable, self-reported SVG streak badge for a GitHub profile README.
+- [Pro features](https://linearbits.com/pro): Every Pro feature, what Free includes instead, and how to use it.
+- [About](https://linearbits.com/about): Why we built LinearBits and how visual examples, coding practice, and review work together.
+- [LinearBits Creators for Chrome](https://linearbits.com/capture-extension.html): Chrome extension for recording websites with off-camera annotation controls.
+
+## Learning surfaces
+
+- [Memory system](https://linearbits.com/learn/memory): Consolidated visual memory hub: Grammar & Cast, Rooms & Scenes, Spatial Worlds, and Mind Maps & Alphabet.
+- [Game Dojos](https://linearbits.com/learn/dojo): Hands-on pattern games for recognizing algorithm moves under time pressure. Game Dojos come with Pro, which saves your results to your account.
+- [Course map](https://linearbits.com/learn/map): The Course map: Browse lessons, practice problems and checkpoints without signing in.
+- [Certifications](https://linearbits.com/learn/certifications): Practice DSA tracks free with progress saved in this browser. Pro saves progress to your account and supports shareable awards after verified solves, courses, streaks, and reviews.
+- [Data Structures course](https://linearbits.com/learn/map/data-structures): Arrays, trees, heaps, linked lists, and core structures.
+- [Algorithms course](https://linearbits.com/learn/map/algorithms): Graphs, DP, backtracking, binary search, and techniques.
+- [Arrays course](https://linearbits.com/learn/map/arrays): Searching, two pointers, and array manipulation.
+- [Strings course](https://linearbits.com/learn/map/strings): Character arrays, parsing, and string algorithms.
+- [Hash Maps course](https://linearbits.com/learn/map/hash-maps): Key–value lookups, counting, and frequency maps.
+- [Linked Lists course](https://linearbits.com/learn/map/linked-lists): Rewiring nodes, fast & slow pointers, and list tricks.
+- [Stacks & Queues course](https://linearbits.com/learn/map/stacks-queues): LIFO/FIFO structures and monotonic patterns.
+- [Trees course](https://linearbits.com/learn/map/trees): Traversals, BSTs, and recursive tree walks.
+- [Tries course](https://linearbits.com/learn/map/tries): Prefix trees for autocomplete and word search.
+- [Heaps course](https://linearbits.com/learn/map/heaps): Priority queues, heap operations, and top-K.
+- [Matrices course](https://linearbits.com/learn/map/matrices): 2-D grids, traversal, and matrix manipulation.
+- [Database course](https://linearbits.com/learn/map/database): SQL-style queries and relational patterns.
+- [Backtracking course](https://linearbits.com/learn/map/backtracking): Explore decision trees depth-first, undo dead ends.
+- [Graphs course](https://linearbits.com/learn/map/graphs): Traverse, color, order, and search weighted graphs.
+- [Binary Search course](https://linearbits.com/learn/map/binary-search): Halve the search space on sorted data.
+- [Dynamic Programming course](https://linearbits.com/learn/map/dynamic-programming): Tabulate overlapping subproblems for optimal answers.
+- [Greedy course](https://linearbits.com/learn/map/greedy): Make locally optimal choices for global solutions.
+- [Sliding Window course](https://linearbits.com/learn/map/sliding-window): Maintain a window over arrays and strings.
+- [Sorting course](https://linearbits.com/learn/map/sorting): Comparison sorts, merge sort, quicksort, and heap sort.
+- [Intervals course](https://linearbits.com/learn/map/intervals): Merge, insert, and schedule interval problems.
+- [Prefix Sum course](https://linearbits.com/learn/map/prefix-sum): Precompute cumulative sums for range queries.
+- [Math course](https://linearbits.com/learn/map/math): Number theory, combinatorics, and arithmetic tricks.
+- [Streams & I/O course](https://linearbits.com/learn/map/streams-io): Merge streams, iterators, and sequential data.
+- [System Design course](https://linearbits.com/learn/map/design): Design data structures and APIs for real-world systems.
+- [Algorithm Patterns course](https://linearbits.com/learn/map/algorithm-patterns): The reusable moves behind interview problems — recognize each pattern, run it, and prove why it works.
+- [Two-Pointer Memory Class course](https://linearbits.com/learn/map/pointer-memory-class): A short inference course from LCA III through 24 related pointer problems.
+- [Go (Micro) course](https://linearbits.com/learn/map/golang-tiny): Master the tiny Go code shapes that combine into full algorithms and data-structure solutions.
+- [Java (Micro) course](https://linearbits.com/learn/map/java-micro-coding): Master the small Java code shapes that combine into full algorithms and data-structure solutions.
+- [Calculus course](https://linearbits.com/learn/map/ext-math-calculus): Calculus for CS and ML: limits, derivatives, integrals and series, plus the discrete math and probability behind algorithms.
+- [Python (Micro) course](https://linearbits.com/learn/map/python-micro-coding): Master the small Python code shapes that combine into full algorithms and data-structure solutions.
+- [Memory House & Scenes](https://linearbits.com/learn/memory/rooms): Walkable diorama memory rooms, spaced-recall queue, and illustrated Scene Book.
+- [2D Palaces & 3D Worlds](https://linearbits.com/learn/memory/worlds): Filterable 2D and 3D spatial worlds for pattern recall.
+- [Mind Maps & Memory Alphabet](https://linearbits.com/learn/memory/recall): Pattern mind map grid, jigsaw boards, and Memory Alphabet pegs.
+- [Algorithms House](https://linearbits.com/learn/memory/worlds/algorithms-house): 24 rooms, 24 reusable patterns: A three-storey house where every room holds one algorithmic pattern. Walk the route once for recognition, then return and rebuild each cue from memory.
+- [Data Structures Cabin](https://linearbits.com/learn/memory/worlds/data-structures-cabin): 12 rooms, 12 core structures: A timber cabin in the pines where every room holds one core data structure. Half the size of the Algorithms House and quick to walk — use it to fix the shapes that every algorithm is built out of.
+- [Algorithms Quest](https://linearbits.com/learn/memory/worlds/algorithms-quest): 24 rooms, 24 locked doors: The Algorithms House as a game. Walk in, open the door, pick the object up, name the pattern, and take the key to the next room.
+- [Big O City](https://linearbits.com/learn/memory/worlds/big-o-city): 16 districts, our own cast: The Pattern Verse cast at home. Every district of Big O City is one room, and the character who lives there performs the pattern in front of you — H and Ness closing in from both ends of the precinct, Tya halving the library, Dash lapping Buffer on the monorail. The same patterns as the Algorithms House, in a world that is ours.
+- [Graph Manor](https://linearbits.com/learn/memory/worlds/graph-manor): A walk through BFS Shortest Reach: Enter the foyer, walk into the Ripple Gallery, and explore Gigabyte’s hedge maze one BFS wave at a time.
+- [Dojo Duel](https://linearbits.com/learn/dojo/duel): Timed 30-second solo coding-pattern duels against a practice bot across core interview invariants.
+- [Algorithm Recall Quiz](https://linearbits.com/learn/dojo/quiz): Diagnostic coding-pattern recall quiz that pinpoints invariant blind spots and links back to Memory Rooms.
+- [Read the first movement](https://linearbits.com/learn/memory/grammar/keepers-and-first-signs): Chapter 1 · Keepers and first signs: Read breadth, depth, recursion, and memoization from how work moves.
+- [Tell the searches apart](https://linearbits.com/learn/memory/grammar/search-and-order): Chapter 2 · Search and order: Use the number of windows, the discarded space, and the room architecture.
+- [Read cycles and ordered state](https://linearbits.com/learn/memory/grammar/motion-and-state): Chapter 3 · Motion and state: Compare two cycle tests, the two stack pop rules, and ordered data against a heap.
+- [Recognize strategy shapes](https://linearbits.com/learn/memory/grammar/strategy-shapes): Chapter 4 · Strategy shapes: Tell finished order, active sorting, greedy commitment, and failed return apart.
+- [Know the room on sight](https://linearbits.com/learn/memory/grammar/structure-rooms): Chapter 5 · Structure rooms: Finish by reading the architecture before any character begins to move.
+- [Read the strategy signs](https://linearbits.com/learn/memory/grammar/paradigm-signs): Chapter 6 · Paradigm signs: Name the strategy from helpers, sheets, baskets, barriers, and machines.
+- [Read the signs in the field](https://linearbits.com/learn/memory/grammar/field-signs): Chapter 7 · Field signs: Boards, weighted paths, movement and piles: working signs that carry a technique into a scene.
+- [Helper steps and working rooms](https://linearbits.com/learn/memory/grammar/helper-steps-and-rooms): Chapter 8 · Helpers and rooms: Subordinate steps drawn into the data, then the first rooms: read the structure off the walls.
+- [Rooms of record and machines](https://linearbits.com/learn/memory/grammar/rooms-of-record): Chapter 9 · Rooms of record: Shelves, boards, conveyors, panels and benches: the structures that keep the score.
+- [Props of the run](https://linearbits.com/learn/memory/grammar/props-of-the-run): Chapter 10 · Run props: Pegs, lids, vessels and racks along the pantry run and the letter rail.
+- [Props of cabinets and chains](https://linearbits.com/learn/memory/grammar/props-of-cabinets-and-chains): Chapter 11 · Cabinet props: Tags, hooks, rings and carabiners: the small hardware of maps, lists, landings and stacks.
+- [Props of boards and floors](https://linearbits.com/learn/memory/grammar/props-of-boards-and-floors): Chapter 12 · Board props: Corkboards, tiles, drawers and spacers: state written onto the surfaces of the room.
+- [Props of shelves and machines](https://linearbits.com/learn/memory/grammar/props-of-shelves-and-machines): Chapter 13 · Machine props: Troughs, flaps, levers and mirrored shelves: the moving parts of streams, heaps and designs.
+- [Read between the clues](https://linearbits.com/learn/memory/grammar/read-between-the-clues): Chapter 14 · Inference cues: Read visible cause and effect: reuse, stale answers, shared work, limits, state changes, and time.
+- [Separate the signals](https://linearbits.com/learn/memory/grammar/separate-the-signals): Chapter 15 · Core signals: Read the body for DP direction, count rug stripes for difficulty, and read the environment for runtime.
+- [Arrays mind map](https://linearbits.com/learn/memory/recall/arrays): Arrays mind map: Indices are state; exploit order, adjacency, and in-place writes. Mnemonic: Scan → partition → write.
+- [Strings mind map](https://linearbits.com/learn/memory/recall/strings): Strings mind map: Choose the unit—character, token, or prefix—then treat text as a structured sequence. Mnemonic: Normalize → bound → parse.
+- [Hash Maps mind map](https://linearbits.com/learn/memory/recall/hash-maps): Hash Maps mind map: Trade memory for an O(1) question: what must I know about what I have already seen? Mnemonic: Key → ask → remember.
+- [Linked Lists mind map](https://linearbits.com/learn/memory/recall/linked-lists): Linked Lists mind map: Node identity matters; save next before changing any arrow. Mnemonic: Save → rewire → advance.
+- [Stacks & Queues mind map](https://linearbits.com/learn/memory/recall/stacks-queues): Stacks & Queues mind map: Ask who must wait: newest unfinished work uses a stack; oldest ready work uses a queue. Mnemonic: Push → resolve → process.
+- [Trees mind map](https://linearbits.com/learn/memory/recall/trees): Trees mind map: Define what one subtree returns; traversal order follows from when that answer is needed. Mnemonic: Define return → order → combine.
+- [Tries mind map](https://linearbits.com/learn/memory/recall/tries): Tries mind map: When many strings share prefixes, store the prefix once as a path. Mnemonic: Share prefix → descend → mark.
+- [Heaps mind map](https://linearbits.com/learn/memory/recall/heaps): Heaps mind map: Use a heap when you need the best next item repeatedly, not a fully sorted collection. Mnemonic: Push frontier → pop best → repair.
+- [Matrices mind map](https://linearbits.com/learn/memory/recall/matrices): Matrices mind map: Make coordinates explicit: bounds, neighbors, visited state, and direction. Mnemonic: Coordinate → bound → visit.
+- [Database mind map](https://linearbits.com/learn/memory/recall/database): Database mind map: Shape rows in this order: filter → relate → aggregate → rank. Mnemonic: Filter → join → group → rank.
+- [Backtracking mind map](https://linearbits.com/learn/memory/recall/backtracking): Backtracking mind map: Model a decision tree: choose → explore → unchoose; prune as soon as the partial answer cannot win. Mnemonic: Choose → recurse → undo.
+- [Graphs mind map](https://linearbits.com/learn/memory/recall/graphs): Graphs mind map: Name the nodes and edges; then ask reachability, order, connectivity, or cheapest path. Mnemonic: Model → mark → traverse.
+- [Binary Search mind map](https://linearbits.com/learn/memory/recall/binary-search): Binary Search mind map: Find a monotonic yes/no boundary while preserving which side can still contain the answer. Mnemonic: Invariant → mid → discard.
+- [Dynamic Programming mind map](https://linearbits.com/learn/memory/recall/dynamic-programming): Dynamic Programming mind map: State is the smallest reusable question; transition is the last choice. Mnemonic: State → transition → order.
+- [Greedy mind map](https://linearbits.com/learn/memory/recall/greedy): Greedy mind map: Take a local move only when an exchange or stay-ahead argument says an optimum can include it. Mnemonic: Prove safe → commit → never revisit.
+- [Sliding Window mind map](https://linearbits.com/learn/memory/recall/sliding-window): Sliding Window mind map: Contiguous range + incremental add/remove + repairable validity equals a window. Mnemonic: Expand → repair → record.
+- [Sorting mind map](https://linearbits.com/learn/memory/recall/sorting): Sorting mind map: Sort when order turns distant relationships into neighbors or enables a one-pass invariant. Mnemonic: Choose key → order → sweep.
+- [Intervals mind map](https://linearbits.com/learn/memory/recall/intervals): Intervals mind map: Normalize endpoints and sort; every relationship becomes gap, touch, or overlap. Mnemonic: Sort → compare endpoints → fold.
+- [Prefix Sum mind map](https://linearbits.com/learn/memory/recall/prefix-sum): Prefix Sum mind map: Store the aggregate before each position so a range becomes the difference of two histories. Mnemonic: Accumulate → subtract → answer.
+- [Math mind map](https://linearbits.com/learn/memory/recall/math): Math mind map: Replace simulation with an invariant, identity, or cycle. Mnemonic: Model → reduce → prove.
+- [Streams & I/O mind map](https://linearbits.com/learn/memory/recall/streams-io): Streams & I/O mind map: Data arrives once; keep only the summary or frontier future items require. Mnemonic: Consume → retain minimum state → resume.
+- [System Design mind map](https://linearbits.com/learn/memory/recall/design): System Design mind map: Turn requirements into operations, then choose state and indexes that meet their cost. Mnemonic: Contract → state → policy → scale.
+
+## Optional
+
+- [Help](https://linearbits.com/help): Member help: free vs Pro, cancelling, refunds, account deletion and export, status.
+- [Privacy policy](https://linearbits.com/privacy): Privacy policy, including analytics and consent handling.
+- [Terms of service](https://linearbits.com/terms): Terms of service.
+- [Refund and cancellation policy](https://linearbits.com/pages/refunds): Refund and cancellation policy.
+- [Cookie policy](https://linearbits.com/pages/cookies): Cookie policy and consent-mode behavior.
+- [Sub-processors](https://linearbits.com/pages/subprocessors): Sub-processor list: every provider that handles personal data, and for what.
+
+## Public curriculum
+
+28 topics and 532 problems.
+Each topic is arranged into focused sections on `/learn/map/<course>`; problems open in
+Code Studio, and published Memory Rooms live in `/learn/memory/rooms`. Python solutions are
+free with an account, and Easy problems open without one.
+
+### Arrays
+
+Searching, two pointers, and array manipulation.
+
+Problems: 20
+
+- **Searching** (3 items) — Shrink the search space with ordered structure.
+- **Sliding window** (4 items) — Slide a contiguous window and maintain a running answer.
+- **Checkpoint** (1 item) — A graded check — pass to certify the Arrays topic.
+- **Pattern Quest** (1 item) — Practice recognizing arrays problem shapes.
+- **Arrays** (17 items) — Practice indexed-sequence techniques such as two pointers, in-place transforms, prefix state, and windows that replace repeated scans with deliberate linear passes.
+
+### Strings
+
+Character arrays, parsing, and string algorithms.
+
+Problems: 31
+
+- **Foundation** (5 items) — Learn the invariant, apply it independently, then pass the Strings checkpoint.
+- **Checkpoint** (1 item) — A graded check of the core Strings reasoning skills.
+- **Pattern Quest** (1 item) — Practice recognizing strings problem shapes.
+- **Strings** (30 items) — Practice character counting, parsing, palindrome checks, substring windows, and construction techniques while preserving the exact meaning of each character position.
+
+### Hash Maps
+
+Key–value lookups, counting, and frequency maps.
+
+Problems: 10
+
+- **Foundation** (5 items) — Learn the invariant, apply it independently, then pass the Hash maps checkpoint.
+- **Checkpoint** (1 item) — A graded check of the core Hash maps reasoning skills.
+- **Pattern Quest** (1 item) — Practice recognizing hash maps problem shapes.
+- **Hash maps** (9 items) — Practice turning repeated searches into direct lookup with frequency maps, complement tables, grouping keys, and carefully chosen stored state.
+
+### Linked Lists
+
+Rewiring nodes, fast & slow pointers, and list tricks.
+
+Problems: 18
+
+- **Rewiring** (2 items) — Reverse and restructure by moving next-pointers.
+- **Fast & slow pointers** (3 items) — Floyd's cycle detection.
+- **Checkpoint** (1 item) — A graded check on safe rewiring and fast/slow pointer reasoning.
+- **Pattern Quest** (1 item) — Practice recognizing linked lists problem shapes.
+- **Linked lists** (16 items) — Practice safe pointer rewiring with sentinels, fast and slow runners, reversal, merging, and cycle reasoning without losing the unprocessed suffix.
+
+### Stacks & Queues
+
+LIFO/FIFO structures and monotonic patterns.
+
+Problems: 13
+
+- **Foundation** (4 items) — Learn the invariant, apply it independently, then pass the Stacks & queues checkpoint.
+- **Checkpoint** (1 item) — A graded check of the core Stacks & queues reasoning skills.
+- **Pattern Quest** (1 item) — Practice recognizing stacks & queues problem shapes.
+- **Stacks & queues** (12 items) — Practice LIFO and FIFO invariants for nested syntax, monotonic candidates, breadth-first work, and deferred operations that must be resolved in order.
+
+### Trees
+
+Traversals, BSTs, and recursive tree walks.
+
+Problems: 43
+
+- **Traversal** (4 items) — Depth-first and breadth-first visit orders.
+- **Prefix trees** (1 item) — Tries for word insert and search.
+- **Checkpoint** (1 item) — A graded check on recursive subtrees, traversal order, and tries.
+- **Pattern Quest** (1 item) — Practice recognizing trees problem shapes.
+- **Trees** (42 items) — Practice recursive subtree contracts, traversal orders, binary-search-tree invariants, path aggregation, and level-by-level reasoning over branching structures.
+
+### Tries
+
+Prefix trees for autocomplete and word search.
+
+Problems: 5
+
+- **Foundation** (4 items) — Learn the invariant, apply it independently, then pass the Tries checkpoint.
+- **Checkpoint** (1 item) — A graded check of the core Tries reasoning skills.
+- **Pattern Quest** (1 item) — Practice recognizing tries problem shapes.
+- **Tries** (4 items) — Practice representing shared prefixes as paths, distinguishing complete words from prefixes, and using trie traversal for dictionary and search tasks.
+
+### Heaps
+
+Priority queues, heap operations, and top-K.
+
+Problems: 5
+
+- **Operations** (4 items) — Insert (sift-up) and extract (sift-down).
+- **Checkpoint** (1 item) — A graded check on heap invariants, repair operations, and top-k.
+- **Pattern Quest** (1 item) — Practice recognizing heaps problem shapes.
+- **Heaps** (4 items) — Practice keeping the deciding candidate at a heap root: balanced heaps for a running median or rank, a free heap and a busy heap for scheduling, and lazy deletion when a stored priority goes stale.
+
+### Matrices
+
+2-D grids, traversal, and matrix manipulation.
+
+Problems: 15
+
+- **Foundation** (4 items) — Learn the invariant, apply it independently, then pass the Matrices checkpoint.
+- **Checkpoint** (1 item) — A graded check of the core Matrices reasoning skills.
+- **Pattern Quest** (1 item) — Practice recognizing matrices problem shapes.
+- **Matrices** (14 items) — Practice coordinate-safe grid traversal, row and column invariants, boundary handling, flood fill, and dynamic state across two-dimensional inputs.
+
+### Database
+
+SQL-style queries and relational patterns.
+
+Problems: 11
+
+- **Foundation** (5 items) — Learn the invariant, apply it independently, then pass the Database checkpoint.
+- **Checkpoint** (1 item) — A graded check of the core Database reasoning skills.
+- **Pattern Quest** (1 item) — Practice recognizing database problem shapes.
+- **Database** (10 items) — Practice joins, grouping, ranking, filtering, and window functions while preserving row-level meaning and handling ties and missing relationships explicitly.
+
+### Backtracking
+
+Explore decision trees depth-first, undo dead ends.
+
+Problems: 20
+
+- **Enumeration** (3 items) — Generate every combination by including/excluding each choice.
+- **Constraint placement** (2 items) — Place items subject to constraints, backtracking on conflicts.
+- **Checkpoint** (1 item) — A graded check — pass to certify the Backtracking topic.
+- **Reference problems** (18 items) — 18 imported reference solutions
+- **Pattern Quest** (1 item) — Practice recognizing backtracking problem shapes.
+
+### Graphs
+
+Traverse, color, order, and search weighted graphs.
+
+Problems: 33
+
+- **Traversal & coloring** (7 items) — BFS / DFS sweeps and 2-coloring.
+- **Ordering & cycles** (3 items) — Directed-graph dependency order and cycle detection.
+- **Weighted graphs** (5 items) — Shortest paths and minimum spanning trees over edge weights.
+- **Checkpoint** (1 item) — A graded check — pass to certify the Graphs topic.
+- **Reference problems** (24 items) — 24 imported reference solutions
+- **Pattern Quest** (1 item) — Practice recognizing graphs problem shapes.
+
+### Binary Search
+
+Halve the search space on sorted data.
+
+Problems: 13
+
+- **Fundamentals** (6 items) — Classic binary search on a sorted array.
+- **Checkpoint** (1 item) — A graded check on predicates, boundaries, and answer-space search.
+- **Reference problems** (10 items) — 10 imported reference solutions
+- **Pattern Quest** (1 item) — Practice recognizing binary search problem shapes.
+
+### Dynamic Programming
+
+Tabulate overlapping subproblems for optimal answers.
+
+Problems: 29
+
+- **1-D tables** (5 items) — A single dp array filled left to right.
+- **2-D tables** (4 items) — A grid dp filled row by row, then traced back.
+- **Checkpoint** (1 item) — A graded check on state, transition, order, and reconstruction.
+- **Reference problems** (25 items) — 25 imported reference solutions
+- **Pattern Quest** (1 item) — Practice recognizing dynamic programming problem shapes.
+
+### Greedy
+
+Make locally optimal choices for global solutions.
+
+Problems: 5
+
+- **Scheduling** (4 items) — Pick a maximal non-conflicting set.
+- **Checkpoint** (1 item) — A graded check on local choices, counterexamples, and exchange proofs.
+- **Pattern Quest** (1 item) — Practice recognizing greedy problem shapes.
+- **Greedy** (4 items) — Practice committing to the locally best safe choice and justifying it with an exchange or stays-ahead argument instead of revisiting earlier decisions.
+
+### Sliding Window
+
+Maintain a window over arrays and strings.
+
+Problems: 5
+
+- **Foundation** (2 items) — Learn the invariant, apply it independently, then pass the Sliding window checkpoint.
+- **Checkpoint** (1 item) — A graded check of the core Sliding window reasoning skills.
+- **Pattern Quest** (1 item) — Practice recognizing sliding window problem shapes.
+- **Sliding window** (4 items) — Practice expanding and contracting a contiguous range while maintaining the smallest sufficient state to test validity and update the answer in linear time.
+
+### Sorting
+
+Comparison sorts, merge sort, quicksort, and heap sort.
+
+Problems: 11
+
+- **Foundation** (2 items) — Learn the invariant, apply it independently, then pass the Sorting checkpoint.
+- **Sorting algorithms** (7 items) — Reorder a sequence and watch the invariants build.
+- **Checkpoint** (1 item) — A graded check of the core Sorting reasoning skills.
+- **Pattern Quest** (1 item) — Practice recognizing sorting problem shapes.
+- **Sorting** (4 items) — Practice comparison invariants, partitioning, merging, heap order, custom tie-breakers, and sort-then-scan reductions that expose useful structure.
+
+### Intervals
+
+Merge, insert, and schedule interval problems.
+
+Problems: 10
+
+- **Foundation** (2 items) — Learn the invariant, apply it independently, then pass the Intervals checkpoint.
+- **Checkpoint** (1 item) — A graded check of the core Intervals reasoning skills.
+- **Pattern Quest** (1 item) — Practice recognizing intervals problem shapes.
+- **Intervals** (9 items) — Practice sorting by endpoints, detecting overlap, merging ranges, scheduling compatible work, and preserving boundary semantics for open and closed intervals.
+
+### Prefix Sum
+
+Precompute cumulative sums for range queries.
+
+Problems: 5
+
+- **Foundation** (2 items) — Learn the invariant, apply it independently, then pass the Prefix sum checkpoint.
+- **Checkpoint** (1 item) — A graded check of the core Prefix sum reasoning skills.
+- **Pattern Quest** (1 item) — Practice recognizing prefix sum problem shapes.
+- **Prefix sum** (4 items) — Practice converting range questions into differences of cumulative state, with hash-assisted prefix lookups and careful treatment of the empty prefix.
+
+### Math
+
+Number theory, combinatorics, and arithmetic tricks.
+
+Problems: 36
+
+- **Foundation** (4 items) — Learn the invariant, apply it independently, then pass the Math checkpoint.
+- **Checkpoint** (1 item) — A graded check of the core Math reasoning skills.
+- **Pattern Quest** (1 item) — Practice recognizing math problem shapes.
+- **Math** (35 items) — Practice number representation, modular arithmetic, combinatorics, geometry, and numerical invariants while accounting for overflow and boundary cases.
+
+### Streams & I/O
+
+Merge streams, iterators, and sequential data.
+
+Problems: 11
+
+- **Foundation** (2 items) — Learn the invariant, apply it independently, then pass the Streams & I/O checkpoint.
+- **Checkpoint** (1 item) — A graded check of the core Streams & I/O reasoning skills.
+- **Pattern Quest** (1 item) — Practice recognizing streams & i/o problem shapes.
+- **Streams & I/O** (10 items) — Practice incremental parsing, buffering, batching, iterator state, and partial reads so unbounded input can be processed without loading it all at once.
+
+### System Design
+
+Design data structures and APIs for real-world systems.
+
+Problems: 24
+
+- **Foundation** (26 items) — Learn the core design invariants, practice each one on the Design Atlas, then pass the Design checkpoint.
+- **Checkpoint** (2 items) — A graded check of the core Design reasoning skills.
+- **Design** (23 items) — Practice composing arrays, maps, linked structures, heaps, and counters so every public operation preserves state and meets its required complexity.
+
+### Algorithm Patterns
+
+The reusable moves behind interview problems — recognize each pattern, run it, and prove why it works.
+
+Problems: 0
+
+- **Scanning & windows** (5 items) — Use pointer scans, rolling windows, prefix state, hash lookups, and sorting when order helps.
+- **Search & ordering** (4 items) — Exploit order: halve sorted spaces, keep monotonic stacks, sweep intervals, and track top-k with heaps.
+- **Pointers, tries & bits** (4 items) — Structural moves on linked nodes, prefix trees, and binary representations.
+- **Graph traversal** (4 items) — Visit every node with intent: layer order, depth order, parity, and dependency order.
+- **Connectivity & shortest paths** (3 items) — Merge components with union-find, span them cheaply, and settle shortest distances greedily.
+- **Choices & tables** (4 items) — Commit greedily with proof, backtrack on dead ends, or memoize overlapping subproblems.
+- **Course checkpoint** (1 item) — Choose the invariant and data movement that fit each common problem shape.
+
+### Two-Pointer Memory Class
+
+A short inference course from LCA III through 24 related pointer problems.
+
+Problems: 0
+
+- **Infer the next move** (4 items) — Four lessons: path switching, direct relatives, and two transfer levels.
+- **Course checkpoint** (1 item) — Infer the next legal pointer move and name the invariant it preserves.
+
+### Go (Micro)
+
+Master the tiny Go code shapes that combine into full algorithms and data-structure solutions.
+
+Problems: 44
+
+- **Values & Types** (8 items) — A sorted variable shelf, zero values, numeric conversions, constants, and types.
+- **Arrays & Slices** (10 items) — Fixed dimensions, slice growth and copying, range, indexes, and mutation.
+- **Maps & Sets** (7 items) — Map CRUD, presence checks, sets, frequencies, and nested maps.
+- **Control Flow** (7 items) — Scoped branches, every form of for, two pointers, and sliding windows.
+- **Functions & Recursion** (8 items) — Explicit signatures, multiple returns, slice parameters, closures, base cases, and memoization.
+- **Structs & Pointers** (10 items) — Bare trees, linked nodes, nil-safe traversal, methods, receivers, and interfaces.
+- **Stacks & Queues** (8 items) — Conditional push/pop, slice-backed LIFO, BFS queues, and monotonic deques.
+- **Sorting & Searching** (6 items) — Standard sorting helpers, custom comparators, and monotonic binary search.
+- **Heaps & Union-Find** (7 items) — Bare min/max heaps, priority queues, path compression, and union by size.
+- **Graphs & Traversal** (9 items) — Adjacency lists, BFS families, recursive DFS, and topological order.
+- **DP & Backtracking** (7 items) — Tables, rolling states, memoized recursion, safe snapshots, and undo steps.
+- **Bits, Math & Strings** (9 items) — Masks, wide arithmetic, bytes, runes, parsing, I/O, errors, and tests.
+- **Concurrency & Testing** (9 items) — Channels and select, mutex-guarded state, context cancellation, and table-driven tests, all on Go 1.16.
+- **Course checkpoint** (1 item) — Verify the small Go code shapes from every chapter that combine into complete algorithm implementations.
+
+### Java (Micro)
+
+Master the small Java code shapes that combine into full algorithms and data-structure solutions.
+
+Problems: 43
+
+- **Values & Types** (8 items) — Program shape, a variable shelf, primitives, references, wrappers, and conversions.
+- **Arrays & Lists** (8 items) — Fixed arrays, dynamic lists, grids, indexed mutation, copying, and prefixes.
+- **Maps & Sets** (9 items) — Lookup, defaults, counting, grouping, membership, and nested collections.
+- **Control Flow** (7 items) — Branches, switch expressions, loop forms, two pointers, and sliding windows.
+- **Methods & Recursion** (7 items) — Signatures, arrays and lists at boundaries, lambdas, base cases, and memoization.
+- **Classes & References** (10 items) — Object identity, bare trees, linked lists, tries, interfaces, and comparators.
+- **Stacks & Queues** (8 items) — ArrayDeque as a stack, conditional BFS queues, both deque ends, and monotonic queues.
+- **Sorting & Searching** (7 items) — Array and collection sorting, safe comparators, and binary-search bounds.
+- **Heaps & Union-Find** (7 items) — Separate min/max priority queues and disjoint sets with path compression.
+- **Graphs & Traversal** (9 items) — Adjacency lists, BFS families, grid flood fill, DFS, and topological order.
+- **DP & Backtracking** (7 items) — Rolling states, memoized grids, snapshots, pruning, and undo steps.
+- **Bits, Math & Strings** (9 items) — Bit operations, wide arithmetic, Unicode-aware text, parsing, I/O, and exceptions.
+- **Streams, Generics & Concurrency** (8 items) — Generic classes and bounded methods, stream pipelines, thread pools with futures, and safe shared state.
+- **Course checkpoint** (1 item) — Verify the compact Java syntax used by algorithm and data-structure solutions.
+
+### Calculus
+
+Calculus for CS and ML: limits, derivatives, integrals and series, plus the discrete math and probability behind algorithms.
+
+Problems: 26
+
+- **Limits & Rates of Change** (11 items) — Approaching values, continuity, the foundational limit definition of calculus, and comparing growth rates at infinity.
+- **Differential Calculus & Optimization** (10 items) — Instantaneous change, tangent lines, derivative rules, and finding extrema.
+- **Integral Calculus & Accumulation** (10 items) — Area under curves, Riemann sums, the Fundamental Theorem of Calculus, improper integrals, and probability densities.
+- **Series & Approximation** (11 items) — Infinite sums, convergence tests, Taylor polynomials, error bounds, and Newton's method.
+- **Discrete Math & Probability** (9 items) — Sets and logic, counting, probability and expectation, and modular arithmetic: the discrete math behind algorithms, hashing and randomized code.
+- **Course checkpoint** (1 item) — Capstone certification assessing comprehensive mastery across Limits, Derivatives, Integrals, and Series.
+
+### Python (Micro)
+
+Master the small Python code shapes that combine into full algorithms and data-structure solutions.
+
+Problems: 46
+
+- **Values & Types** (8 items) — Scripts, a sorted variable shelf, numeric behavior, sentinels, and type hints.
+- **Lists & Grids** (10 items) — List construction, copying, mutation, matrices, and prefix accumulation.
+- **Dictionaries & Sets** (7 items) — Lookup, counting, grouping, membership, and nested collections.
+- **Control Flow** (8 items) — Branches, loop forms, comprehensions, two pointers, and sliding windows.
+- **Functions & Recursion** (7 items) — Signatures, unpacking, closures, recursive base cases, and caching.
+- **Classes & References** (10 items) — Bare nodes, linked structures, tries, dataclasses, protocols, and shared references.
+- **Stacks & Queues** (9 items) — List-backed stacks, conditional deque operations, BFS frontiers, and monotonic deques.
+- **Sorting & Searching** (6 items) — Key functions, deterministic tie-breakers, bisect helpers, and manual bounds.
+- **Heaps & Union-Find** (8 items) — Separate min/max heap facets, priority tuples, and disjoint-set compression.
+- **Graphs & Traversal** (9 items) — Adjacency lists, BFS, DFS, grid movement, indegrees, and topological order.
+- **DP & Backtracking** (7 items) — Rolling state, memoized grids, mutable paths, snapshots, and undo steps.
+- **Bits, Math & Strings** (7 items) — Masks, XOR, digit carry, Unicode, byte data, parsing, exceptions, and assertions.
+- **Iterators, Context Managers & Decorators** (7 items) — Lazy generators, the iterator protocol, with-statement cleanup, and function wrappers.
+- **Async, Typing & Packaging** (7 items) — Cooperative asyncio tasks, TypeVar generics, virtual environments, and pyproject.toml.
+- **Course checkpoint** (1 item) — Verify the compact Python forms used by algorithm and data-structure solutions.
+
+## The Memory Room Method & Grammar
+
+LinearBits pairs every data structure and algorithm pattern with an illustrated room in BigO City. The memory grammar defines 5 core components for every problem:
+
+- **Anchor**: The physical locus and emotional/visual hook where the room begins.
+- **Invariant**: The immutable mathematical or structural condition that must hold true at every iteration of the algorithm.
+- **Cost**: The time and space complexity pegs represented via the 36-symbol Memory Alphabet.
+- **Loci**: Ordered stops inside the room guiding the sequential reconstruction of the code with notes away.
+- **Retrieval Cue**: The trigger that maps an unseen interview problem back to its known palace room.
+
+## Frequently Asked Questions
+
+### What is LinearBits?
+
+LinearBits is a memory-first technical interview studio for software engineers. With LinearBits Learn, you explore coding patterns in visual Memory Rooms, step through algorithm animations, study structured courses, and reconstruct working solutions from memory in Code Studio.
+
+### Why do I forget problems I already solved?
+
+Reading a solution can make it look familiar even when you can’t write it on your own. Close the solution, describe the next step, then try coding it from memory.
+
+### How do Memory Rooms help with coding practice?
+
+A Memory Room turns a coding pattern into a scene. The objects and their movements give you clues to the steps of the algorithm. Use those clues to explain your solution before you write the code.
+
+### How does LinearBits Learn use spaced repetition?
+
+LinearBits Learn schedules reviews of problems you’ve already solved. At each review, try to explain the approach and write the solution before checking your notes.
+
+### Is Anki enough for algorithm interview prep?
+
+Flashcards can help you remember definitions and recognize patterns. For a coding interview, also practice choosing an approach, writing working code, and explaining its time and space complexity.
+
+### What is the difference between recognizing a pattern and recalling it?
+
+Recognition means a solution looks familiar when you see it. Recall means you can describe the approach and write the code without seeing the solution.
+
+### Should I memorize complete solutions?
+
+Focus on when a pattern applies, what must stay true at each step, and how much time and space it uses. Then try applying it to a new problem.
+
+### What can I use for free?
+
+Every problem, lesson, Python reference solution, Memory Room, Doodle, Code Insight, and recall practice session is free with an account (and Easy problems open without signing in), with your progress saved in this browser. Pro saves your learning to your account on every device, and adds Go and Java solutions, Game Dojos, practice plans, timed assessments, hosted code execution, verified submissions, debug traces, AI coaching, and more live Canvas capacity.
+
+### What does Pro add?
+
+Pro saves your progress, notes, drafts, plans, and review history across devices. Pro also includes hosted code runs with verified submissions and debug traces, AI coaching, and more live Canvas boards and guest seats. On Free, learning is saved in this browser, and a free account keeps your bookmarks and tags.
+
+### Which topics does LinearBits Learn cover?
+
+LinearBits Learn covers arrays, strings, hash maps, sliding window, prefix sum, binary search, sorting, intervals, stacks & queues, linked lists, trees, tries, heaps, graphs, matrices, backtracking, greedy, dynamic programming, math, streams & I/O, system design, database. You can also practice individual programming languages.
+
+### Do I need to install anything?
+
+No. LinearBits Learn runs in your browser, including the code editor. You can also install it as a progressive web app for a focused desktop experience.
+
+### Which languages can I study in LinearBits Learn?
+
+LinearBits Learn includes worked examples in Go and practice tracks for Java and Python. You can apply the same algorithmic patterns across languages.

@@ -1,0 +1,63 @@
+/*
+ * Learn deferred utility sheet (`../linear-learn/web`).
+ * Scans Learn sources, Learn extensions, LinearBits shared packages, and Memory Language.
+ */
+@import 'tailwindcss/theme.css' theme(inline reference);
+@import './tailwind-theme.css';
+@import 'tailwindcss/utilities.css' source(none);
+
+@source '../../index.html';
+@source '..';
+@source '../../../linear-bits/packages/design/src';
+@source '../../../linear-bits/packages/shared/src';
+@source '../../../linear-bits/packages/shell-kit/src';
+@source '../../../linear-bits/packages/realtime/src';
+@source '../../../linear-bits/packages/sdk/src';
+@source '../../extensions/animation-hub/src';
+@source '../../extensions/course-workbench/src';
+@source '../../extensions/study-journal/src';
+@source '../../../linear-memory-language/web/apps/memory-language';
+@source '../../../linear-memory-language/web/memoryPlatform';
+@source '../../../linear-memory-language/web/modules';
+@source '../../../linear-bits/packages/anim-runtime/src';
+@source '../../../linear-bits/packages/anim-animations/src';
+
+body {
+  --notice-clearance: max(1rem, env(safe-area-inset-bottom));
+  --notice-bottom: calc(var(--notice-clearance) + var(--plan-tray-dock, 0px));
+}
+
+html[data-consent-due]:not([data-consent-visible='false']) body:has(.cookie-consent-shell) {
+  --notice-clearance: calc(4.25rem + env(safe-area-inset-bottom));
+}
+
+@media (width < 40rem) {
+  body:has(.learn-feedback-host > .lb-fb-launcher) {
+    --notice-clearance: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+.app-toast-stack {
+  bottom: var(--toast-stack-offset, var(--notice-bottom));
+  max-height: calc(100dvh - var(--toast-stack-offset, var(--notice-bottom)) + 0.5rem);
+  margin-bottom: -0.5rem;
+  padding-block: 0.5rem;
+  overflow-y: auto;
+  z-index: var(--z-toast);
+}
+
+.connection-notice-frame {
+  bottom: 0;
+  padding-bottom: var(--notice-bottom);
+  z-index: var(--z-toast);
+}
+
+body:has(.wdock) .ai-key-nudge {
+  display: none;
+}
+
+@media (40rem <= width < 72rem) {
+  body:has(.ai-key-nudge, .wdock) :is(.app-toast-stack, .connection-notice-frame) {
+    right: calc(24rem + env(safe-area-inset-right));
+  }
+}

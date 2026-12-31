@@ -1,0 +1,144 @@
+/*
+ * Merge Yard board (merge step of merge sort).
+ *
+ * One game's board styles, loaded with that game.
+ *
+ * Imported by MergeSortDojoPage.tsx, the page module both the /dojo route and
+ * makeArcadeInstance (a problem's own arcade copy of this game) pull, so a
+ * player who opens this board downloads this sheet and no other game's. Until
+ * this file existed all ~58 boards shared one 10k-line sheet, which every dojo
+ * surface loaded in full.
+ *
+ * Shared dojo chrome — frame, stage, dialog, key feedback, the `vim-*`
+ * primitives, and the `:root` legacy aliases these rules read through
+ * `var(--panel2)` and `var(--ink)` — stays in
+ * src/surfaces/learning/dojo/dojo-chrome.css and loads first. Rules here may depend on it;
+ * nothing there may depend on this.
+ */
+
+.merge-board {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 46rem;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.merge-run__label {
+  margin-bottom: 0.25rem;
+  font-size: var(--fs-2xs, 0.6875rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.merge-run__cells {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.merge-run__empty {
+  font-size: var(--fs-2xs, 0.6875rem);
+  font-style: italic;
+  color: var(--text-3);
+}
+
+.merge-belt {
+  border-top: 1px solid color-mix(in srgb, var(--accent) 40%, var(--edge));
+  padding-top: 0.75rem;
+}
+
+.merge-cell {
+  display: grid;
+  min-height: 2.2rem;
+  place-items: center;
+  border-radius: 0.55rem;
+  border: 1px solid var(--edge);
+  background: var(--panel2);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.merge-cell--taken {
+  opacity: 0.32;
+  border-color: var(--edge);
+  background: transparent;
+  text-decoration: line-through;
+  filter: grayscale(0.8);
+  transform: scale(0.96);
+}
+
+.merge-cell--head {
+  border-color: var(--edge);
+}
+
+.merge-cell--live-left {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.merge-cell--live-right {
+  border-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 16%, var(--panel));
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.merge-cell--slot {
+  border-style: dashed;
+  border-color: var(--edge);
+  background: transparent;
+  color: var(--ink3);
+}
+
+.merge-cell--from-left {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--edge));
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  color: var(--ink2);
+}
+
+.merge-cell--from-right {
+  border-color: color-mix(in srgb, var(--warn) 40%, var(--edge));
+  background: color-mix(in srgb, var(--warn) 16%, var(--panel));
+  color: var(--ink2);
+}
+
+/* Intersection walk: equal heads light up together and leave as one shared value. */
+.merge-cell--live-match {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 16%, var(--panel));
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+/* A head that left as half of a match — unlike a passed-over head, it is not struck. */
+.merge-cell--matched {
+  opacity: 0.85;
+  border-color: color-mix(in srgb, var(--good) 45%, var(--edge));
+  background: color-mix(in srgb, var(--good) 16%, var(--panel));
+  color: var(--ink);
+}
+
+.merge-cell--from-both {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--edge));
+  background: color-mix(in srgb, var(--good) 16%, var(--panel));
+  color: var(--ink);
+}
+
+/* Left in a run when the other one emptied: the walk never had to read it. */
+.merge-cell--unread {
+  border-style: dashed;
+  border-color: var(--edge);
+  background: transparent;
+  color: var(--ink3);
+}

@@ -1,0 +1,568 @@
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMcpToolsPref } from './useMcpToolsPref';
+import { createPortal } from 'react-dom';
+import { BrainCircuitIcon, CloudIcon, LightbulbIcon, Loader2Icon } from 'lucide-react';
+import {
+  createLearningAiRequest,
+  requestLearningAi,
+  type LearnerAiMode,
+  type LearningAIConfirmedTool,
+  type LearningAiResult,
+} from '@/platform/api/learningAi';
+import {
+  actionLabel,
+  countCompletedHints,
+  mergeSocraticHintResult,
+  toConfirmedTool,
+} from './aiCoachPresentation';
+import { registerCoachHighlights } from '@/store/user-prefs/coachHighlights';
+import { SavedGuidance } from './SavedGuidance';
+import { setAiCoachOptIn, useAiCoachOptIn } from '@/store/study/aiCoachPreferences';
+import {
+  AiCoachMcpToolsToggle,
+  AiCoachOffBanner,
+  openLearnItemCoachChat,
+} from './AiCoachPanelParts';
+import { useAppRuntime } from '@/lib/runtime/RuntimeContext';
+import { useAnchoredPopover } from '@linearbits/shared/ui/useAnchoredPopover';
+import { usePersonalizationAccess } from '@/hooks/usePersonalizationAccess';
+import { useRunQuota } from '@/surfaces/learning/learn/premium/useRunQuota';
+import { cn } from '@/lib/utils/cn';
+import {
+  ACTIONS,
+  DEEP_DIVE_ACTIONS,
+  promptFor,
+  usesTestEvidence,
+  type AiCoachPanelProps,
+  type AiCoachTestEvidence,
+  type CoachAction,
+} from './aiCoachActions';
+import { AiCoachAnswerPopover, AiCoachDisclosure } from './AiCoachAnswerPopover';
+import './ai-coach.css';
+
+export type { AiCoachPanelProps, AiCoachTestEvidence };
+
+/** Full coach UI — mounted from AiCoachPanel when `ai_coach` is on. */
+export function AiCoachPanelLive({
+  item,
+  context,
+  wrongAnswers = [],
+  testEvidence,
+  compact = false,
+  className,
+  inlineAnswer = false,
+}: AiCoachPanelProps) {
+  const {
+    canMark: hasCoachPlan,
+    needsSignIn,
+    accountScope,
+    verifiedAccountId,
+    accountBlocked,
+    requireAccount,
+  } = usePersonalizationAccess({
+    source: 'ai-coach',
+    title: 'Get more AI Coach replies',
+    lede: 'Pro includes more daily coaching replies grounded in your current lesson or problem.',
+  });
+  const runtime = useAppRuntime();
+  const preferenceAccountId = verifiedAccountId;
+  const optedIn = useAiCoachOptIn(preferenceAccountId);
+  const savedAccountId = verifiedAccountId;
+  const {
+    aiAllowed: coachTaster,
+    loading: quotaLoading,
+    errored: quotaErrored,
+    ready: quotaReady,
+    refresh: refreshQuota,
+  } = useRunQuota();
+  const canUseCoach = hasCoachPlan || coachTaster;
+  const panelId = useId();
+  const rootRef = useRef<HTMLElement>(null);
+  const [loadingMode, setLoadingMode] = useState<LearnerAiMode | null>(null);
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const [response, setResponse] = useState<LearningAiResult | null>(null);
+  const [hints, setHints] = useState<LearningAiResult[]>([]);
+  // The newest answer of either kind (for the audit list).
+  const [latest, setLatest] = useState<LearningAiResult | null>(null);
+  const [historyRefresh, setHistoryRefresh] = useState(0);
+  const [wrongIndex, setWrongIndex] = useState(0);
+  const [learnerNote, setLearnerNote] = useState('');
+  const [useMcpTools, setUseMcpTools] = useMcpToolsPref();
+  const lastSentNote = useRef('');
+  const lastSentUseMcpTools = useRef(false);
+  const [answerOpen, setAnswerOpen] = useState(false);
+  const [focusRequest, setFocusRequest] = useState(0);
+  const requestSequence = useRef(0);
+  const pendingRequest = useRef<AbortController | null>(null);
+  const lastAttempt = useRef<{
+    mode: LearnerAiMode;
+    trigger: HTMLButtonElement | null;
+    hintLevel?: number;
+  } | null>(null);
+  const focusedRequest = useRef(0);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const clearGuidance = useCallback(() => {
+    pendingRequest.current?.abort();
+    pendingRequest.current = null;
+    requestSequence.current += 1;
+    setLoadingMode(null);
+    setRequestError(null);
+    setResponse(null);
+    setHints([]);
+    setLatest(null);
+    setAnswerOpen(false);
+    lastAttempt.current = null;
+  }, []);
+  const hasTestEvidence = Boolean(testEvidence && testEvidence.total > 0);
+  const clampedWrongIndex =
+    wrongAnswers.length === 0 ? 0 : Math.min(wrongIndex, wrongAnswers.length - 1);
+  const selectedWrongAnswer = wrongAnswers[clampedWrongIndex];
+  const evidenceKey = testEvidence
+    ? `${testEvidence.passed}:${testEvidence.total}:${testEvidence.latest}`
+    : '';
+  const missKey = selectedWrongAnswer
+    ? `${selectedWrongAnswer.questionId}:${selectedWrongAnswer.selectedChoiceIndex ?? 'none'}`
+    : '';
+  const previousEvidenceKey = useRef(evidenceKey);
+  const previousMissKey = useRef(missKey);
+  const availableActions = useMemo(
+    () =>
+      ACTIONS[context].filter((action) => {
+        if (action.mode === 'wrong_answer_explanation' && wrongAnswers.length === 0) return false;
+        if (action.mode === 'test_feedback' && !hasTestEvidence) return false;
+        return true;
+      }),
+    [context, wrongAnswers.length, hasTestEvidence],
+  );
+  const availableDeepDives = useMemo(
+    () => DEEP_DIVE_ACTIONS.filter((action) => action.contexts.includes(context)),
+    [context],
+  );
+
+  const { panelRef, pos, panelStyle } = useAnchoredPopover({
+    open: answerOpen && !inlineAnswer,
+    onClose: () => setAnswerOpen(false),
+    align: 'left',
+    placement: 'above',
+    matchAnchorWidth: true,
+    anchorRef: rootRef,
+    gap: 8,
+  });
+
+  useEffect(() => {
+    if (!answerOpen || (!pos && !inlineAnswer) || focusedRequest.current === focusRequest) return;
+    panelRef.current?.focus({ preventScroll: inlineAnswer });
+    focusedRequest.current = focusRequest;
+  }, [answerOpen, focusRequest, inlineAnswer, panelRef, pos]);
+
+  useLayoutEffect(() => {
+    clearGuidance();
+    setWrongIndex(0);
+    // The note is about the item (and account) it was typed on; carrying it
+    // over sent it along with the next item's request.
+    setLearnerNote('');
+    lastSentNote.current = '';
+    lastSentUseMcpTools.current = false;
+  }, [accountBlocked, accountScope, clearGuidance, context, item.contentVersion, item.id]);
+
+  useLayoutEffect(() => {
+    if (!optedIn) clearGuidance();
+  }, [clearGuidance, optedIn]);
+
+  useLayoutEffect(() => {
+    const evidenceChanged = previousEvidenceKey.current !== evidenceKey;
+    const missChanged = previousMissKey.current !== missKey;
+    previousEvidenceKey.current = evidenceKey;
+    previousMissKey.current = missKey;
+    if (!evidenceChanged && !missChanged) return;
+
+    const staleMode = (mode: LearnerAiMode | undefined) =>
+      (evidenceChanged && usesTestEvidence(mode)) ||
+      (missChanged && mode === 'wrong_answer_explanation');
+    const activeStale = Boolean(pendingRequest.current && staleMode(lastAttempt.current?.mode));
+    const responseStale = Boolean(response && staleMode(response.mode));
+    if (activeStale) {
+      pendingRequest.current?.abort();
+      pendingRequest.current = null;
+      requestSequence.current += 1;
+      setLoadingMode(null);
+    }
+    if (responseStale) setResponse(null);
+    if (latest && staleMode(latest.mode)) setLatest(null);
+    if (activeStale || responseStale) {
+      setRequestError(null);
+      setAnswerOpen(false);
+      lastAttempt.current = null;
+    }
+  }, [evidenceKey, latest, missKey, response]);
+
+  useEffect(() => () => pendingRequest.current?.abort(), []);
+
+  useEffect(() => {
+    setWrongIndex((current) =>
+      wrongAnswers.length === 0 ? 0 : Math.min(current, wrongAnswers.length - 1),
+    );
+  }, [wrongAnswers.length]);
+
+  const run = async (
+    mode: LearnerAiMode,
+    trigger: HTMLButtonElement | null,
+    hintLevel?: number,
+    forceRefresh = false,
+    confirmedTool?: LearningAIConfirmedTool,
+  ) => {
+    if (accountBlocked) return;
+    const trimmedNote = learnerNote.trim().slice(0, 320);
+    if (
+      !confirmedTool &&
+      !forceRefresh &&
+      mode !== 'socratic_hint' &&
+      response?.mode === mode &&
+      !response.fallback &&
+      lastSentNote.current === trimmedNote &&
+      lastSentUseMcpTools.current === useMcpTools
+    ) {
+      if (trigger) triggerRef.current = trigger;
+      setLatest(response);
+      setAnswerOpen(true);
+      setFocusRequest((current) => current + 1);
+      return;
+    }
+    if (pendingRequest.current || quotaLoading || quotaErrored) return;
+    if (!coachTaster && !requireAccount()) return;
+    const controller = new AbortController();
+    pendingRequest.current = controller;
+    if (trigger) triggerRef.current = trigger;
+    lastAttempt.current = {
+      mode,
+      trigger: trigger ?? triggerRef.current,
+      ...(hintLevel === undefined ? {} : { hintLevel }),
+    };
+    lastSentNote.current = trimmedNote;
+    lastSentUseMcpTools.current = useMcpTools;
+    const sequence = ++requestSequence.current;
+    setLoadingMode(mode);
+    setRequestError(null);
+    setAnswerOpen(true);
+    setFocusRequest((current) => current + 1);
+    try {
+      const prompt = promptFor(mode, selectedWrongAnswer, testEvidence, trimmedNote);
+      const result = await requestLearningAi(
+        createLearningAiRequest(mode, item.id, optedIn, {
+          ...(prompt ? { prompt } : {}),
+          ...(hintLevel != null ? { hintLevel } : {}),
+          ...(forceRefresh ? { forceRefresh: true } : {}),
+          ...(useMcpTools || confirmedTool ? { useTools: true } : {}),
+          ...(confirmedTool ? { confirmedTool } : {}),
+        }),
+        {
+          title: item.title,
+          learningObjectives: item.learningObjectives,
+          skillIds: item.skillIds,
+          ...(testEvidence ? { testSummary: testEvidence } : {}),
+        },
+        { signal: controller.signal },
+      );
+      if (sequence !== requestSequence.current) return;
+      setLatest(result);
+      if (!result.fallback && result.historyId) {
+        if (savedAccountId) {
+          registerCoachHighlights({
+            accountId: savedAccountId,
+            item,
+            historyId: result.historyId,
+            text: result.text,
+          });
+        }
+        setHistoryRefresh((current) => current + 1);
+      }
+      if (mode === 'socratic_hint') {
+        setHints((current) =>
+          mergeSocraticHintResult(current, result, forceRefresh, confirmedTool),
+        );
+      } else {
+        setResponse(result);
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      if (sequence === requestSequence.current) {
+        setRequestError('Guidance could not load. Try the same action again.');
+      }
+    } finally {
+      if (pendingRequest.current === controller) pendingRequest.current = null;
+      if (sequence === requestSequence.current) {
+        setLoadingMode(null);
+        void refreshQuota?.();
+      }
+    }
+  };
+
+  const confirmToolAction = (
+    mode: LearnerAiMode,
+    tool: { source: string; name: string; arguments?: unknown },
+    level?: number,
+  ) =>
+    void run(
+      mode,
+      lastAttempt.current?.trigger ?? triggerRef.current,
+      level,
+      false,
+      toConfirmedTool(tool),
+    );
+
+  const turnOff = () => {
+    clearGuidance();
+    setAiCoachOptIn(preferenceAccountId, false, runtime);
+  };
+
+  if (!optedIn) {
+    return (
+      <AiCoachOffBanner
+        item={item}
+        compact={compact}
+        className={className}
+        disabled={accountBlocked || quotaLoading || quotaErrored}
+        quotaErrored={quotaErrored}
+        needsSignIn={needsSignIn}
+        savedAccountId={savedAccountId}
+        accountScope={accountScope}
+        historyRefresh={historyRefresh}
+        onEnable={() => {
+          if (coachTaster || requireAccount()) setAiCoachOptIn(preferenceAccountId, true, runtime);
+        }}
+        onRetryQuota={() => void refreshQuota?.()}
+      />
+    );
+  }
+
+  const completedHints = countCompletedHints(hints);
+  const hintLevel = Math.min(3, completedHints + 1);
+  const hasAnswer = hints.length > 0 || response !== null;
+  const retryableFallback =
+    latest?.fallback === true &&
+    (latest.fallbackReason === 'unavailable' || latest.fallbackReason === 'not_grounded');
+  let popoverTitle = 'AI Coach';
+  if (loadingMode) popoverTitle = actionLabel(loadingMode);
+  else if (latest?.mode === 'socratic_hint' || (!latest && hints.length > 0)) {
+    const lastHint = hints.at(-1);
+    popoverTitle = `Hint ${Math.min(3, completedHints + (lastHint?.fallback || lastHint?.pendingConfirmation ? 1 : 0))}`;
+  } else if (latest) popoverTitle = actionLabel(latest.mode);
+  else if (response) popoverTitle = actionLabel(response.mode);
+  const renderAction = (action: CoachAction) => {
+    const Icon = action.icon;
+    return (
+      <button
+        key={action.mode}
+        type="button"
+        onClick={(event) => void run(action.mode, event.currentTarget)}
+        disabled={accountBlocked || loadingMode != null || quotaLoading || quotaErrored}
+        aria-expanded={
+          answerOpen && (loadingMode === action.mode || response?.mode === action.mode)
+        }
+        aria-haspopup="dialog"
+        tabIndex={0}
+        {...(answerOpen ? { 'aria-controls': panelId } : {})}
+      >
+        {loadingMode === action.mode ? (
+          <Loader2Icon className="ai-coach__spin" aria-hidden="true" />
+        ) : (
+          <Icon aria-hidden="true" />
+        )}
+        {action.label}
+      </button>
+    );
+  };
+
+  const closePopover = () => {
+    setAnswerOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const answerPanel = (
+    <AiCoachAnswerPopover
+      panelRef={panelRef}
+      panelId={panelId}
+      inlineAnswer={inlineAnswer}
+      hasPosition={Boolean(pos)}
+      panelStyle={panelStyle}
+      popoverTitle={popoverTitle}
+      loadingMode={loadingMode}
+      hasAnswer={hasAnswer}
+      hints={hints}
+      response={response}
+      item={item}
+      requestError={requestError}
+      retryableFallback={retryableFallback}
+      latest={latest}
+      hasLastAttempt={Boolean(lastAttempt.current)}
+      onClose={closePopover}
+      onConfirmTool={(mode, tool, level) =>
+        confirmToolAction(mode, tool, level ?? lastAttempt.current?.hintLevel)
+      }
+      onRetry={() => {
+        const attempt = lastAttempt.current;
+        if (attempt) void run(attempt.mode, attempt.trigger, attempt.hintLevel);
+      }}
+      onRegenerate={() => {
+        const attempt = lastAttempt.current;
+        if (attempt) void run(attempt.mode, attempt.trigger, attempt.hintLevel, true);
+      }}
+    />
+  );
+
+  return (
+    <section ref={rootRef} className={cn('ai-coach', compact && 'ai-coach--compact', className)}>
+      <header className="ai-coach__header">
+        <span className="ai-coach__mark" aria-hidden="true">
+          <BrainCircuitIcon />
+        </span>
+        <div>
+          <strong>AI Coach</strong>
+          <span>
+            <CloudIcon aria-hidden="true" /> Cloud help · sent when asked
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          {!needsSignIn && savedAccountId ? (
+            <button
+              tabIndex={0}
+              type="button"
+              className="ai-coach__off-button"
+              data-testid="ai-coach-open-chat-btn"
+              onClick={() => openLearnItemCoachChat(item, context, learnerNote)}
+            >
+              Open chat
+            </button>
+          ) : null}
+          <button tabIndex={0} type="button" className="ai-coach__off-button" onClick={turnOff}>
+            Turn off
+          </button>
+        </div>
+      </header>
+
+      {context === 'checkpoint' && wrongAnswers.length > 1 ? (
+        <label className="ai-coach__miss-select">
+          <span>Explain</span>
+          <select
+            value={clampedWrongIndex}
+            onChange={(event) => {
+              clearGuidance();
+              setWrongIndex(Number(event.target.value));
+            }}
+          >
+            {wrongAnswers.map((answer, index) => (
+              <option key={answer.questionId} value={index}>
+                Question {answer.questionNumber}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+
+      <div className="ai-coach__actions" aria-label="AI Coach actions">
+        {context === 'problem' ? (
+          <button
+            type="button"
+            onClick={(event) => void run('socratic_hint', event.currentTarget, hintLevel)}
+            disabled={
+              accountBlocked ||
+              loadingMode != null ||
+              quotaLoading ||
+              quotaErrored ||
+              completedHints >= 3
+            }
+            aria-expanded={answerOpen && (loadingMode === 'socratic_hint' || hints.length > 0)}
+            aria-haspopup="dialog"
+            tabIndex={0}
+            {...(answerOpen ? { 'aria-controls': panelId } : {})}
+          >
+            {loadingMode === 'socratic_hint' ? (
+              <Loader2Icon className="ai-coach__spin" aria-hidden="true" />
+            ) : (
+              <LightbulbIcon aria-hidden="true" />
+            )}
+            {completedHints === 0
+              ? 'First hint'
+              : completedHints < 3
+                ? `Next hint · ${hintLevel}/3`
+                : 'Hint ladder complete'}
+          </button>
+        ) : null}
+        {availableActions.map(renderAction)}
+      </div>
+
+      {!needsSignIn && savedAccountId ? (
+        <AiCoachMcpToolsToggle checked={useMcpTools} onChange={setUseMcpTools} />
+      ) : null}
+
+      <details className="ai-coach__deep-dives">
+        <summary>More ways to learn</summary>
+        <label className="ai-coach__learner-note">
+          <span>Your explanation or question (optional, sent only when you click an action)</span>
+          <input
+            type="text"
+            maxLength={320}
+            value={learnerNote}
+            onChange={(event) => setLearnerNote(event.target.value)}
+            placeholder="e.g. Here is how I understand the invariant or edge case…"
+          />
+        </label>
+        <div className="ai-coach__actions">{availableDeepDives.map(renderAction)}</div>
+      </details>
+
+      {!answerOpen && hasAnswer ? (
+        <button
+          tabIndex={0}
+          type="button"
+          className="ai-coach__reopen"
+          onClick={(event) => {
+            triggerRef.current = event.currentTarget;
+            setAnswerOpen(true);
+            setFocusRequest((current) => current + 1);
+          }}
+        >
+          View recent guidance
+        </button>
+      ) : null}
+
+      {quotaErrored ? (
+        <div className="ai-coach__availability">
+          <p className="ai-coach__empty">AI reply availability is temporarily unavailable.</p>
+          <button tabIndex={0} type="button" onClick={() => void refreshQuota?.()}>
+            Retry availability
+          </button>
+        </div>
+      ) : !canUseCoach ? (
+        <p className="ai-coach__empty">
+          {needsSignIn
+            ? 'Sign in to use AI Coach.'
+            : quotaLoading || !quotaReady
+              ? 'Checking AI reply availability…'
+              : 'No AI replies are available right now. Get Pro for more.'}
+        </p>
+      ) : null}
+
+      {canUseCoach && !loadingMode && !hasAnswer ? (
+        <p className="ai-coach__empty">
+          Choose a control when you want help. Nothing is sent automatically.
+        </p>
+      ) : null}
+
+      {answerOpen && inlineAnswer ? answerPanel : null}
+      {answerOpen && !inlineAnswer && typeof document !== 'undefined'
+        ? createPortal(answerPanel, document.body)
+        : null}
+
+      {!needsSignIn && savedAccountId ? (
+        <SavedGuidance
+          key={`${accountScope}:${item.id}:${item.contentVersion}`}
+          accountId={savedAccountId}
+          item={item}
+          refreshKey={historyRefresh}
+        />
+      ) : null}
+
+      <AiCoachDisclosure latest={latest} />
+    </section>
+  );
+}

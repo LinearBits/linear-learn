@@ -1,0 +1,75 @@
+/* Color-blind overrides must load after theme presets (higher specificity). */
+:root.cb[data-theme] {
+  --team1-bg: #d6e6f2;
+  --team1-stroke: #0072b2;
+  --team1-text: #024c78;
+  --team2-bg: #f7e0cf;
+  --team2-stroke: #d55e00;
+  --team2-text: #8a3c00;
+  --edge-active: #e69f00;
+  --ring: #005884;
+  --focus: #005884;
+  --edge-clash: #d55e00;
+  --border-strong: #005884;
+  --good: #0072b2;
+  --good-bg: #d6e6f2;
+  --good-contrast: #ffffff;
+  --warn: #7a5200;
+  --warn-bg: #fff1b8;
+  --warn-contrast: #ffffff;
+  --bad: #d55e00;
+  --bad-bg: #f7e0cf;
+  --bad-contrast: #160b00;
+  --accent: #0072b2;
+  --accent-bg: #d6e6f2;
+  --accent-contrast: #ffffff;
+  --sidebar-primary: #0072b2;
+  --sidebar-primary-foreground: #ffffff;
+}
+
+:root.cb.dark[data-theme] {
+  --team1-bg: #06304f;
+  --team1-stroke: #56b4e9;
+  --team1-text: #bfe2f7;
+  --team2-bg: #4a2400;
+  --team2-stroke: #e69f00;
+  --team2-text: #f7d9a8;
+  --edge-active: #f0e442;
+  --ring: #f0e442;
+  --focus: #f0e442;
+  --edge-clash: #ff7043;
+  --border-strong: #56b4e9;
+  --good: #56b4e9;
+  --good-bg: #06304f;
+  --good-contrast: #07131c;
+  --warn: #f0e442;
+  --warn-bg: #3b3500;
+  --warn-contrast: #171500;
+  --bad: #e69f00;
+  --bad-bg: #4a2400;
+  --bad-contrast: #1c1000;
+  --accent: #56b4e9;
+  --accent-bg: #06304f;
+  --accent-contrast: #07131c;
+  --sidebar-primary: #56b4e9;
+  --sidebar-primary-foreground: #07131c;
+}
+
+/*
+ * More contrast: small text moves toward --text and borders become visible lines.
+ * Doubled attribute: the preset pack loads later and its dark blocks must not win.
+ * check-tokens measures these mixes against every preset.
+ */
+:root[data-contrast='more'][data-contrast][data-theme] {
+  --text-2: color-mix(in oklab, var(--text) 96%, var(--bg));
+  --text-3: color-mix(in oklab, var(--text) 90%, var(--bg));
+  --border: color-mix(in oklab, var(--text) 45%, var(--bg));
+  --border-control: color-mix(in oklab, var(--text) 66%, var(--bg));
+  --border-control-hover: color-mix(in oklab, var(--text) 80%, var(--bg));
+  /* Every preset stores these three as colors of their own, so they must follow here. */
+  --edge: var(--border);
+  --input: var(--border-control);
+  --muted-foreground: var(--text-3);
+  /* The chosen option keeps a stronger edge than the ones beside it. */
+  --border-brand: color-mix(in oklab, var(--accent) 75%, var(--text));
+}

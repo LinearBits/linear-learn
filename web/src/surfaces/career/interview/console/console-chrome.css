@@ -1,0 +1,125 @@
+/* ── Transport (top header) polish ────────────────────────────────────────── */
+.interview-studio-transport {
+  border-bottom-color: color-mix(in oklab, var(--border) 85%, transparent);
+  box-shadow: 0 6px 18px -16px color-mix(in srgb, var(--text) 45%, transparent);
+}
+.interview-studio-transport .interview-transport {
+  height: 3rem;
+  padding-inline: 0.75rem 0.625rem;
+  background: color-mix(in oklab, var(--surface) 94%, var(--bg));
+}
+.interview-transport__mark {
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      120% 120% at 20% 0%,
+      color-mix(in oklab, white 28%, transparent),
+      transparent 55%
+    ),
+    var(--accent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--accent) 60%, var(--text) 15%),
+    0 4px 10px -4px color-mix(in oklab, var(--accent) 70%, transparent);
+}
+.interview-transport__eyebrow {
+  font-size: 0.5625rem;
+  letter-spacing: 0.16em;
+  color: var(--text-3);
+}
+.interview-transport__status {
+  height: 1.25rem;
+  gap: 0.3125rem;
+  letter-spacing: 0.01em;
+}
+.interview-transport__status-dot {
+  box-shadow: 0 0 0 3px color-mix(in oklab, currentColor 18%, transparent);
+}
+.interview-transport__readiness {
+  height: 1.75rem;
+}
+.interview-transport__start {
+  height: 1.875rem;
+  padding-inline: 0.875rem;
+  border-radius: 9px;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, white 16%, transparent), transparent 60%),
+    var(--accent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--accent) 55%, var(--text) 18%),
+    0 6px 14px -8px color-mix(in oklab, var(--accent) 80%, transparent);
+}
+.interview-transport__start:hover {
+  opacity: 1;
+  filter: brightness(1.04);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--accent) 55%, var(--text) 18%),
+    0 8px 18px -8px color-mix(in oklab, var(--accent) 85%, transparent);
+}
+
+@media (max-width: 640px) {
+  .interview-studio-transport .interview-transport {
+    gap: 0.15rem;
+    padding-inline: 0.25rem;
+  }
+
+  .interview-studio-transport .interview-transport__identity {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .interview-transport__mark {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.5rem;
+  }
+
+  .interview-transport__middle {
+    gap: 0.15rem;
+  }
+
+  .interview-transport .board-view-switch .board-view-switch__compact {
+    max-width: 4.15rem;
+    padding: 0 2px;
+    font-size: 11px;
+  }
+
+  .interview-transport__identity-copy,
+  .interview-transport__readiness-count,
+  .interview-transport__actions [data-testid='collab-capsule-idle'] > span,
+  .interview-transport [data-testid='studio-record-button'] > span:not(.font-mono) {
+    display: none;
+  }
+
+  .interview-transport [data-testid='studio-record-button'],
+  .interview-transport .studio-session-actions .studio-action,
+  .interview-transport__actions > button,
+  .interview-transport__actions > div > button:not([data-testid='prep-header-start']),
+  .interview-transport__actions [data-testid='collab-capsule-idle'],
+  .interview-studio-transport .interview-transport__readiness {
+    width: 1.5rem;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding-inline: 0;
+    justify-content: center;
+  }
+
+  .interview-transport .studio-session-actions {
+    gap: 0.125rem;
+  }
+
+  .interview-studio-transport .interview-transport__actions {
+    flex: 0 0 auto;
+    min-width: 0;
+    gap: 0.125rem;
+  }
+
+  .interview-studio-transport .interview-transport__start {
+    width: auto;
+    min-width: max-content;
+    height: 1.5rem;
+    gap: 0.2rem;
+    padding-inline: 0.45rem;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+}

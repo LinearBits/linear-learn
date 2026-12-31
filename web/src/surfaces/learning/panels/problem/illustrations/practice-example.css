@@ -1,0 +1,55 @@
+.practice-example {
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+  height: auto;
+  margin: auto;
+  color: var(--ink2, #395268);
+  font: 600 16px/1 var(--font-sans, system-ui);
+  text-anchor: middle;
+  dominant-baseline: central;
+  white-space: pre;
+}
+
+.practice-example text {
+  fill: currentColor;
+}
+
+.practice-example .value {
+  font-family: var(--mono, monospace);
+  font-weight: 700;
+  fill: var(--ink, #142838);
+}
+
+.practice-example .tile {
+  fill: var(--panel, white);
+  stroke: color-mix(in srgb, currentColor 40%, transparent);
+  stroke-width: 1.4;
+}
+
+.practice-example .mint {
+  color: color-mix(in srgb, #069776 70%, var(--ink, #142838));
+}
+
+.practice-example .blue {
+  color: color-mix(in srgb, #4680eb 70%, var(--ink, #142838));
+}
+
+.practice-example .gold {
+  color: color-mix(in srgb, #e49222 70%, var(--ink, #142838));
+}
+
+.practice-example :is(.mint, .blue, .gold) .tile {
+  fill: color-mix(in srgb, currentColor 15%, var(--panel, white));
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.practice-example .muted .value {
+  fill: currentColor;
+  text-decoration: line-through;
+}
+
+.illustration-photo-gallery__scene-art--front:has(> .practice-example) {
+  bottom: 2.25rem;
+}

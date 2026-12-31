@@ -1,0 +1,19 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - run: GOPROXY=off GOWORK=off go -C backend vet ./...
+      - run: GOPROXY=off GOWORK=off go -C backend test -short -count=1 ./...
+      - run: GOPROXY=off GOWORK=off go -C backend build ./cmd/server ./cmd/migrate

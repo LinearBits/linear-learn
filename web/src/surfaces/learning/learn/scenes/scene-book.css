@@ -1,0 +1,290 @@
+/* Shared scene plate, hero art, and alternative-sample picker styles used by
+   MemorySceneRecall and SceneArtwork across the Learn workspace. */
+
+.scene-book__art-rail {
+  position: sticky;
+  top: 0.35rem;
+  display: grid;
+  min-width: 0;
+  gap: 0.65rem;
+}
+
+.scene-book__plate {
+  position: relative;
+  container: scene-plate / inline-size;
+  margin: 0.45rem 0.3rem 0.1rem;
+  padding: 0.45rem 0.45rem 0;
+  border: 1px solid color-mix(in srgb, var(--book-edge, var(--edge)) 85%, transparent);
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--book-paper-lit, var(--surface)) 92%, white);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, white 55%, transparent) inset,
+    0 0.9rem 1.6rem -0.9rem rgb(35 24 14 / 0.65);
+  rotate: -0.7deg;
+  transition:
+    rotate 180ms ease,
+    translate 180ms ease;
+}
+
+.scene-book__plate::before,
+.scene-book__plate::after {
+  position: absolute;
+  top: -0.42rem;
+  z-index: 1;
+  width: 2.3rem;
+  height: 0.85rem;
+  content: '';
+  border: 1px solid rgb(120 96 60 / 0.16);
+  background: color-mix(in srgb, var(--scene-accent) 14%, rgb(244 232 208 / 0.72));
+  box-shadow: 0 1px 3px rgb(35 24 14 / 0.18);
+}
+
+.scene-book__plate::before {
+  left: -0.55rem;
+  rotate: -38deg;
+}
+
+.scene-book__plate::after {
+  right: -0.55rem;
+  rotate: 38deg;
+}
+
+.scene-book__hero {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 320 / 220;
+  border: 1px solid color-mix(in srgb, var(--scene-accent) 24%, var(--book-edge, var(--edge)));
+  border-radius: 0.4rem;
+  background: var(--book-paper-dim, var(--surface-2));
+}
+
+.scene-book__art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+
+.scene-book__art::before,
+.scene-book__art::after {
+  position: absolute;
+  content: '';
+  background-image: var(--scene-image);
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.scene-book__art::before {
+  inset: -0.75rem;
+  background-size: cover;
+  filter: blur(10px) brightness(0.72) saturate(0.72);
+  transform: scale(1.04);
+}
+
+.scene-book__art::after {
+  inset: 0;
+  background-size: contain;
+}
+
+.scene-book__plate-caption {
+  display: grid;
+  gap: 0.06rem;
+  padding: 0.4rem 0.2rem 0.45rem;
+  text-align: center;
+}
+
+.scene-book__plate-caption span {
+  color: var(--scene-accent);
+  font-size: 0.55rem;
+  font-weight: 820;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.scene-book__plate-caption strong {
+  display: flex;
+  min-height: 2.2em;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(0.95rem, 7.2cqi, 1.3rem);
+  line-height: 1.1;
+}
+
+.scene-book__plate-caption small {
+  color: var(--ink3);
+  font-size: var(--fs-2xs);
+  font-style: italic;
+}
+
+.scene-book__sample-picker {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.scene-book__sample-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink2);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.scene-book__sample-label small {
+  color: var(--ink3);
+  font-weight: 650;
+}
+
+.scene-book__samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  gap: 0.35rem;
+}
+
+.scene-book__sample {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: 0.22rem;
+  padding: 0.18rem 0.18rem 0.3rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--book-edge, var(--edge)) 82%, transparent);
+  border-radius: 0.5rem;
+  color: var(--ink2);
+  background: color-mix(in srgb, var(--book-paper-lit, var(--surface)) 86%, transparent);
+  font-size: var(--fs-2xs);
+  font-weight: 720;
+  text-align: left;
+  cursor: pointer;
+}
+
+.scene-book__sample:hover {
+  border-color: color-mix(in srgb, var(--scene-accent) 52%, var(--book-edge, var(--edge)));
+  transform: translateY(-1px);
+}
+
+.scene-book__sample[aria-pressed='true'] {
+  border-color: var(--scene-accent);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--scene-accent);
+}
+
+.scene-book__sample:focus-visible {
+  outline: 2px solid var(--scene-accent);
+  outline-offset: 2px;
+}
+
+.scene-book__sample > span:not(.scene-book__art) {
+  display: -webkit-box;
+  overflow: hidden;
+  padding-inline: 0.15rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.scene-book__sample > svg {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  padding: 0.14rem;
+  border-radius: 50%;
+  color: var(--scene-on-accent);
+  background: var(--scene-accent);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
+
+.scene-book__sample[data-locked] {
+  opacity: 0.72;
+}
+
+.scene-book__sample[data-locked] > span:not(.scene-book__art) {
+  color: var(--muted-foreground, var(--ink3));
+}
+
+.scene-book__art--thumb {
+  position: relative;
+  inset: auto;
+  aspect-ratio: 1.45;
+  border-radius: 0.35rem;
+}
+
+.scene-book__art--thumb::before {
+  display: none;
+}
+
+.scene-book__art--thumb::after {
+  background-size: cover;
+}
+
+.scene-book__art--drawn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(
+      circle at 20% 18%,
+      color-mix(in srgb, var(--scene-accent) 12%, transparent),
+      transparent 62%
+    ),
+    color-mix(in srgb, var(--scene-accent) 5%, var(--book-paper-lit, var(--surface)));
+}
+
+.scene-book__art--drawn::before,
+.scene-book__art--drawn::after {
+  display: none;
+}
+
+.scene-book__art--drawn > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.scene-book__art--locked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--book-edge, var(--edge)) 22%, transparent) 0 6px,
+      transparent 6px 13px
+    ),
+    color-mix(in srgb, var(--book-edge, var(--edge)) 9%, var(--book-paper-lit, var(--surface)));
+}
+
+.scene-book__art--locked::before,
+.scene-book__art--locked::after {
+  display: none;
+}
+
+.scene-book__art--locked > svg {
+  width: clamp(1.1rem, 18cqi, 2.2rem);
+  height: clamp(1.1rem, 18cqi, 2.2rem);
+  color: color-mix(in srgb, var(--scene-accent) 62%, var(--book-ink, var(--ink)));
+  opacity: 0.75;
+}
+
+@media (max-width: 720px) {
+  .scene-book__plate-caption small,
+  .scene-book__sample {
+    font-size: 0.8125rem;
+  }
+
+  .scene-book__sample {
+    padding: 0.25rem 0.25rem 0.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-book__sample,
+  .scene-book__plate {
+    transition: none;
+  }
+}

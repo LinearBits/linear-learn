@@ -1,0 +1,525 @@
+/* ── Practice: where to start, drills, and how often each line was typed ── */
+
+/* Gutter numbers start a run from their line; the number swaps to ▶ on hover. */
+.tal-gutter--start {
+  position: relative;
+  display: block;
+  margin: 0;
+  border: 0;
+  border-radius: 0.2rem;
+  background: none;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tal-gutter__go {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: none;
+  width: 0.85em;
+  height: 0.85em;
+  transform: translateY(-40%);
+  color: var(--accent-text);
+}
+
+.tal-gutter--start:hover,
+.tal-gutter--start:focus-visible {
+  opacity: 1;
+}
+
+.tal-gutter--start:hover .tal-gutter__no {
+  visibility: hidden;
+}
+
+.tal-gutter--start:hover .tal-gutter__go {
+  display: block;
+}
+
+/* Practice heat: a short bar at the gutter's edge, deeper the more a line was typed. */
+.tal-gutter--start::before {
+  content: '';
+  position: absolute;
+  top: 28%;
+  bottom: 22%;
+  left: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: transparent;
+}
+
+.tal-line[data-reps='1'] .tal-gutter--start::before {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.tal-line[data-reps='2'] .tal-gutter--start::before {
+  background: color-mix(in srgb, var(--accent) 58%, transparent);
+}
+
+.tal-line[data-reps='3'] .tal-gutter--start::before {
+  background: color-mix(in srgb, var(--accent) 88%, transparent);
+}
+
+/* Outside the run: before its first line, or past a drill's last. */
+.tal-line--given {
+  opacity: 0.26;
+}
+
+.tal-line--outside {
+  opacity: 0.3;
+}
+
+/* Line picker — the code becomes a list of places to start. */
+.tal-root[data-picking] .tal-lines {
+  user-select: none;
+}
+
+.tal-root[data-picking] .tal-line {
+  cursor: pointer;
+}
+
+.tal-root[data-picking] .tal-line:hover {
+  opacity: 0.92;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.tal-root[data-picking] .tal-line--active:not(.tal-line--picked) {
+  background: transparent;
+  box-shadow: none;
+}
+
+.tal-line--picked,
+.tal-root[data-picking] .tal-line--picked:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+
+.tal-line--pick-head,
+.tal-root[data-picking] .tal-line--pick-head:hover {
+  background: color-mix(in srgb, var(--accent) 17%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* Header chip: coverage ring + whole passes. */
+.tal-practice-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.5rem;
+  padding: 0 0.4rem;
+  border: 1px solid color-mix(in srgb, var(--edge) 80%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink2);
+  font-size: 0.64rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.12s ease,
+    background 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.tal-practice-chip:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.tal-practice-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tal-practice-chip--on,
+.tal-practice-chip--on:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--edge));
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  color: var(--ink);
+}
+
+.tal-practice-chip svg:not(.tal-practice-ring) {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.tal-practice-ring {
+  width: 0.875rem;
+  height: 0.875rem;
+  transform: rotate(-90deg);
+}
+
+.tal-practice-ring circle {
+  fill: none;
+  stroke-width: 2.25;
+}
+
+.tal-practice-ring__track {
+  stroke: color-mix(in srgb, var(--ink3) 28%, transparent);
+}
+
+.tal-practice-ring__fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.3s ease;
+}
+
+/* Practice panel — the record, a line strip, and where to start. */
+.tal-practice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.5rem 0.65rem 0.55rem;
+  border-bottom: 1px solid var(--edge);
+  background: color-mix(in srgb, var(--panel2) 55%, var(--panel));
+  color: var(--ink2);
+  font-size: var(--fs-2xs);
+  animation: tal-start-in 0.16s ease;
+}
+
+.tal-practice__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+}
+
+.tal-practice__title {
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.tal-practice__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  margin: 0;
+}
+
+.tal-practice__stats > div {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.tal-practice__stats dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tal-practice__stats dt,
+.tal-practice__last {
+  color: var(--ink3);
+}
+
+.tal-practice__note {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink3);
+  font-size: var(--fs-2xs);
+  text-align: left;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tal-practice__note:hover {
+  color: var(--ink);
+}
+
+.tal-practice__last {
+  margin-left: auto;
+}
+
+.tal-practice__close {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-left: auto;
+  border: 0;
+  border-radius: 0.35rem;
+  background: none;
+  color: var(--ink3);
+  cursor: pointer;
+}
+
+.tal-practice__last + .tal-practice__close {
+  margin-left: 0;
+}
+
+.tal-practice__close:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+/* One cell per line of code, shaded by how often it was typed; blank lines leave a gap. */
+.tal-practice__strip {
+  display: flex;
+  align-items: stretch;
+  gap: 1px;
+  height: 0.875rem;
+}
+
+.tal-practice__cell {
+  flex: 1 1 0;
+  min-width: 2px;
+  max-width: 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink3) 16%, transparent);
+  cursor: pointer;
+}
+
+.tal-practice__cell[data-reps='1'] {
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+.tal-practice__cell[data-reps='2'] {
+  background: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.tal-practice__cell[data-reps='3'] {
+  background: color-mix(in srgb, var(--accent) 90%, transparent);
+}
+
+.tal-practice__cell:hover {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tal-practice__cell--range {
+  box-shadow: 0 2px 0 0 var(--ink2);
+}
+
+.tal-practice__cell--caret {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.tal-practice__gap {
+  flex: 0 0 3px;
+}
+
+.tal-practice__starts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tal-practice__start,
+.tal-start__btn,
+.tal-scope__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 100%;
+  height: 1.6rem;
+  padding: 0 0.55rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.4rem;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.tal-practice__start:hover,
+.tal-start__btn:hover,
+.tal-scope__btn:hover {
+  background: var(--panel2);
+}
+
+.tal-practice__start:focus-visible,
+.tal-start__btn:focus-visible,
+.tal-scope__btn:focus-visible,
+.tal-practice__reset:focus-visible,
+.tal-practice__close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tal-practice__start--primary,
+.tal-start__btn--primary,
+.tal-scope__btn--primary {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--edge));
+  background: color-mix(in srgb, var(--accent) 15%, var(--panel));
+}
+
+.tal-practice__start--primary:hover,
+.tal-start__btn--primary:hover,
+.tal-scope__btn--primary:hover {
+  background: color-mix(in srgb, var(--accent) 24%, var(--panel));
+}
+
+.tal-practice__start svg,
+.tal-start__btn svg {
+  color: var(--accent-text);
+}
+
+.tal-practice__kbd {
+  padding: 0 0.25rem;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  color: var(--ink3);
+  font: inherit;
+  font-size: 0.62rem;
+}
+
+.tal-practice__reset {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--ink3);
+  font-size: var(--fs-2xs);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tal-practice__reset:hover {
+  color: var(--ink);
+}
+
+/* Over the code while picking a start or drilling a span. */
+.tal-scope {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.65rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 28%, var(--edge));
+  background: color-mix(in srgb, var(--accent) 7%, var(--panel));
+  color: var(--ink2);
+  font-size: var(--fs-2xs);
+}
+
+.tal-scope > svg {
+  color: var(--accent-text);
+}
+
+.tal-scope--done {
+  border-bottom-color: color-mix(in srgb, var(--good) 35%, var(--edge));
+  background: color-mix(in srgb, var(--good) 8%, var(--panel));
+}
+
+.tal-scope--done > svg {
+  color: var(--good-text);
+}
+
+.tal-scope__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tal-scope__text strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.tal-scope__hint,
+.tal-scope__pct {
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tal-scope__btn {
+  flex: none;
+  height: 1.4rem;
+  padding: 0 0.5rem;
+}
+
+@container talsnippet (max-width: 32rem) {
+  .tal-scope__hint {
+    display: none;
+  }
+
+  .tal-practice__stats dt {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .tal-scope__hint {
+    display: none;
+  }
+}
+
+/* Start card: resume where you stopped, or choose a line. */
+.tal-start__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.2rem;
+}
+
+/* Completion card: which run this was and how much of the code is now typed. */
+.tal-done-card__count {
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+  color: var(--good-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tal-done-card__coverage {
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tal-done-card__gain {
+  color: var(--good-text);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tal-practice {
+    animation: none;
+  }
+}
+
+/* ── World-Class Run Studio Redesign: Pinned Right Editor Dock & Compact Console ── */
+
+.tal-run__stage {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tal-run__io-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0.22rem 0.5rem;
+}
+
+.tal-run__io-head .studio-stage-footer-nav__btn {
+  min-height: 1.45rem;
+  padding: 0.14rem 0.52rem;
+  font-size: 0.7rem;
+}

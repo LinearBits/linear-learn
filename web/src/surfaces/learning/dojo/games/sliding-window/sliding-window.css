@@ -1,0 +1,193 @@
+/* ==========================================================================
+   Sliding Window (Window Shopper)
+   ========================================================================== */
+
+.window-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 100%;
+  user-select: none;
+}
+
+/* Meter Banner */
+.window-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 9999px;
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--edge));
+  font-family: var(--font-mono, monospace);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  transition: all 0.25s ease;
+}
+
+.window-banner--valid {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--edge));
+  background: color-mix(in srgb, var(--good) 16%, var(--panel));
+  color: var(--good);
+}
+
+.window-banner--invalid {
+  border-color: color-mix(in srgb, var(--bad) 45%, var(--edge));
+  background: color-mix(in srgb, var(--bad) 16%, var(--panel));
+  color: var(--bad);
+}
+
+.window-banner__tag {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink2);
+  padding: 0.15rem 0.4rem;
+  background: var(--panel2);
+  border-radius: 4px;
+}
+
+.window-banner__reading {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.window-banner__goal {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+/* Best Window Banner */
+.window-best-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 1rem;
+  border-radius: 9999px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink2);
+  transition: all 0.2s ease;
+}
+
+.window-best-banner--active {
+  border-color: color-mix(in srgb, var(--good) 40%, var(--edge));
+  background: color-mix(in srgb, var(--good) 16%, var(--panel));
+  color: var(--good);
+}
+
+/* Stage Grid */
+.window-grid {
+  position: relative;
+  display: grid;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  gap: 0.375rem;
+  padding: 0.75rem;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+
+/* Cell Cards */
+.window-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+  background: var(--panel2);
+  color: var(--ink);
+  font-family: var(--font-mono, monospace);
+  font-weight: 700;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Discarded - Spent behind L pointer */
+.window-cell--spent {
+  border-color: var(--edge);
+  background: transparent;
+  color: var(--ink3);
+  opacity: 0.32;
+  transform: scale(0.96);
+  filter: grayscale(0.8);
+}
+
+/* In Active Window */
+.window-cell--active {
+  z-index: 10;
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--edge));
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  color: var(--ink);
+}
+
+.window-cell--left {
+  border-left: 3px solid var(--accent);
+}
+
+.window-cell--right {
+  border-right: 3px solid var(--accent);
+}
+
+/* In Best Window */
+.window-cell--best {
+  z-index: 12;
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 16%, var(--panel));
+  color: var(--good);
+  opacity: 1 !important;
+  transform: scale(1.03);
+}
+
+/* Pointer Track */
+.window-pointer-track {
+  display: grid;
+  justify-content: center;
+  width: 100%;
+  gap: 0.375rem;
+  padding: 0 0.75rem;
+}
+
+.window-pointer-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 28px;
+}
+
+.window-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  animation: window-bob 1.4s infinite ease-in-out;
+}
+
+.window-indicator--complete {
+  color: var(--good);
+}
+
+@keyframes window-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}

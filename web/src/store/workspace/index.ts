@@ -1,0 +1,46 @@
+export {
+  normalizeDensity,
+  normalizePalette,
+  normalizeTheme,
+  normalizeThemePreset,
+  patchDefaults,
+  readLastItemId,
+  tweakMeta,
+} from './workspace';
+export type {
+  AppRoute,
+  CanvasAddPanel,
+  CanvasHudProps,
+  CanvasInterviewControls,
+  CanvasProjectApi,
+  CanvasToolsProps,
+  Density,
+  HubPage,
+  RightSidebarTab,
+  Theme,
+  ThemePreset,
+} from './workspace';
+export { WorkspaceProvider } from './workspaceContext';
+export type { SettingsTab } from './workspaceContextTypes';
+export {
+  useOptionalWorkspaceChrome,
+  useOptionalWorkspaceNavigation,
+  useWorkspaceAppearance,
+  useWorkspaceCanvasAdd,
+  useWorkspaceCanvasHud,
+  useWorkspaceCanvasInterview,
+  useWorkspaceCanvasProject,
+  useWorkspaceChrome,
+  useWorkspaceNavigation,
+  useWorkspaceNavigationActions,
+  useWorkspaceDir,
+  useWorkspaceIsMobile,
+  useWorkspacePresent,
+  useWorkspaceRightOpen,
+  useWorkspaceFocusCanvas,
+  useWorkspaceSidePanelTab,
+  useWorkspaceTheme,
+  useWorkspaceDensity,
+  useWorkspacePalette,
+  useWorkspaceTweaks,
+} from './useWorkspace';

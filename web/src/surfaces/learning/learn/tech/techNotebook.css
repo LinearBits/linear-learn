@@ -1,0 +1,1035 @@
+[data-surface='tech'] {
+  --tech-hand: var(--sans, 'Inter', ui-sans-serif, system-ui, sans-serif);
+}
+
+[data-surface='tech'] .tech-encyclopedia-reader__scroll {
+  background: var(--studio, var(--bg));
+}
+
+[data-surface='tech'] .tech-encyclopedia-reader__body {
+  padding-inline: 1.5rem;
+}
+
+[data-surface='tech'] .tech-skill-section__title {
+  font-family: var(--sans, 'Inter', ui-sans-serif, system-ui, sans-serif);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+[data-surface='tech'] .tech-skill-detail__lede,
+[data-surface='tech'] .tech-interview-card__body > p:first-child {
+  font-family: var(--sans, 'Inter', ui-sans-serif, system-ui, sans-serif);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+[data-surface='tech'] .tech-skill-section__title {
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+
+[data-surface='tech'] .tech-interview-card {
+  align-items: flex-start;
+  border-radius: var(--radius, 0.375rem);
+  border: 1px solid var(--border-default, var(--edge));
+  background: var(--surface-100, var(--surface));
+}
+
+.tech-interview-card__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.tech-answer-label {
+  display: block;
+  margin: 0.8rem 0 0.35rem;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text, var(--ink));
+}
+
+.tech-interview-card textarea {
+  display: block;
+  width: 100%;
+  min-height: 5rem;
+  resize: vertical;
+  padding: 0.65rem;
+  border: 1px solid var(--border-default, var(--edge));
+  border-radius: var(--radius, 0.375rem);
+  background: var(--field, var(--bg));
+  color: var(--text, var(--ink));
+  font: inherit;
+  line-height: 1.6;
+}
+
+.tech-interview-card textarea:focus-visible,
+.tech-answer-practice summary:focus-visible,
+.tech-answer-guide summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.tech-answer-hint {
+  margin: 0.35rem 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink3);
+}
+
+.tech-answer-guide {
+  margin-top: 0.8rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border-default, var(--edge));
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius, 0.375rem);
+  background: var(--surface-75, var(--surface));
+}
+
+.tech-answer-practice {
+  margin-top: 0.7rem;
+}
+
+.tech-answer-practice summary,
+.tech-answer-guide summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tech-answer-guide > p {
+  margin-top: 0.6rem;
+  line-height: 1.65;
+}
+
+/* ── Wave 1: Full-Stack Notebook Command Grid & Tri-Modal Workspace ───────── */
+
+.tech-encyclopedia-shell--rail-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tech-command-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tech-command-count {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink2);
+}
+
+.tech-domain-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tech-domain-pill {
+  padding: 0.32rem 0.72rem;
+  border: 1px solid var(--border-default, var(--edge));
+  border-radius: 999px;
+  background: var(--surface-100, var(--panel));
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--foreground-light, var(--ink2));
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.tech-domain-pill:hover {
+  border-color: color-mix(in oklab, var(--accent) 55%, var(--edge));
+  color: var(--ink);
+}
+
+.tech-domain-pill.is-active {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 16%, var(--panel));
+  color: var(--ink);
+}
+
+.tech-command-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.tech-command-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.tech-command-search__icon {
+  position: absolute;
+  left: 0.7rem;
+  color: var(--ink3);
+  pointer-events: none;
+}
+
+.tech-command-search input {
+  width: 100%;
+  height: 2.15rem;
+  padding: 0 2rem 0 2rem;
+  border: 1px solid var(--border-default, var(--edge));
+  border-radius: var(--radius, 0.375rem);
+  background: var(--field, var(--bg));
+  color: var(--text, var(--ink));
+  font-size: 0.8125rem;
+}
+
+.tech-command-search__clear {
+  position: absolute;
+  right: 0.45rem;
+  padding: 0.2rem;
+  color: var(--ink3);
+  cursor: pointer;
+}
+
+.tech-command-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.tech-view-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 2px;
+  gap: 2px;
+}
+
+.tech-view-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink2);
+  cursor: pointer;
+}
+
+.tech-view-switch button.is-active {
+  background: color-mix(in oklab, var(--accent) 16%, var(--panel2));
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tech-command-select {
+  height: 2.1rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.75rem;
+}
+
+/* Reorderable notebook folder sections */
+.tech-category-folder {
+  display: flex;
+  flex-direction: column;
+}
+
+.tech-category-folder.is-dragging {
+  opacity: 0.55;
+}
+
+.tech-category-folder__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2rem;
+  margin-bottom: 0.625rem;
+}
+
+.tech-category-folder__head h3 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.tech-category-folder__count {
+  color: var(--ink3);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tech-category-folder__reorder {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--ink3);
+}
+
+.tech-category-folder__reorder > span {
+  cursor: grab;
+}
+
+.tech-category-folder__reorder button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  color: var(--ink3);
+  cursor: pointer;
+}
+
+.tech-category-folder__reorder button:hover:not(:disabled) {
+  border-color: var(--edge);
+  color: var(--ink);
+  background: var(--panel2);
+}
+
+.tech-category-folder__reorder button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.tech-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: 0.75rem;
+}
+
+.tech-topic-card {
+  position: relative;
+  border: 1px solid var(--border-default, var(--edge));
+  border-radius: var(--radius, 0.375rem);
+  background: var(--surface-100, var(--panel));
+  transition: border-color 140ms ease;
+}
+
+.tech-topic-card:hover {
+  border-color: var(--border-stronger, var(--accent));
+}
+
+.tech-topic-card__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.875rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tech-topic-card__top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding-inline-end: 3.75rem;
+}
+
+.tech-topic-card__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tech-topic-card__summary {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink2);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.tech-topic-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-top: auto;
+  color: var(--ink3);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tech-topic-card__meta [data-tone='accent'] {
+  color: var(--accent-text);
+}
+
+.tech-topic-card__meta [data-tone='good'] {
+  color: var(--good-text, var(--good));
+}
+
+.tech-topic-card__actions {
+  position: absolute;
+  inset-block-start: 0.625rem;
+  inset-inline-end: 0.625rem;
+  display: flex;
+  gap: 2px;
+}
+
+@media (hover: hover) {
+  .tech-topic-card:not(:hover, :focus-within)
+    .tech-topic-card__icon-btn:not(.is-active, .is-starred),
+  .tech-category-folder:not(:hover, :focus-within) .tech-category-folder__reorder {
+    opacity: 0;
+  }
+}
+
+.tech-topic-card__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 6px;
+  color: var(--ink3);
+  cursor: pointer;
+}
+
+.tech-topic-card__icon-btn:hover {
+  background: var(--panel2);
+  color: var(--ink);
+}
+
+.tech-topic-card__icon-btn.is-active {
+  color: var(--accent-text);
+}
+
+.tech-topic-card__icon-btn.is-starred {
+  color: var(--warn-text);
+}
+
+.tech-command-empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  border: 1.5px dashed var(--edge);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+/* Skill Header Mastery Bar & Notebook Folder Tabs */
+.tech-mastery-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1rem;
+  margin-top: 1.25rem;
+}
+
+.tech-mastery-pills,
+.tech-depth-pills {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--edge, var(--border));
+  border-radius: 7px;
+  background: var(--panel2, var(--surface-2, var(--bg)));
+  padding: 2px;
+  gap: 2px;
+}
+
+.tech-mastery-pills button,
+.tech-depth-pills button {
+  padding: 0.24rem 0.58rem;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink2, var(--text-2));
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.tech-mastery-pills button.is-active,
+.tech-depth-pills button.is-active {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface, var(--bg)));
+  border-color: color-mix(in srgb, var(--accent) 62%, var(--border));
+  color: var(--ink, var(--text));
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.tech-mastery-pills button.is-mastered {
+  background: color-mix(in srgb, var(--good, #18794e) 22%, var(--surface, var(--bg)));
+  border-color: color-mix(in srgb, var(--good, #18794e) 58%, var(--border));
+  color: var(--ink, var(--text));
+  font-weight: 600;
+}
+
+.tech-folder-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  gap: 0.25rem;
+  margin-top: 1rem;
+  border-bottom: 1px solid var(--border-default, var(--edge, var(--border)));
+}
+
+.tech-folder-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tech-folder-tab {
+  position: relative;
+  top: 1px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0.5rem 0.85rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius, 0.375rem) var(--radius, 0.375rem) 0 0;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--foreground-light, var(--text-2));
+  cursor: pointer;
+  background: transparent;
+  transition:
+    color 140ms ease,
+    border-color 140ms ease,
+    background 140ms ease;
+}
+
+.tech-folder-tab:hover {
+  color: var(--text, var(--ink));
+  background: var(--surface-75, var(--surface-2));
+}
+
+.tech-folder-tab.is-active {
+  border-bottom-color: var(--brand-default, var(--accent));
+  background: transparent;
+  color: var(--text, var(--ink));
+  font-weight: 600;
+}
+
+.tech-header-action.is-accent-active {
+  border-color: color-mix(in srgb, var(--accent) 68%, var(--border));
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface, var(--bg)));
+  color: var(--ink, var(--text));
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  [data-surface='tech'] .tech-encyclopedia-reader__body {
+    padding: 0.75rem 0.7rem 1rem 1.45rem;
+  }
+
+  .tech-view-switch {
+    width: 100%;
+  }
+
+  .tech-command-controls {
+    width: 100%;
+  }
+
+  .tech-command-grid :is(button, input, select) {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  .tech-command-search input {
+    padding-right: 3rem;
+    font-size: 1rem;
+  }
+}
+
+/* Subbars, Concise/Deep-Dive, Timed Drill, Quiz & Flashcards */
+.tech-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.tech-answer-depth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.55rem 0 0.45rem;
+}
+
+.tech-concise-bullets {
+  margin: 0.4rem 0 0.5rem;
+  padding-left: 1.15rem;
+  list-style: disc;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.tech-concise-bullets li + li {
+  margin-top: 0.3rem;
+}
+
+.tech-pack-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--ink2);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tech-pack-chip.is-added {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 16%, var(--bg));
+  color: var(--ink);
+}
+
+.tech-run-scratch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid color-mix(in oklab, var(--accent) 50%, var(--edge));
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--accent) 14%, var(--panel));
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.tech-run-scratch-btn:hover {
+  background: color-mix(in oklab, var(--accent) 24%, var(--panel));
+}
+
+.tech-drill-card,
+.tech-quiz-stage,
+.tech-quiz-summary,
+.tech-incident-drill,
+.tech-code-card {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border-default, var(--edge));
+  border-radius: var(--radius, 0.375rem);
+  background: var(--surface-100, var(--panel));
+}
+
+.tech-drill-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tech-drill-card__eyebrow {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+
+.tech-drill-card__prompt {
+  margin-top: 0.65rem;
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text, var(--ink));
+}
+
+.tech-duration-pill {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  color: var(--ink2);
+  cursor: pointer;
+}
+
+.tech-duration-pill.is-active {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 16%, var(--bg));
+  color: var(--ink);
+}
+
+.tech-clock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--bg);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tech-drill-textarea {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border-default, var(--edge));
+  border-radius: var(--radius, 0.375rem);
+  background: var(--field, var(--bg));
+  color: var(--text, var(--ink));
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.tech-rubric-reveal {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border-default, var(--edge));
+  border-left: 3px solid var(--brand-default, var(--accent));
+  border-radius: var(--radius, 0.375rem);
+  background: var(--surface-75, var(--bg));
+}
+
+.tech-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.85rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 7px;
+  background: color-mix(in oklab, var(--accent) 22%, var(--panel));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.tech-primary-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tech-grade-btn {
+  padding: 0.32rem 0.65rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink2);
+  cursor: pointer;
+}
+
+.tech-grade-btn.is-selected {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 16%, var(--bg));
+  color: var(--ink);
+}
+
+.tech-pro-gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 0.95rem;
+  border: 1.5px dashed color-mix(in oklab, var(--accent) 55%, var(--edge, var(--border)));
+  border-radius: 9px;
+  background: color-mix(in oklab, var(--accent) 8%, var(--panel, var(--surface)));
+}
+
+.tech-pro-gate__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.2rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--accent) 20%, var(--bg));
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--ink, var(--text));
+}
+
+.tech-pro-gate__cta {
+  padding: 0.45rem 0.85rem;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 78%, var(--border));
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-contrast, #0b1410);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Keyboard Quiz */
+.tech-quiz-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.tech-quiz-progress__track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--panel2);
+  overflow: hidden;
+}
+
+.tech-quiz-progress__fill {
+  height: 100%;
+  background: var(--tech-brand, var(--accent));
+  transition: width 200ms ease;
+}
+
+.tech-quiz-prompt {
+  margin: 0.65rem 0 0.85rem;
+  font-family: var(--sans);
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text, var(--ink));
+}
+
+.tech-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+@media (max-width: 639px) {
+  .tech-quiz-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tech-quiz-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border-default, var(--edge));
+  border-radius: var(--radius, 0.375rem);
+  background: var(--surface-75, var(--bg));
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease;
+}
+
+.tech-quiz-option--compact {
+  padding: 0.55rem 0.7rem;
+}
+
+.tech-quiz-option:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 8%, var(--bg));
+}
+
+.tech-quiz-option.is-correct {
+  border-color: var(--good);
+  background: color-mix(in oklab, var(--good) 15%, var(--bg));
+}
+
+.tech-quiz-option.is-wrong {
+  border-color: var(--bad);
+  background: color-mix(in oklab, var(--bad) 14%, var(--bg));
+}
+
+.tech-quiz-option__key {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex-shrink: 0;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  color: var(--ink3);
+  background: var(--panel);
+}
+
+.tech-quiz-option__text {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.tech-quiz-explanation {
+  margin-top: 0.85rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: var(--radius, 0.375rem);
+  border: 1px solid var(--border-default, var(--edge));
+  background: var(--surface-75, var(--bg));
+}
+
+.tech-quiz-explanation.is-good {
+  border-color: color-mix(in oklab, var(--good) 45%, var(--border-default, var(--edge)));
+  background: color-mix(in oklab, var(--good) 8%, var(--surface-75, var(--bg)));
+}
+
+.tech-quiz-explanation.is-review {
+  border-color: color-mix(in oklab, var(--warn) 45%, var(--border-default, var(--edge)));
+  background: color-mix(in oklab, var(--warn) 8%, var(--surface-75, var(--bg)));
+}
+
+/* Flashcards */
+.tech-flashcard-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tech-flashcard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 11rem;
+  width: 100%;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--border-default, var(--edge));
+  border-radius: var(--radius, 0.375rem);
+  background: var(--surface-100, var(--panel));
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease;
+}
+
+.tech-flashcard:hover {
+  border-color: var(--border-stronger, var(--accent));
+}
+
+.tech-flashcard.is-flipped {
+  border-color: var(--border-brand, var(--accent));
+  background: var(--surface-75, var(--panel));
+}
+
+.tech-flashcard__side-label {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--foreground-lighter, var(--ink3));
+  margin-bottom: 0.5rem;
+}
+
+.tech-flashcard__body {
+  font-family: var(--sans);
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--text, var(--ink));
+  white-space: pre-line;
+}
+
+.tech-flashcard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Cross-topic Study Pack Drawer (portaled to document.body above chrome & banners) */
+.tech-pack-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(2px);
+}
+
+.tech-pack-drawer {
+  display: flex;
+  flex-direction: column;
+  width: min(26rem, 100%);
+  height: 100%;
+  border-left: 1px solid var(--border-overlay, var(--border-default, var(--border)));
+  background: var(--overlay, var(--surface, var(--bg)));
+  color: var(--text, var(--ink));
+  box-shadow: var(--shadow-xl, -12px 0 32px rgba(0, 0, 0, 0.22));
+}
+
+.tech-pack-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--border-default, var(--border));
+  background: var(--overlay, var(--surface, var(--bg)));
+}
+
+.tech-pack-drawer__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  background: var(--overlay, var(--surface, var(--bg)));
+}
+
+.tech-pack-drawer__foot {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--border-default, var(--border));
+  background: var(--surface-75, var(--surface-2, var(--bg)));
+}
+
+.tech-pack-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border-default, var(--border));
+  border-radius: var(--radius, 0.375rem);
+  background: var(--surface-100, var(--bg));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-surface='tech'] .tech-skill-detail {
+    animation: none;
+  }
+  [data-surface='tech'] .tech-encyclopedia-reader__scroll {
+    scroll-behavior: auto;
+  }
+}

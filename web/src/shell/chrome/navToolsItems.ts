@@ -1,0 +1,251 @@
+import {
+  BadgeCheckIcon,
+  BarChart3Icon,
+  CompassIcon,
+  FilmIcon,
+  FlaskConicalIcon,
+  Gamepad2Icon,
+  NewspaperIcon,
+  NotebookPenIcon,
+  ShieldCheckIcon,
+} from 'lucide-react';
+import { DOJO_HUB_LABEL } from '@/lib/seo/site';
+import {
+  prefetchAnalyticsPage,
+  prefetchCertificationsPage,
+  prefetchDojoRouteRoot,
+  prefetchPlansSurface,
+  prefetchScratchPad,
+} from '@/shell/prefetchRouteChunks';
+import type { NavItem } from '@/lib/chrome/navTypes';
+import { CellPhoneIcon } from './CellPhoneIcon';
+import { PracticeIcon } from './HeaderWayfindingIcons';
+import type { NavBuildContext } from './navSettledId';
+
+export function buildToolsAndSecondaryNav(ctx: NavBuildContext, primary: NavItem[]): NavItem[] {
+  const {
+    nav: {
+      route,
+      hubPage,
+      problemFocused,
+      enterPlans,
+      enterDojo,
+      enterMobile,
+      enterCertifications,
+      enterScratch,
+      enterAnalytics,
+      enterArticles,
+      enterExperiments,
+      enterAnimationHub,
+      enterAdmin,
+    },
+    navGate,
+    learnEnabled,
+    signedIn,
+    canOpenAdmin,
+    canOpenCreativePreview,
+    navActive,
+    navSelect,
+    visibleExtensionNav,
+    toNavItem,
+  } = ctx;
+
+  // 4. Practice & Recall Cluster (Practice Plans, Dojos, Swipe, Scratch, Mock Interviews)
+  const practiceCompanions: NavItem[] = [];
+  if (navGate('dojo')) {
+    practiceCompanions.push({
+      id: 'dojo',
+      label: DOJO_HUB_LABEL,
+      description: 'Algorithm arcade, pattern games & drills',
+      icon: Gamepad2Icon,
+      active: navActive('dojo', route === 'dojo'),
+      onSelect: navSelect('dojo', () => enterDojo()),
+      onWarm: () => void prefetchDojoRouteRoot(),
+    });
+  }
+  if (navGate('swipe')) {
+    practiceCompanions.push({
+      id: 'swipe',
+      label: 'Swipe Mode',
+      description: 'Mobile-friendly flashcard & pattern deck',
+      icon: CellPhoneIcon,
+      active: navActive('swipe', route === 'mobile'),
+      onSelect: navSelect('swipe', () => enterMobile()),
+    });
+  }
+  if (learnEnabled && signedIn && navGate('scratch')) {
+    practiceCompanions.push({
+      id: 'scratch',
+      label: 'My Scratch',
+      description: 'Personal code scratchpad, notes & bookmarks',
+      icon: NotebookPenIcon,
+      active: navActive('scratch', route === 'scratch'),
+      onSelect: navSelect('scratch', () => enterScratch()),
+      onWarm: () => void prefetchScratchPad(),
+    });
+  }
+  if (navGate('interviews')) {
+    // Collaboration, mock interviews, and scheduling share the single CollabHeaderCapsule dialog.
+    // Keep route gates evaluated at the bottom of this builder so NAV_FLAG_GATES stays verified.
+  }
+  const onMap = route === 'course';
+  const inPlansHub = !problemFocused && !onMap && hubPage === 'plans';
+
+  if (learnEnabled && navGate('plans')) {
+    const plansActive = navActive(
+      'plans',
+      route === 'plans' || (route === 'workspace' && inPlansHub),
+    );
+    const openPlans = navSelect('plans', enterPlans);
+    const warmPlans = () => void prefetchPlansSurface();
+    const practiceMenu: NavItem[] = practiceCompanions.length
+      ? [
+          {
+            id: 'plans',
+            label: 'Practice Plans',
+            description: 'Company loops, topic plans & spaced drills',
+            icon: PracticeIcon,
+            active: plansActive,
+            sameAsParent: true,
+            onSelect: openPlans,
+            onWarm: warmPlans,
+          },
+          ...practiceCompanions,
+        ]
+      : [];
+
+    primary.push({
+      id: 'plans',
+      label: 'Practice',
+      icon: PracticeIcon,
+      tier: 'core',
+      active: plansActive,
+      activeArea: practiceCompanions.some((entry) => entry.active),
+      onSelect: openPlans,
+      onWarm: warmPlans,
+      ...(practiceMenu.length
+        ? {
+            menuLabel: 'Practice, dojos and recall',
+            menu: practiceMenu,
+          }
+        : null),
+    });
+  }
+
+  // 5. Mastery & Studio Ops Cluster (Analytics, Certifications, Scheduling, Operator tools)
+  const masteryMenu: NavItem[] = [];
+
+  // When Plans itself is disabled (e.g. learn=false), keep active practice companions reachable.
+  if (!(learnEnabled && navGate('plans'))) {
+    for (const item of practiceCompanions) {
+      masteryMenu.push({ ...item, menuGroup: 'Practice & Recall' });
+    }
+  }
+
+  if (learnEnabled && signedIn && navGate('analytics')) {
+    masteryMenu.push({
+      id: 'analytics',
+      label: 'Analytics',
+      menuGroup: 'Mastery & Credentials',
+      description: 'Cognitive decay curves, skill radars & telemetry',
+      icon: BarChart3Icon,
+      active: navActive('analytics', route === 'analytics'),
+      onSelect: navSelect('analytics', () => enterAnalytics()),
+      onWarm: () => void prefetchAnalyticsPage(),
+    });
+  }
+
+  if (learnEnabled && navGate('certifications')) {
+    masteryMenu.push({
+      id: 'certifications',
+      label: 'Certifications',
+      menuGroup: 'Mastery & Credentials',
+      description: 'Track credentials, claimable certificates & awards',
+      icon: BadgeCheckIcon,
+      active: navActive('certifications', route === 'certifications'),
+      onSelect: navSelect('certifications', enterCertifications),
+      onWarm: () => void prefetchCertificationsPage(),
+    });
+  }
+
+  if (navGate('calendly')) {
+    // Scheduling is merged into the unified Collaboration Hub dialog (CollabHeaderCapsule).
+  }
+
+  if (learnEnabled && canOpenCreativePreview && navGate('articles')) {
+    masteryMenu.push({
+      id: 'articles',
+      label: 'Articles',
+      menuGroup: 'Operator',
+      description: 'Editorial memory stories & article drafts',
+      icon: NewspaperIcon,
+      active: navActive('articles', route === 'articles'),
+      onSelect: navSelect('articles', enterArticles),
+    });
+  }
+
+  if (navGate('experiments')) {
+    masteryMenu.push({
+      id: 'experiments',
+      label: 'Experiments Lab',
+      menuGroup: 'Labs & Tools',
+      description: 'Living systems lab & experimental algorithms',
+      icon: FlaskConicalIcon,
+      active: navActive('experiments', route === 'experiments'),
+      onSelect: navSelect('experiments', () => enterExperiments()),
+    });
+  }
+
+  if (learnEnabled && navGate('animation-hub') && canOpenAdmin) {
+    masteryMenu.push({
+      id: 'animation-hub',
+      label: 'Animation Hub',
+      menuGroup: 'Operator',
+      description: 'Operator animation studio & editor tooling',
+      icon: FilmIcon,
+      active: navActive('animation-hub', route === 'animation-hub'),
+      onSelect: navSelect('animation-hub', enterAnimationHub),
+    });
+  }
+
+  if (canOpenAdmin) {
+    masteryMenu.push({
+      id: 'admin',
+      label: 'Admin Panel',
+      menuGroup: 'Operator',
+      description: 'Operations console, content, billing & system',
+      icon: ShieldCheckIcon,
+      active: false,
+      onSelect: enterAdmin,
+    });
+  }
+
+  for (const entry of visibleExtensionNav) {
+    masteryMenu.push(toNavItem(entry, 'Extensions'));
+  }
+
+  if (masteryMenu.length) {
+    const masteryActive = masteryMenu.some((entry) => entry.active);
+    primary.push({
+      id: 'mastery',
+      label: 'Mastery',
+      icon: CompassIcon,
+      skin: 'tools',
+      tier: 'secondary',
+      active: masteryActive,
+      onSelect: masteryMenu[0]?.onSelect ?? (() => {}),
+      menu: masteryMenu,
+      menuLabel: 'Mastery, credentials & workspaces',
+    });
+  }
+
+  // Jobs, Résumé Studio, ERP, Collaboration, and Scheduling stay off the primary dropdowns;
+  // evaluate their route gates here so NAV_FLAG_GATES stays verified in lockstep with routeDefs.
+  void navGate('resume');
+  void navGate('jobs');
+  void navGate('erp');
+  void navGate('interviews');
+  void navGate('calendly');
+
+  return [];
+}

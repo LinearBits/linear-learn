@@ -1,0 +1,1178 @@
+/*
+ * Dojo arena: the layout DojoArena renders in place of the levels rail, brief
+ * bar and keys popover. Three bands — the mission card (level, goal, rule,
+ * level stepper), the stage (the board at full size), and the controller
+ * (moves against par, every key as a clickable cap).
+ *
+ * Loaded by DojoArena after dojo-chrome.css, whose tokens and `vim-*`
+ * primitives it reads. Board sheets stay the boards' own; the only thing this
+ * sheet hands a board is `--dojo-cell-scale`, which dojoBoardSizing caps every
+ * cell with.
+ */
+
+.dojo-dialog[data-layout='arena'] {
+  width: min(97vw, 84rem);
+  height: min(58rem, calc(100dvh - 1.25rem));
+}
+
+/* Reactions fold into one chip so the chrome is the game's name and the close. */
+.dojo-dialog[data-layout='arena'] .dojo-dialog__reaction-disclosure {
+  position: relative;
+  z-index: 5;
+  grid-area: reactions;
+}
+
+.dojo-dialog[data-layout='arena'] .dojo-dialog__reaction-disclosure > summary {
+  display: inline-flex;
+  height: 2rem;
+  align-items: center;
+  padding: 0 0.8rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink2);
+  font-size: var(--dojo-fs-meta, 0.8125rem);
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+.dojo-dialog[data-layout='arena']
+  .dojo-dialog__reaction-disclosure
+  > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dojo-dialog[data-layout='arena'] .dojo-dialog__reaction-disclosure[open] > summary {
+  border-color: var(--dojo-c1);
+  color: var(--ink);
+}
+
+.dojo-dialog[data-layout='arena'] .dojo-dialog__reaction-disclosure .dojo-dialog__reactions {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.75rem;
+  background: var(--panel);
+  box-shadow: var(--shadow-lg);
+}
+
+.dojo-arena {
+  --dojo-c1: var(--accent);
+  --dojo-c2: var(--accent);
+  --dojo-accent-ink: color-mix(in srgb, var(--dojo-c1) 36%, var(--ink));
+  --arena-on-accent: oklch(from var(--dojo-c1) clamp(0.08, calc((0.64 - l) * 1000), 0.98) 0 h);
+  --arena-line: var(--edge);
+  --arena-gold: #f5a524;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding: 1rem 1.25rem 1.25rem;
+  background: var(--bg);
+}
+
+/* ── Mission card ─────────────────────────────────────────────────────── */
+
+.dojo-arena__mission {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem 1.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--arena-line);
+}
+
+.dojo-arena__mission-copy {
+  min-width: 0;
+}
+
+.dojo-arena__headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 0.35rem 0.7rem;
+}
+
+.dojo-arena__level-chip {
+  flex-shrink: 0;
+  color: var(--ink3);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.dojo-arena__title {
+  min-width: 0;
+  color: var(--ink);
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.dojo-arena__goal {
+  max-width: 68ch;
+  margin-top: 0.3rem;
+  color: var(--ink2);
+  font-size: 0.975rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.dojo-arena__rule,
+.dojo-arena__clauses {
+  max-width: 68ch;
+  margin-top: 0.55rem;
+}
+
+.dojo-arena__rule .dojo-scribble__line,
+.dojo-arena__clauses .dojo-scribble__line {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+/* Two lines of rule at most; the whole of it is in How to play. */
+.dojo-arena__rule .dojo-scribble__line {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.dojo-arena__clauses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dojo-arena__clauses > li {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.dojo-arena__clause-name {
+  flex-shrink: 0;
+  color: var(--ink3);
+  font-family: var(--sans);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dojo-arena__mission-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.7rem;
+}
+
+.dojo-arena__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dojo-arena__tool,
+.dojo-arena__tools .dojo-tool-btn {
+  display: inline-flex;
+  width: auto;
+  height: 2.15rem;
+  min-width: 2.15rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.dojo-arena__tool svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.dojo-arena__tool:hover,
+.dojo-arena__tools .dojo-tool-btn:hover {
+  border-color: var(--dojo-c1);
+  color: var(--ink);
+}
+
+.dojo-arena__tool--guide[aria-expanded='true'] {
+  border-color: var(--dojo-c1);
+  color: var(--ink);
+}
+
+/* ── Level stepper ────────────────────────────────────────────────────── */
+
+.dojo-arena__levels {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.dojo-arena__level-track {
+  display: flex;
+  max-width: 22rem;
+  align-items: flex-start;
+  gap: 0.55rem;
+  overflow-x: auto;
+  margin: 0;
+  padding: 0.25rem 0.2rem;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.dojo-arena__level-track > li {
+  position: relative;
+  display: flex;
+}
+
+.dojo-arena__level-track > li + li::before {
+  content: '';
+  position: absolute;
+  top: 1.05rem;
+  right: 100%;
+  width: 0.55rem;
+  height: 2px;
+  background: var(--arena-line);
+}
+
+.dojo-arena__level-track > li[data-state='done'] + li::before {
+  background: color-mix(in srgb, var(--dojo-c1) 60%, var(--edge));
+}
+
+.dojo-arena__level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.dojo-arena__level:disabled {
+  cursor: not-allowed;
+}
+
+.dojo-arena__level-num {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  place-items: center;
+  border: 1px solid var(--arena-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.15s ease;
+}
+
+.dojo-arena__level-num svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.dojo-arena__level:hover:not(:disabled) .dojo-arena__level-num {
+  border-color: var(--dojo-c1);
+}
+
+.dojo-arena__level:focus-visible {
+  outline: none;
+}
+
+.dojo-arena__level:focus-visible .dojo-arena__level-num {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dojo-c1) 45%, transparent);
+}
+
+[data-state='active'] .dojo-arena__level-num {
+  border-color: transparent;
+  background: var(--dojo-c1);
+  color: var(--arena-on-accent);
+}
+
+[data-state='done'] .dojo-arena__level-num {
+  border-color: var(--dojo-c1);
+  color: var(--dojo-accent-ink);
+}
+
+[data-state='locked'] .dojo-arena__level-num {
+  border-style: dashed;
+  color: var(--ink3);
+  opacity: 0.6;
+}
+
+/* Chapters (Vim's pairs) break the connector; a long ladder draws smaller
+   dots and scrolls, centred on the level being played. */
+.dojo-arena__level-track > li[data-chapter-start] {
+  margin-left: 0.55rem;
+}
+
+.dojo-arena__level-track > li[data-chapter-start]::before {
+  display: none;
+}
+
+.dojo-arena__levels[data-long] .dojo-arena__level-track {
+  max-width: min(30rem, 44vw);
+  gap: 0.35rem;
+  scroll-behavior: smooth;
+}
+
+.dojo-arena__levels[data-long] .dojo-arena__level-track > li + li::before {
+  top: 0.9rem;
+  width: 0.35rem;
+}
+
+.dojo-arena__levels[data-long] .dojo-arena__level-num {
+  width: 1.8rem;
+  height: 1.8rem;
+  font-size: 0.8rem;
+}
+
+.dojo-arena__level-stars {
+  display: flex;
+  gap: 2px;
+}
+
+.dojo-arena__level-stars > i {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink3) 28%, transparent);
+}
+
+.dojo-arena__level-stars > i[data-on] {
+  background: var(--arena-gold);
+}
+
+.dojo-arena__star-total {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.dojo-arena__star-total svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--arena-gold);
+  fill: currentColor;
+}
+
+.dojo-arena__star-total > span {
+  color: var(--ink3);
+  font-weight: 600;
+}
+
+/* ── Stage ────────────────────────────────────────────────────────────── */
+
+.dojo-arena__stage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.dojo-arena__status {
+  grid-row: 1;
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.75rem 1rem 0;
+}
+
+.dojo-arena__status .vim-badge {
+  padding: 0.25rem 0.7rem;
+  font-size: 0.75rem;
+}
+
+.dojo-arena__playfield {
+  grid-row: 2;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: safe center;
+  overflow: auto;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+  outline: none;
+}
+
+.dojo-arena__playfield:focus-visible {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--dojo-c1) 55%, transparent);
+}
+
+.dojo-arena__board.dojo-board-surface {
+  --dojo-board-max: min(66rem, 100%);
+  max-width: var(--dojo-board-max);
+  padding: clamp(0.75rem, 1.4vw, 1.25rem);
+}
+
+/* Canvas boards (Vim's flow canvas) take the whole playfield, edge to edge,
+   and size themselves. */
+.dojo-arena[data-variant='canvas'] .dojo-arena__playfield {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dojo-arena__canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* useArenaBoardFit sets --arena-board-zoom for boards drawn in fixed sizes;
+   container-sized boards grow through --dojo-cell-scale instead. */
+.dojo-arena__board[data-fit='zoom'] > * {
+  zoom: var(--arena-board-zoom, 1);
+}
+
+.dojo-arena__feedback {
+  grid-row: 3;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 1rem 0.85rem;
+}
+
+.dojo-arena__message {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+.dojo-arena__message > p {
+  max-width: 54rem;
+  font-size: 0.9375rem;
+}
+
+.dojo-arena__next {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.dojo-arena__next:hover {
+  border-color: var(--dojo-c1);
+}
+
+.dojo-arena__next-label {
+  color: var(--ink3);
+}
+
+.dojo-arena__next-action {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dojo-arena__next > kbd {
+  padding: 0.12rem 0.5rem;
+  border-radius: 0.3rem;
+  background: var(--dojo-c1);
+  color: var(--arena-on-accent);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+/* ── How to play ──────────────────────────────────────────────────────── */
+
+.dojo-arena__guide {
+  position: absolute;
+  z-index: 4;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: min(27rem, calc(100% - 1.5rem));
+  max-height: calc(100% - 1.5rem);
+  overflow: auto;
+  padding: 0.85rem 1rem 1rem;
+  border: 1px solid var(--arena-line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  animation: dojoArenaGuideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dojo-arena__guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.dojo-arena__guide-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.dojo-arena__guide-title > svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--ink3);
+}
+
+.dojo-arena__guide-lesson {
+  color: var(--ink2);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.dojo-arena__guide-keys {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.8rem;
+}
+
+.dojo-arena__guide-keys > div {
+  display: grid;
+  grid-template-columns: minmax(4.75rem, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.35rem 0;
+}
+
+.dojo-arena__guide-keys dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
+
+.dojo-arena__guide-keys kbd {
+  min-width: 1.6rem;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.3rem;
+  background: var(--panel2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.dojo-arena__guide-keys dd {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.dojo-arena__guide-foot {
+  margin-top: 0.8rem;
+  color: var(--ink3);
+  font-size: 0.8125rem;
+}
+
+@keyframes dojoArenaGuideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Controller ───────────────────────────────────────────────────────── */
+
+.dojo-arena__controller {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--arena-line);
+  background: var(--bg);
+}
+
+.dojo-arena__moves {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.dojo-arena__moves-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.dojo-arena__moves-count {
+  color: var(--ink);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.dojo-arena__moves-par {
+  color: var(--ink3);
+  font-size: 0.875rem;
+}
+
+.dojo-arena__moves-stars {
+  align-self: center;
+  margin-left: 0.35rem;
+}
+
+.dojo-arena__moves-stars .vim-star {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.dojo-arena .vim-stars .vim-star--filled {
+  color: var(--arena-gold);
+  filter: none;
+}
+
+.dojo-arena__meter {
+  position: relative;
+  flex: 1 1 auto;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink3) 16%, transparent);
+}
+
+.dojo-arena__meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--dojo-c1);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dojo-arena__moves[data-stars='2'] .dojo-arena__meter-fill {
+  background: var(--warn);
+}
+
+.dojo-arena__moves[data-stars='1'] .dojo-arena__meter-fill {
+  background: var(--bad);
+}
+
+.dojo-arena__meter-mark {
+  position: absolute;
+  top: -0.2rem;
+  bottom: -0.2rem;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--ink) 38%, transparent);
+}
+
+.dojo-arena__keys-head {
+  display: none;
+  color: var(--ink3);
+  font-size: 0.8125rem;
+}
+
+.dojo-arena__keys {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.35rem 0.4rem;
+}
+
+/* One tile per control: the cap (or cap cluster) over a two-line label. */
+.dojo-arena__control {
+  display: flex;
+  min-width: 4.75rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.45rem 0.25rem;
+}
+
+.dojo-arena__caps {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 0.3rem;
+}
+
+.dojo-arena__cap {
+  display: inline-grid;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  place-items: center;
+  padding: 0 0.6rem;
+  border: 1px solid var(--edge);
+  border-bottom-width: 2px;
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.dojo-arena__cap:hover {
+  border-color: var(--dojo-c1);
+  color: var(--dojo-accent-ink);
+}
+
+.dojo-arena__cap:focus-visible {
+  outline: 2px solid var(--dojo-c1);
+  outline-offset: 2px;
+}
+
+.dojo-arena__cap[data-guided] {
+  border-color: var(--dojo-c1);
+  background: var(--dojo-c1);
+  color: var(--arena-on-accent);
+}
+
+.dojo-arena__cap:active,
+.dojo-arena__cap[data-hot] {
+  background: color-mix(in srgb, var(--dojo-c1) 22%, var(--surface));
+  color: var(--ink);
+}
+
+.dojo-arena__caps[data-many] {
+  gap: 0.2rem;
+}
+
+.dojo-arena__caps[data-many] .dojo-arena__cap {
+  min-width: 2rem;
+  height: 2.15rem;
+  padding: 0 0.4rem;
+  font-size: 0.85rem;
+}
+
+.dojo-arena__control-label {
+  display: -webkit-box;
+  max-width: 8.5rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--ink2);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.dojo-arena__control[data-guided] .dojo-arena__control-label {
+  color: var(--ink);
+}
+
+.dojo-arena[data-complete] .dojo-arena__keys {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* ── Level complete ───────────────────────────────────────────────────── */
+
+.dojo-arena .vim-overlay {
+  background: color-mix(in srgb, var(--bg) 38%, transparent);
+}
+
+.dojo-arena .vim-overlay-card {
+  width: min(30rem, 100%);
+  padding: 1.7rem 1.6rem 1.45rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.dojo-arena .vim-overlay-card .vim-stars--lg .vim-star {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+
+.dojo-arena .vim-overlay-card h2 {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* ── Narrow and short screens ─────────────────────────────────────────── */
+
+/* Wide screens: the controller becomes a column beside the stage, so the
+   board keeps the full height under the mission card. */
+@media (min-width: 1024px) {
+  .dojo-arena {
+    grid-template-columns: minmax(0, 1fr) clamp(15rem, 19vw, 17.5rem);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'mission mission'
+      'stage controller';
+  }
+
+  .dojo-arena__mission {
+    grid-area: mission;
+  }
+
+  .dojo-arena__stage {
+    grid-area: stage;
+  }
+
+  .dojo-arena__controller {
+    grid-area: controller;
+    min-height: 0;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    align-content: start;
+    align-items: stretch;
+    gap: 0.7rem;
+    padding: 0 0 0 1.25rem;
+    border-top: 0;
+    border-left: 1px solid var(--arena-line);
+  }
+
+  .dojo-arena__moves {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+    padding: 0 0 0.95rem;
+    border-bottom: 1px solid var(--arena-line);
+  }
+
+  .dojo-arena__moves-count {
+    font-size: 2rem;
+  }
+
+  .dojo-arena__moves-stars {
+    margin-left: auto;
+  }
+
+  .dojo-arena__keys-head {
+    display: block;
+  }
+
+  .dojo-arena__keys {
+    min-height: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.2rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .dojo-arena__control {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+    padding: 0.35rem 0;
+  }
+
+  .dojo-arena__control:has(> .dojo-arena__caps[data-many]) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .dojo-arena__caps {
+    flex-wrap: wrap;
+  }
+
+  .dojo-arena__control-label {
+    flex: 1 1 auto;
+    max-width: none;
+    font-size: 0.8125rem;
+    text-align: start;
+    text-wrap: pretty;
+  }
+}
+
+/* Phones: the arena scrolls as one page, the board fits the screen width and
+   the controller docks to the bottom so the keys stay under the thumb. */
+@media (max-width: 767px) {
+  .dojo-arena {
+    overflow-y: auto;
+    grid-template-rows: max-content max-content max-content;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 0.5rem 0.5rem 0;
+  }
+
+  .dojo-arena__stage {
+    min-height: 15rem;
+    grid-template-rows: auto auto auto;
+    overflow: visible;
+  }
+
+  /* Grows with its board (useArenaBoardFit fits the width only); a board
+     still wider than the phone at its smallest scale scrolls sideways. */
+  .dojo-arena__playfield {
+    --arena-fit-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .dojo-arena[data-variant='canvas'] .dojo-arena__playfield {
+    height: min(60dvh, 30rem);
+  }
+
+  .dojo-arena__levels[data-long] .dojo-arena__level-track {
+    max-width: none;
+  }
+
+  .dojo-arena__controller {
+    position: sticky;
+    z-index: 3;
+    bottom: 0;
+  }
+
+  /* The arena scrolls, so the outcome card pins to the dialog, not the top of the page. */
+  .dojo-arena .vim-overlay {
+    position: fixed;
+  }
+
+  .dojo-arena__mission {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.55rem;
+    padding: 0.25rem 0.25rem 0.7rem;
+  }
+
+  .dojo-arena__title {
+    font-size: 1.1rem;
+  }
+
+  .dojo-arena__goal {
+    font-size: 0.875rem;
+  }
+
+  .dojo-arena__goal,
+  .dojo-arena__rule .dojo-scribble__line {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .dojo-arena__rule .dojo-scribble__line {
+    font-size: 0.95rem;
+  }
+
+  /* Stepper and tools share one row; the full rule is a tap away in How to play. */
+  .dojo-arena__mission-side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .dojo-arena__levels {
+    min-width: 0;
+  }
+
+  .dojo-arena__star-total,
+  .dojo-arena__tools .dojo-tool-btn,
+  .dojo-arena__tool-text {
+    display: none;
+  }
+
+  .dojo-arena__level-track {
+    gap: 0.45rem;
+  }
+
+  .dojo-arena__level-track > li + li::before {
+    width: 0.45rem;
+  }
+
+  .dojo-arena__tool {
+    height: 2.75rem;
+    min-width: 2.75rem;
+  }
+
+  .dojo-arena__status {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 0.5rem 0.5rem 0;
+    scrollbar-width: none;
+  }
+
+  .dojo-arena__status .vim-badge {
+    flex-shrink: 0;
+    font-size: 0.6875rem;
+  }
+
+  .dojo-arena__board.dojo-board-surface {
+    padding: 0.55rem;
+  }
+
+  .dojo-arena__playfield {
+    padding: 0.5rem;
+  }
+
+  .dojo-arena__feedback {
+    padding: 0 0.5rem 0.55rem;
+  }
+
+  .dojo-arena__message > p {
+    font-size: 0.8125rem;
+  }
+
+  .dojo-arena__controller {
+    padding: 0.55rem 0 0.5rem;
+    gap: 0.45rem;
+  }
+
+  .dojo-arena__moves {
+    padding-inline: 0.75rem;
+  }
+
+  .dojo-arena__moves-count {
+    font-size: 1.45rem;
+  }
+
+  /* Wrap cleanly into compact rows so key labels never clip on narrow phones. */
+  .dojo-arena__keys {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 0.5rem;
+    overflow-x: visible;
+    padding-inline: 0.25rem;
+    mask-image: none;
+  }
+
+  .dojo-arena__control {
+    flex-shrink: 0;
+    min-width: 3.5rem;
+    max-width: 100%;
+    padding-inline: 0.2rem;
+  }
+
+  .dojo-arena__control-label {
+    max-width: 7.5rem;
+    font-size: 0.6875rem;
+  }
+
+  .dojo-arena__cap {
+    min-width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .dojo-arena__caps[data-many] .dojo-arena__cap {
+    min-width: 2.5rem;
+    height: 2.75rem;
+  }
+
+  .dojo-arena__guide {
+    inset: 0.5rem;
+    width: auto;
+    max-height: none;
+  }
+}
+
+@media (max-height: 760px) {
+  .dojo-arena {
+    gap: 0.55rem;
+    padding-block: 0.55rem 0.65rem;
+  }
+
+  .dojo-arena__mission {
+    padding-bottom: 0.7rem;
+  }
+
+  .dojo-arena__goal,
+  .dojo-arena__rule .dojo-scribble__line {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dojo-arena *,
+  .dojo-arena *::before,
+  .dojo-arena *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .dojo-arena__mission,
+  .dojo-arena__stage,
+  .dojo-arena__controller,
+  .dojo-arena__guide {
+    border: 1px solid CanvasText;
+  }
+
+  .dojo-arena__cap[data-guided],
+  [data-state='active'] .dojo-arena__level-num {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

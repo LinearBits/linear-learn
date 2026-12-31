@@ -1,0 +1,536 @@
+.peg-inspector {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 0.6rem;
+  border: 1px solid var(--ma-edge, var(--peg-line));
+  border-radius: var(--ma-radius, 1rem);
+  padding: 0.75rem;
+  background: linear-gradient(
+    155deg,
+    var(--ma-glass-strong, var(--peg-surface)),
+    var(--ma-glass, var(--peg-surface))
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 12px 28px rgb(0 0 0 / 0.12);
+  backdrop-filter: blur(18px) saturate(125%);
+}
+
+.peg-inspector__head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.peg-inspector__symbol {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  border-radius: 0.65rem;
+  background: color-mix(
+    in srgb,
+    var(--ma-accent, var(--accent)) 14%,
+    var(--ma-surface, var(--surface))
+  );
+  box-shadow: inset 0 0 0 1px var(--ma-edge-soft, var(--border));
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ma-accent-ink, var(--accent-text));
+}
+
+.peg-inspector__title {
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  flex-direction: column;
+}
+
+.peg-inspector__kind {
+  font-size: var(--fs-2xs, 0.68rem);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ma-ink3, var(--text-3));
+}
+
+.peg-inspector__name {
+  font-size: var(--fs-sm, 0.85rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ma-ink, var(--text));
+}
+
+.peg-inspector__step {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.peg-inspector__step-btn {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 1px solid var(--ma-edge, var(--border));
+  border-radius: 0.45rem;
+  background: var(--ma-surface, var(--surface));
+  color: var(--ma-ink2, var(--text-2));
+  cursor: pointer;
+}
+
+.peg-inspector__step-btn:hover:not(:disabled) {
+  border-color: color-mix(
+    in srgb,
+    var(--ma-accent, var(--accent)) 55%,
+    var(--ma-edge, var(--border))
+  );
+  color: var(--ma-ink, var(--text));
+}
+
+.peg-inspector__step-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.peg-inspector__step-icon {
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
+}
+
+.peg-inspector__step-count {
+  min-inline-size: 3.1rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--fs-2xs, 0.68rem);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ma-ink3, var(--text-3));
+}
+
+.peg-inspector__stage {
+  display: flex;
+  block-size: 9.5rem;
+  flex: 0 0 auto;
+}
+
+.peg-inspector__detail {
+  min-block-size: 5.2rem;
+}
+
+.peg-inspector__detail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.peg-inspector__chosen {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ma-ink, var(--text));
+}
+
+.peg-inspector__chosen--empty {
+  font-weight: 700;
+  color: var(--ma-ink3, var(--text-3));
+}
+
+.peg-inspector__clear {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--ma-ink3, var(--text-3));
+  cursor: pointer;
+}
+
+.peg-inspector__clear:hover {
+  border-color: var(--ma-edge, var(--border));
+  background: var(--ma-surface, var(--surface));
+  color: var(--ma-ink, var(--text));
+}
+
+.peg-inspector__clear-icon {
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
+}
+
+.peg-inspector__why {
+  margin: 0.3rem 0 0;
+  font-size: var(--fs-xs, 0.76rem);
+  line-height: 1.5;
+  color: var(--ma-ink2, var(--text-2));
+}
+
+.peg-inspector__why--empty {
+  color: var(--ma-ink3, var(--text-3));
+}
+
+.peg-inspector__system {
+  display: inline-block;
+  margin-inline-end: 0.4rem;
+  border-radius: 999px;
+  padding: 0.06rem 0.45rem;
+  background: color-mix(in srgb, var(--ma-accent, var(--accent)) 14%, transparent);
+  font-size: var(--fs-2xs, 0.68rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--ma-accent-ink, var(--accent-text));
+  cursor: help;
+}
+
+.peg-inspector__options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.peg-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  border: 1px solid var(--ma-edge-soft, var(--border));
+  border-radius: 0.6rem;
+  padding: 0.25rem 0.25rem 0.3rem;
+  background: color-mix(in srgb, var(--ma-surface, var(--surface)) 84%, transparent);
+  perspective: 320px;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    transform 140ms ease;
+}
+
+.peg-option:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--ma-accent, var(--accent)) 45%,
+    var(--ma-edge, var(--border))
+  );
+  transform: translateY(-1px);
+}
+
+.peg-option .peg-plate {
+  transition:
+    transform 180ms ease,
+    filter 180ms ease;
+}
+
+.peg-option:hover .peg-plate {
+  transform: translateY(-1px) rotateX(4deg) rotateY(-5deg) scale(1.035);
+  filter: brightness(1.04) saturate(1.08);
+}
+
+.peg-option:focus-visible {
+  outline: 2px solid var(--ma-accent, var(--accent));
+  outline-offset: 1px;
+}
+
+.peg-option--on {
+  border-color: var(--ma-accent, var(--accent));
+  box-shadow: 0 0 0 1px var(--ma-accent-soft, var(--accent-bg));
+}
+
+.peg-option__name {
+  overflow: hidden;
+  font-size: 0.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ma-ink3, var(--text-3));
+}
+
+.peg-option--on .peg-option__name {
+  color: var(--ma-ink, var(--text));
+}
+
+.peg-inspector__shuffle {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px dashed var(--ma-edge, var(--border));
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  background: transparent;
+  color: var(--ma-ink3, var(--text-3));
+  font-size: var(--fs-2xs, 0.68rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.peg-inspector__shuffle:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--ma-accent, var(--accent)) 55%,
+    var(--ma-edge, var(--border))
+  );
+  border-style: solid;
+  color: var(--ma-accent-ink, var(--accent-text));
+}
+
+.peg-inspector__shuffle:focus-visible {
+  outline: 2px solid var(--ma-accent, var(--accent));
+  outline-offset: 1px;
+}
+
+.peg-inspector__shuffle-icon {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+}
+
+.peg-inspector__reason {
+  margin: 8px 0 0;
+  color: var(--peg-muted, #6b6f76);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.peg-plate__emoji {
+  position: absolute;
+  z-index: 3;
+  inset: 12%;
+  display: grid;
+  place-items: center;
+  font-size: clamp(32px, 6vw, 78px);
+  line-height: 1;
+  filter: drop-shadow(0 9px 5px rgb(0 0 0 / 12%));
+}
+
+.peg-plate--sm .peg-plate__emoji {
+  font-size: 29px;
+  filter: none;
+}
+
+.peg-personal {
+  margin-top: 18px;
+  min-width: 0;
+  color: var(--peg-ink, #282d30);
+  text-align: start;
+}
+
+.peg-personal__toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 10px 13px;
+  border: 1px dashed var(--peg-line, #d5d9d5);
+  border-radius: 12px;
+  background: var(--peg-surface, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.peg-personal__toggle span {
+  flex: 1;
+  text-align: start;
+}
+.peg-personal__chevron--open {
+  transform: rotate(180deg);
+}
+
+.peg-personal__form,
+.peg-hook {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 12px 0 0;
+  padding: 16px;
+  border: 1px solid var(--peg-line, #e1e4df);
+  border-radius: 15px;
+  background: var(--peg-wash, #f8f9f5);
+}
+
+.peg-hook {
+  margin-top: 20px;
+}
+.peg-hook h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.peg-personal__hint {
+  margin: 0 0 5px;
+  color: var(--peg-muted, #6b6f76);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.peg-personal label {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.peg-personal label span {
+  font-weight: 400;
+  color: var(--peg-muted, #6b6f76);
+}
+
+.peg-personal input,
+.peg-personal textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 11px;
+  border: 1px solid var(--peg-line, #d5d9d5);
+  border-radius: 9px;
+  background: var(--peg-surface, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.peg-personal textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+.peg-personal input::placeholder,
+.peg-personal textarea::placeholder {
+  color: var(--peg-muted, #777e7e);
+  opacity: 1;
+}
+.peg-personal :is(input, textarea, button):focus-visible {
+  outline: 3px solid var(--peg-accent, #377e6e);
+  outline-offset: 3px;
+}
+.peg-personal__emoji-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.peg-personal input.peg-personal__emoji-input {
+  flex: 0 0 68px;
+  width: 68px;
+  text-align: center;
+  font-size: 24px;
+}
+.peg-personal__preview {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.peg-personal__emoji-options {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+}
+.peg-personal__emoji-options button {
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 23px;
+  cursor: pointer;
+}
+.peg-personal__emoji-options button[aria-pressed='true'] {
+  background: var(--peg-surface, #fff);
+  border-color: var(--peg-accent, #377e6e);
+}
+
+.peg-personal__primary,
+.peg-personal__suggest,
+.peg-personal__text-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.peg-personal__primary {
+  /* The theme's accent pair. --peg-accent is --ma-accent-ink inside the studio —
+     half accent, half text colour — so on a dark theme it is a light fill, and the
+     hardcoded white text on it was unreadable. --accent-contrast is the foreground
+     each theme guarantees against --accent. */
+  background: var(--accent, #256d5d);
+  color: var(--accent-contrast, #fff);
+}
+.peg-personal__suggest,
+.peg-personal__text-button {
+  background: transparent;
+  color: var(--peg-accent, #256d5d);
+}
+.peg-personal__suggest {
+  align-self: flex-start;
+  padding-inline: 0;
+}
+.peg-personal button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.peg-hook__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.peg-hook__actions .peg-personal__primary {
+  flex: 1;
+}
+.peg-personal__error {
+  margin: 0;
+  color: var(--bad, #b12d28);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.peg-personal__notice {
+  margin: 0;
+  color: var(--peg-accent, #256d5d);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  .peg-personal__form,
+  .peg-hook {
+    padding: 13px;
+  }
+  .peg-personal input,
+  .peg-personal textarea {
+    font-size: 16px;
+  }
+}
+
+@media (forced-colors: active) {
+  .peg-personal button {
+    border: 1px solid ButtonText;
+  }
+  .peg-personal__emoji-options button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}

@@ -1,0 +1,1230 @@
+/**
+ * @vitest-environment happy-dom
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { DOJO_HUB_TITLE } from '@/lib/seo/dojoHubCopy';
+import { useNavItems } from './navItems';
+import { settledNavIdForRoute } from './navSettledId';
+
+const nav = vi.hoisted(() => ({
+  route: 'workspace' as string,
+  hubPage: 'gallery' as string,
+  problemFocused: false,
+  enterLearn: vi.fn(),
+  enterResume: vi.fn(),
+  enterJobs: vi.fn(),
+  enterBrowse: vi.fn(),
+  enterPlans: vi.fn(),
+  enterScratch: vi.fn(),
+  enterCourseMap: vi.fn(),
+  enterDojo: vi.fn(),
+  enterScenes: vi.fn(),
+  enterMindMaps: vi.fn(),
+  enterMobile: vi.fn(),
+  enterGames: vi.fn(),
+  enterTech: vi.fn(),
+  enterCertifications: vi.fn(),
+  enterMemory: vi.fn(),
+  enterArticles: vi.fn(),
+  enterExperiments: vi.fn(),
+  enterInterviews: vi.fn(),
+  enterCalendly: vi.fn(),
+  enterStore: vi.fn(),
+  enterPricing: vi.fn(),
+  enterPro: vi.fn(),
+  enterProfile: vi.fn(),
+  enterAbout: vi.fn(),
+  enterAdmin: vi.fn(),
+  enterErp: vi.fn(),
+}));
+
+const flags = vi.hoisted(() => ({
+  learn: true,
+  plans: true,
+  billing: true,
+  mobile: true,
+  interview: true,
+  dojo: true,
+  games: false,
+  scenes: true,
+  memory_rooms: false,
+  memory_alphabet: false,
+  mind_maps: true,
+  tech: true,
+  certifications: false,
+  experiments: true,
+  feedback: true,
+  articles: true,
+  scratch: true,
+  learn_tour: true,
+  memory_language: true,
+  rooms_studio: true,
+  learning_analytics: true,
+  referrals: false,
+  resume_studio: true,
+  jobs: true,
+  jobs_customers: false,
+  erp: false,
+}));
+
+const mockAuth = vi.hoisted(() => ({
+  present: false as boolean,
+  configured: true,
+  loading: false,
+  authUnavailable: false,
+  isAnonymous: true,
+  profile: null as {
+    id: string;
+    email?: string;
+    is_anonymous?: boolean;
+    admin_role?: string;
+    admin_modules?: Record<string, string>;
+  } | null,
+}));
+
+function signIn() {
+  mockAuth.present = true;
+  mockAuth.configured = true;
+  mockAuth.loading = false;
+  mockAuth.authUnavailable = false;
+  mockAuth.isAnonymous = false;
+  mockAuth.profile = { id: 'u1' };
+}
+
+const appearance = vi.hoisted(() => ({ theme: 'dark', setTheme: vi.fn() }));
+vi.mock('@/store/workspace', () => ({
+  useWorkspaceNavigation: () => nav,
+  useWorkspaceAppearance: () => appearance,
+}));
+
+vi.mock('@/platform/config/useSiteConfigFeatures', () => ({
+  useFeatureFlag: (key: keyof typeof flags) => flags[key],
+  useFeatureGate: () => (keys: readonly (keyof typeof flags)[]) => keys.every((key) => flags[key]),
+}));
+
+vi.mock('@/platform/session/authContext', () => ({
+  useAuthOptional: () =>
+    mockAuth.present
+      ? {
+          configured: mockAuth.configured,
+          loading: mockAuth.loading,
+          authUnavailable: mockAuth.authUnavailable,
+          isAnonymous: mockAuth.isAnonymous,
+          profile: mockAuth.profile,
+        }
+      : null,
+}));
+
+const perms = vi.hoisted(() => ({ adminRole: null as string | null }));
+const entitlements = vi.hoisted(() => ({
+  present: false,
+  loading: false,
+  me: {} as object | null,
+  isAdmin: false,
+  can: (feature: string) => feature !== 'personalization',
+}));
+vi.mock('@linearbits/shared/billing/EntitlementsProvider', () => ({
+  useOptionalEntitlements: () =>
+    entitlements.present
+      ? {
+          loading: entitlements.loading,
+          me: entitlements.me,
+          isAdmin: entitlements.isAdmin,
+          can: entitlements.can,
+          fullCatalog: null,
+        }
+      : null,
+}));
+const premium = vi.hoisted(() => ({ allowed: true }));
+
+// Only resolveAdminRole is overridden — the admin-console entry is driven from
+// a fixture role here. The rest of the module stays real so the feedback
+// entry's label is decided by the actual grant logic rather than by a stub of
+// it, which is the whole thing those tests are checking.
+vi.mock('@linearbits/shared/permissions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@linearbits/shared/permissions')>();
+  return { ...actual, resolveAdminRole: () => perms.adminRole };
+});
+
+vi.mock('@/surfaces/learning/learn/premium/premiumFeatures', () => ({
+  PROBLEM_SCENES: 'problem_scenes',
+  usePremiumFeature: () => ({ allowed: premium.allowed }),
+}));
+
+const planLocks = vi.hoisted(() => new Set<string>());
+vi.mock('@/surfaces/learning/learn/premium/featurePlanLock', () => ({
+  useFeaturePlanAccess: (feature: string) => ({
+    open: !planLocks.has(feature),
+    locked: planLocks.has(feature),
+    minPlan: 'pro',
+    sessionExpired: false,
+  }),
+}));
+
+vi.mock('@/shell/workspace/ShortcutsOverlay', () => ({
+  openShortcutsHelp: vi.fn(),
+}));
+
+const requestLearnTourReplay = vi.hoisted(() => vi.fn());
+const requestPageTour = vi.hoisted(() => vi.fn());
+
+vi.mock('@/surfaces/learning/learn/tour', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/surfaces/learning/learn/tour')>()),
+  requestLearnTourReplay,
+  requestPageTour,
+}));
+
+const prefetchMemoryHubPage = vi.hoisted(() => vi.fn());
+
+vi.mock('@/shell/prefetchRouteChunks', () => ({
+  prefetchWorkspaceRoute: vi.fn(),
+  prefetchLearnDashboard: vi.fn(),
+  prefetchLearnMapPage: vi.fn(),
+  prefetchPlansSurface: vi.fn(),
+  prefetchScratchPad: vi.fn(),
+  prefetchCertificationsPage: vi.fn(),
+  prefetchPublicProblemsPage: vi.fn(),
+  prefetchDojoRouteRoot: vi.fn(),
+  prefetchAnalyticsPage: vi.fn(),
+  prefetchMemoryHubPage,
+}));
+
+vi.mock('@/lib/appUrls', () => ({
+  getCompanyUrl: (path = '') => `https://company.test${path}`,
+}));
+
+vi.mock('@/lib/featureFlags', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/featureFlags')>();
+  return {
+    ...actual,
+    isExtendedFeatureFlagEnabled: (
+      ...args: Parameters<typeof actual.isExtendedFeatureFlagEnabled>
+    ) => (args[1] === 'erp' ? flags.erp : actual.isExtendedFeatureFlagEnabled(...args)),
+  };
+});
+
+vi.mock('@/lib/featureFlags/experimentsAccess', () => ({
+  isExperimentsEnabled: () => flags.experiments,
+}));
+
+// The real hook lazy-imports every installed pack after mount; that import can
+// outlive this file and trip Vitest's environment teardown.
+vi.mock('@/lib/extensions/navStore', () => ({
+  useLoadedExtensionNavItems: () => [],
+}));
+
+describe('useNavItems', () => {
+  beforeEach(() => {
+    perms.adminRole = null;
+    flags.learn = true;
+    flags.plans = true;
+    flags.billing = true;
+    flags.mobile = true;
+    flags.interview = true;
+    flags.dojo = true;
+    flags.games = false;
+    flags.scenes = true;
+    flags.memory_rooms = false;
+    flags.memory_alphabet = false;
+    flags.mind_maps = true;
+    flags.tech = true;
+    flags.certifications = false;
+    flags.experiments = true;
+    flags.feedback = true;
+    flags.articles = true;
+    flags.scratch = true;
+    flags.learn_tour = true;
+    flags.memory_language = true;
+    flags.rooms_studio = true;
+    flags.learning_analytics = true;
+    flags.resume_studio = true;
+    flags.jobs = true;
+    flags.jobs_customers = false;
+    flags.erp = false;
+    premium.allowed = true;
+    mockAuth.present = false;
+    mockAuth.configured = true;
+    mockAuth.loading = false;
+    mockAuth.authUnavailable = false;
+    mockAuth.isAnonymous = true;
+    mockAuth.profile = null;
+    for (const value of Object.values(nav)) {
+      if (typeof value === 'function') (value as ReturnType<typeof vi.fn>).mockClear?.();
+    }
+    requestLearnTourReplay.mockClear();
+    requestPageTour.mockClear();
+    planLocks.clear();
+  });
+
+  it('marks plan-held destinations locked wherever the registry lists them', () => {
+    signIn();
+    planLocks.add('plans');
+    planLocks.add('canvas');
+    const { result } = renderHook(() => useNavItems());
+
+    const practice = result.current.primary.find((item) => item.id === 'plans');
+    expect(practice?.planLocked).toBe(true);
+    const practiceMenu = practice?.menu ?? [];
+    // Collaboration & Scheduling are consolidated into CollabHeaderCapsule (single entry).
+    expect(practiceMenu.find((item) => item.id === 'interviews')).toBeUndefined();
+    // Games stay open on this plan, so the Dojo entry carries no lock.
+    expect(practiceMenu.find((item) => item.id === 'dojo')?.planLocked).toBeUndefined();
+    const problems = result.current.primary
+      .find((item) => item.id === 'courses')
+      ?.menu?.find((item) => item.id === 'library');
+    expect(problems).toBeDefined();
+    expect(problems?.planLocked).toBeUndefined();
+  });
+
+  it('draws no lock while the plan holds every destination', () => {
+    signIn();
+    const { result } = renderHook(() => useNavItems());
+    const everyItem = [
+      ...result.current.primary.flatMap((item) => [item, ...(item.menu ?? [])]),
+      ...result.current.groups.flatMap((group) => group.items),
+    ];
+    expect(everyItem.some((item) => item.planLocked)).toBe(false);
+  });
+
+  it('hides Articles from a regular signed-in learner', () => {
+    signIn();
+    const { result } = renderHook(() => useNavItems());
+    const knowledge = result.current.groups.find((group) => group.id === 'knowledge');
+    expect(knowledge?.items.map((item) => item.id)).not.toContain('articles');
+  });
+
+  it.each(['owner', 'admin'])('offers Articles to a %s', (role) => {
+    signIn();
+    perms.adminRole = role;
+    mockAuth.profile = { id: 'u1', email: 'ops@linearbits.com', admin_role: role };
+    const { result } = renderHook(() => useNavItems());
+    const items = result.current.groups.find((group) => group.id === 'knowledge')?.items;
+    const articles = items?.find((item) => item.id === 'articles');
+    expect(articles?.label).toBe('Articles');
+    act(() => articles?.onSelect());
+    expect(nav.enterArticles).toHaveBeenCalledOnce();
+  });
+
+  it('marks the destination active before enter* settles', () => {
+    nav.route = 'workspace';
+    nav.hubPage = 'gallery';
+    nav.problemFocused = false;
+    nav.enterPlans.mockImplementation(() => {});
+    const { result } = renderHook(() => useNavItems());
+    expect(result.current.primary.find((item) => item.id === 'plans')?.active).toBe(false);
+    act(() => {
+      result.current.primary.find((item) => item.id === 'plans')?.onSelect();
+    });
+    expect(result.current.primary.find((item) => item.id === 'plans')?.active).toBe(true);
+    expect(nav.enterPlans).toHaveBeenCalledOnce();
+  });
+
+  it('keeps ERP off the primary learning header bar even when enabled', () => {
+    signIn();
+    flags.erp = true;
+    nav.route = 'erp';
+    const { result } = renderHook(() => useNavItems());
+    expect(result.current.primary.find((item) => item.id === 'erp')).toBeUndefined();
+    nav.route = 'workspace';
+    flags.erp = false;
+  });
+
+  it('re-enters the library overview when Problems is picked again from the Courses menu', () => {
+    nav.route = 'workspace';
+    nav.hubPage = 'gallery';
+    nav.problemFocused = false;
+    nav.enterBrowse.mockImplementation(() => {});
+    const { result } = renderHook(() => useNavItems());
+    act(() => {
+      result.current.primary
+        .find((item) => item.id === 'courses')
+        ?.menu?.find((item) => item.id === 'library')
+        ?.onSelect();
+    });
+    expect(nav.enterBrowse).toHaveBeenCalledOnce();
+    expect(nav.enterBrowse).toHaveBeenCalledWith();
+  });
+
+  it('puts My Learning first in the header primary row', () => {
+    signIn();
+    nav.route = 'workspace';
+    nav.hubPage = 'gallery';
+    nav.problemFocused = false;
+    flags.learn = true;
+    flags.dojo = true;
+
+    const { result } = renderHook(() => useNavItems());
+
+    expect(result.current.primary.map((item) => item.id)).toEqual([
+      'my-learning',
+      'courses',
+      'memory',
+      'plans',
+      'mastery',
+    ]);
+    const practice = result.current.primary.find((item) => item.id === 'plans');
+    expect(practice).toMatchObject({ label: 'Practice' });
+    // Same header pill chrome as Library — no smaller “featured” variant.
+    expect(practice).not.toHaveProperty('featured');
+  });
+
+  it('offers no BigO City or Memory Rooms entry in a detached build', () => {
+    signIn();
+    flags.memory_rooms = true;
+    vi.stubEnv('VITE_MEMORY_LANGUAGE_ATTACHED', 'false');
+    try {
+      const { result } = renderHook(() => useNavItems());
+      const ids = result.current.primary.flatMap((item) => [
+        item.id,
+        ...(item.menu ?? []).map((entry) => entry.id),
+      ]);
+      expect(ids).not.toContain('memory-language');
+      expect(ids).not.toContain('memory-rooms');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('hides My Learning from a guest', () => {
+    mockAuth.present = true;
+    mockAuth.isAnonymous = true;
+    flags.learn = true;
+
+    const { result: guest } = renderHook(() => useNavItems());
+    expect(guest.current.primary.map((item) => item.id)).not.toContain('my-learning');
+    expect(nav.enterLearn).not.toHaveBeenCalled();
+  });
+
+  it('shows Learning first once the guest signs in and organizes tools into clean pillars', () => {
+    signIn();
+    flags.learn = true;
+
+    const { result } = renderHook(() => useNavItems());
+
+    expect(result.current.primary.map((item) => item.id)).toEqual([
+      'my-learning',
+      'courses',
+      'memory',
+      'plans',
+      'mastery',
+    ]);
+    const me = result.current.primary.find((item) => item.id === 'my-learning');
+    expect(me?.menu).toBeUndefined();
+    const practice = result.current.primary.find((item) => item.id === 'plans');
+    expect(practice?.menu?.map((item) => item.id)).not.toContain('interviews');
+    expect(practice?.menu?.map((item) => item.id)).toContain('dojo');
+    const memory = result.current.primary.find((item) => item.id === 'memory');
+    expect(memory?.menu).toBeUndefined();
+    const mastery = result.current.primary.find((item) => item.id === 'mastery');
+    expect(mastery?.menu?.map((item) => item.id)).not.toContain('calendly');
+    expect(mastery?.menu?.map((item) => item.id)).toContain('analytics');
+    expect(result.current.groups.find((group) => group.id === 'interviews')).toBeUndefined();
+  });
+
+  it('keeps Résumé Studio and Jobs off the primary learning header bar', () => {
+    signIn();
+    mockAuth.profile = { id: 'a', admin_role: 'admin' };
+    flags.jobs_customers = true;
+    const { result } = renderHook(() => useNavItems());
+    const ids = result.current.primary.flatMap((item) => [
+      item.id,
+      ...(item.menu ?? []).map((entry) => entry.id),
+    ]);
+    expect(ids).not.toContain('jobs');
+    expect(ids).not.toContain('resume');
+    expect(ids).not.toContain('erp');
+    flags.jobs_customers = false;
+  });
+
+  it('keeps Scheduling out of the Mastery dropdown in favor of the unified Collaboration hub', () => {
+    signIn();
+    mockAuth.profile = { id: 'a', admin_role: 'admin' };
+    const mastery = renderHook(() => useNavItems()).result.current.primary.find(
+      (item) => item.id === 'mastery',
+    );
+    expect(mastery?.menu?.find((item) => item.id === 'calendly')).toBeUndefined();
+  });
+
+  it('groups Courses, Problems, and Full-Stack Hub into the Courses header pill', () => {
+    flags.learn = true;
+    flags.dojo = true;
+
+    const { result } = renderHook(() => useNavItems());
+
+    expect(result.current.sidebar).toEqual([]);
+    const ids = result.current.primary.map((item) => item.id);
+    expect(ids).toContain('courses');
+    expect(ids).not.toContain('library');
+    const courses = result.current.primary.find((item) => item.id === 'courses');
+    expect(courses).toMatchObject({ label: 'Courses', menuLabel: 'Courses and problems' });
+    expect(courses?.menu?.map((item) => [item.id, item.label, item.sameAsParent])).toEqual([
+      ['course-map', 'Courses', true],
+      ['library', 'Problems', undefined],
+      ['tech', 'Full-Stack Hub', undefined],
+    ]);
+    act(() => courses?.onSelect());
+    expect(nav.enterCourseMap).toHaveBeenCalledWith();
+    expect(
+      result.current.groups.flatMap((group) => group.items).map((item) => item.id),
+    ).not.toContain('library');
+  });
+
+  it('lights the Courses pill and its Courses row on the course pages', () => {
+    nav.route = 'course';
+    const { result } = renderHook(() => useNavItems());
+    const courses = result.current.primary.find((item) => item.id === 'courses');
+    expect(courses?.active).toBe(true);
+    expect(courses?.menu?.find((item) => item.id === 'course-map')?.active).toBe(true);
+    expect(courses?.menu?.find((item) => item.id === 'library')?.active).toBe(false);
+    nav.route = 'workspace';
+  });
+
+  it('groups active practice modes inside Practice while keeping Swipe in the header', () => {
+    flags.learn = true;
+
+    const { result } = renderHook(() => useNavItems());
+
+    expect(result.current.groups.find((group) => group.id === 'practice')).toBeUndefined();
+    expect(result.current.sidebar).toEqual([]);
+    const practice = result.current.primary.find((item) => item.id === 'plans');
+    expect(practice?.menu?.map((item) => item.id)).toContain('swipe');
+  });
+
+  it('lights the single Memory pill on learn-memory and keeps My Learning separate', () => {
+    signIn();
+    nav.route = 'learn-memory';
+    flags.learn = true;
+
+    const { result } = renderHook(() => useNavItems());
+    const memory = result.current.primary.find((item) => item.id === 'memory');
+    const myLearning = result.current.primary.find((item) => item.id === 'my-learning');
+
+    expect(result.current.groups.find((group) => group.id === 'practice')).toBeUndefined();
+    expect(myLearning?.menu).toBeUndefined();
+    expect(memory).toMatchObject({
+      label: 'Memory',
+      skin: 'memory',
+      tier: 'core',
+      active: true,
+    });
+    expect(memory?.menu).toBeUndefined();
+    nav.route = 'workspace';
+  });
+
+  it('marks Library active while browsing the gallery hub page', () => {
+    signIn();
+    nav.route = 'workspace';
+    nav.hubPage = 'gallery';
+    nav.problemFocused = false;
+
+    const { result } = renderHook(() => useNavItems());
+    const courses = result.current.primary.find((item) => item.id === 'courses');
+    const library = courses?.menu?.find((item) => item.id === 'library');
+
+    // Problems is the current page; the Courses pill is only lit as its area.
+    expect(courses?.active).toBe(false);
+    expect(courses?.activeArea).toBe(true);
+    expect(library?.active).toBe(true);
+    expect(courses?.menu?.find((item) => item.id === 'course-map')?.active).toBe(false);
+    expect(result.current.primary.find((item) => item.id === 'my-learning')?.active).toBe(false);
+  });
+
+  it('drops the gated Learn destinations when the learn flag is off', () => {
+    flags.learn = false;
+
+    const { result } = renderHook(() => useNavItems());
+
+    expect(result.current.primary.map((item) => item.id)).toEqual(['mastery']);
+    const mastery = result.current.primary.find((item) => item.id === 'mastery');
+    expect(mastery?.menu?.map((item) => item.id)).toContain('swipe');
+    expect(result.current.sidebar).toEqual([]);
+    flags.learn = true;
+  });
+
+  it('hides Practice, Swipe, and Interviews when their flags are off', () => {
+    flags.learn = true;
+    flags.plans = false;
+    flags.mobile = false;
+    flags.interview = false;
+    flags.mind_maps = false;
+    flags.dojo = false;
+    flags.tech = false;
+    flags.experiments = false;
+
+    const { result } = renderHook(() => useNavItems());
+
+    expect(result.current.primary.map((item) => item.id)).toEqual(['courses', 'memory']);
+    expect(result.current.groups.map((group) => group.id)).not.toContain('interviews');
+
+    flags.plans = true;
+    flags.mobile = true;
+    flags.interview = true;
+    flags.mind_maps = true;
+    flags.dojo = true;
+  });
+
+  it('keeps account actions separate from help and support', () => {
+    flags.experiments = true;
+    flags.interview = true;
+    const { result } = renderHook(() => useNavItems());
+    const groupIds = result.current.groups.map((group) => group.id);
+
+    expect(groupIds).toEqual(['knowledge', 'account', 'support']);
+
+    const knowledge = result.current.groups.find((group) => group.id === 'knowledge');
+    expect(knowledge?.items.map((item) => item.id)).toContain('experiments');
+
+    const account = result.current.groups.find((group) => group.id === 'account');
+    expect(account?.items.map((item) => item.id)).toEqual(['profile', 'pricing']);
+    expect(account?.items.map((item) => item.id)).not.toContain('admin');
+
+    const support = result.current.groups.find((group) => group.id === 'support');
+    expect(support?.items.map((item) => item.id)).toEqual([
+      'feedback',
+      'page-tour',
+      'shortcuts',
+      'theme',
+      'github',
+      'about',
+      'company',
+    ]);
+  });
+
+  it('makes the theme and GitHub available in Help in each workspace', () => {
+    const support = (path: string) => {
+      window.history.replaceState(null, '', path);
+      const { result, unmount } = renderHook(() => useNavItems());
+      const items = result.current.groups.find((group) => group.id === 'support')?.items ?? [];
+      unmount();
+      return items;
+    };
+    const theme = support('/learn').find((item) => item.id === 'theme');
+    expect(theme?.label).toBe('Light theme');
+    act(() => theme?.onSelect());
+    expect(appearance.setTheme).toHaveBeenCalledWith('light');
+    for (const path of ['/jobs', '/erp/workspace']) {
+      expect(support(path).map((item) => item.id)).toEqual(
+        expect.arrayContaining(['theme', 'github']),
+      );
+    }
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('hides Experiments Lab from customer nav outside local development', () => {
+    flags.experiments = false;
+    const { result } = renderHook(() => useNavItems());
+    const knowledge = result.current.groups.find((group) => group.id === 'knowledge');
+
+    expect(knowledge?.items.map((item) => item.id)).toEqual(['tech']);
+    flags.experiments = true;
+  });
+
+  it('lists Articles in Knowledge, not the header primary row', () => {
+    signIn();
+    perms.adminRole = 'admin';
+    mockAuth.profile = { id: 'u1', email: 'ops@linearbits.com', admin_role: 'admin' };
+    const { result } = renderHook(() => useNavItems());
+    const row = result.current.groups
+      .find((group) => group.id === 'knowledge')
+      ?.items.find((item) => item.id === 'articles');
+    expect(row?.label).toBe('Articles');
+    expect(result.current.primary.map((item) => item.id)).not.toContain('articles');
+    act(() => row?.onSelect());
+    expect(nav.enterArticles).toHaveBeenCalledOnce();
+  });
+
+  it('does not repeat retired memory sub-entries in Knowledge', () => {
+    const { result } = renderHook(() => useNavItems());
+    const knowledge = result.current.groups.find((group) => group.id === 'knowledge');
+    expect(knowledge?.items.map((item) => item.id)).not.toContain('problems');
+    expect(result.current.primary.map((item) => item.id)).not.toContain('problems');
+  });
+
+  it('places Game Dojos in the Practice menu and off the My Learning caret', () => {
+    signIn();
+    flags.dojo = true;
+    nav.route = 'dojo';
+
+    const { result } = renderHook(() => useNavItems());
+    const knowledge = result.current.groups.find((group) => group.id === 'knowledge');
+    expect(knowledge?.items.map((item) => item.id)).not.toContain('dojo');
+    const myLearning = result.current.primary.find((item) => item.id === 'my-learning');
+    expect(myLearning?.menu).toBeUndefined();
+    const practice = result.current.primary.find((item) => item.id === 'plans');
+    const row = practice?.menu?.find((item) => item.id === 'dojo');
+    expect(row).toMatchObject({
+      label: DOJO_HUB_TITLE,
+      description: 'Algorithm arcade, pattern games & drills',
+      active: true,
+    });
+    expect(result.current.primary.map((item) => item.id)).not.toContain('dojo');
+
+    act(() => row?.onSelect());
+    expect(nav.enterDojo).toHaveBeenCalledOnce();
+
+    nav.route = 'workspace';
+  });
+
+  it('puts Certifications in the Mastery menu and lights that row on its route', () => {
+    flags.learn = true;
+    flags.certifications = true;
+    signIn();
+    nav.route = 'certifications';
+
+    const { result } = renderHook(() => useNavItems());
+    expect(result.current.primary.map((item) => item.id)).not.toContain('certifications');
+    expect(result.current.primary.find((item) => item.id === 'my-learning')?.active).toBe(false);
+    const knowledge = result.current.groups.find((group) => group.id === 'knowledge');
+    expect(knowledge?.items.map((item) => item.id)).not.toContain('certifications');
+    const mastery = result.current.primary.find((item) => item.id === 'mastery');
+    const row = mastery?.menu?.find((item) => item.id === 'certifications');
+    expect(row).toMatchObject({
+      label: 'Certifications',
+      description: 'Track credentials, claimable certificates & awards',
+      active: true,
+    });
+
+    act(() => row?.onSelect());
+    expect(nav.enterCertifications).toHaveBeenCalledOnce();
+
+    nav.route = 'workspace';
+    flags.certifications = false;
+  });
+
+  it('gives signed-in learners a My Scratch Practice menu row that owns its route', () => {
+    flags.learn = true;
+    signIn();
+    nav.route = 'scratch';
+
+    const { result } = renderHook(() => useNavItems());
+    const practice = result.current.primary.find((item) => item.id === 'plans');
+    const row = practice?.menu?.find((item) => item.id === 'scratch');
+    expect(row?.label).toBe('My Scratch');
+    expect(row?.active).toBe(true);
+    expect(result.current.primary.find((item) => item.id === 'my-learning')?.active).toBe(false);
+    expect(result.current.sidebar).toEqual([]);
+
+    row?.onSelect();
+    expect(nav.enterScratch).toHaveBeenCalled();
+
+    nav.route = 'workspace';
+  });
+
+  it('keeps My Scratch off the Practice menu for guests', () => {
+    flags.learn = true;
+    const { result } = renderHook(() => useNavItems());
+    const practice = result.current.primary.find((item) => item.id === 'plans');
+    expect(practice?.menu?.find((item) => item.id === 'scratch')).toBeUndefined();
+  });
+
+  it('shows the Memory pill as a labeled core Learn destination', () => {
+    flags.learn = true;
+
+    const { result } = renderHook(() => useNavItems());
+    const pill = result.current.primary.find((item) => item.id === 'memory');
+    expect(pill).toMatchObject({ label: 'Memory', skin: 'memory', tier: 'core' });
+    expect(pill).not.toHaveProperty('iconOnly', true);
+
+    pill?.onSelect();
+    expect(nav.enterMemory).toHaveBeenCalledOnce();
+
+    flags.learn = false;
+    const { result: hidden } = renderHook(() => useNavItems());
+    expect(hidden.current.primary.map((item) => item.id)).not.toContain('memory');
+    flags.learn = true;
+  });
+
+  it('drops the Certifications pill with the rest of Learn when the product flag is off', () => {
+    flags.learn = false;
+    flags.certifications = true;
+
+    const { result } = renderHook(() => useNavItems());
+    expect(result.current.primary.map((item) => item.id)).not.toContain('certifications');
+
+    flags.learn = true;
+    flags.certifications = false;
+  });
+
+  it('gives every destination a distinct icon so menu rows stay tellable apart', () => {
+    flags.certifications = true;
+    flags.learn = true;
+    flags.dojo = true;
+    flags.memory_rooms = true;
+    perms.adminRole = 'owner';
+    signIn();
+
+    const { result } = renderHook(() => useNavItems());
+    const items = [
+      ...new Map(
+        [
+          ...result.current.primary.flatMap((item) => [item, ...(item.menu ?? [])]),
+          ...result.current.sidebar,
+          ...result.current.groups.flatMap((g) => g.items),
+        ].map((item) => [item.id, item]),
+      ).values(),
+    ];
+    const byIcon = new Map<unknown, string[]>();
+    for (const item of items) byIcon.set(item.icon, [...(byIcon.get(item.icon) ?? []), item.id]);
+    const collisions = [...byIcon.values()].filter((ids) => ids.length > 1);
+
+    expect(collisions).toEqual([]);
+    expect(items.map((item) => item.id)).toContain('memory');
+
+    perms.adminRole = null;
+    flags.certifications = false;
+    flags.memory_rooms = false;
+  });
+
+  it('calls onSelect through to enterMemory on the Memory pill', () => {
+    const { result } = renderHook(() => useNavItems());
+    const memory = result.current.primary.find((item) => item.id === 'memory');
+
+    act(() => memory?.onSelect());
+    expect(nav.enterMemory).toHaveBeenCalledOnce();
+  });
+
+  it('drops the Memory pill when learn or memory_language is off', () => {
+    flags.learn = true;
+    flags.memory_language = false;
+    const { result: langOff } = renderHook(() => useNavItems());
+    expect(langOff.current.primary.map((item) => item.id)).not.toContain('memory');
+
+    flags.memory_language = true;
+    flags.learn = false;
+    const { result: learnOff } = renderHook(() => useNavItems());
+    expect(learnOff.current.primary.map((item) => item.id)).not.toContain('memory');
+
+    flags.learn = true;
+  });
+
+  it('warms the Memory hub chunk from the Memory pill for a guest preview', () => {
+    flags.learn = true;
+    premium.allowed = false;
+    prefetchMemoryHubPage.mockClear();
+
+    const { result } = renderHook(() => useNavItems());
+    const memoryPill = result.current.primary.find((item) => item.id === 'memory');
+    memoryPill?.onWarm?.();
+    expect(prefetchMemoryHubPage).toHaveBeenCalledOnce();
+  });
+
+  it('keeps a single flat Memory pill even when legacy sub-flags flip', () => {
+    flags.learn = true;
+    flags.memory_language = true;
+    flags.memory_rooms = true;
+    flags.memory_alphabet = true;
+    flags.mind_maps = true;
+    flags.scenes = false;
+
+    const { result } = renderHook(() => useNavItems());
+    const memoryPill = result.current.primary.find((item) => item.id === 'memory');
+    expect(memoryPill?.menu).toBeUndefined();
+    expect(result.current.primary.map((item) => item.id)).not.toContain('memory-rooms');
+    expect(result.current.primary.map((item) => item.id)).not.toContain('rooms-studio');
+    expect(result.current.primary.map((item) => item.id)).not.toContain('memory-alphabet');
+
+    flags.scenes = true;
+    flags.memory_alphabet = false;
+    flags.memory_rooms = false;
+  });
+
+  it('no longer offers a Pattern Verse pill — the city lives on the landing page', () => {
+    const { result } = renderHook(() => useNavItems());
+    expect(result.current.primary.find((item) => item.id === 'pattern-verse')).toBeUndefined();
+  });
+
+  describe('the Admin panel entry in the Mastery menu', () => {
+    // The suite stubs resolveAdminRole; each case states the role it signs in with.
+    afterEach(() => {
+      perms.adminRole = null;
+    });
+
+    function masteryMenuItem(id: string) {
+      const { result } = renderHook(() => useNavItems());
+      const mastery = result.current.primary.find((item) => item.id === 'mastery');
+      return mastery?.menu?.find((item) => item.id === id);
+    }
+
+    function accountGroupItem(id: string) {
+      const { result } = renderHook(() => useNavItems());
+      return result.current.groups
+        .find((group) => group.id === 'account')
+        ?.items.find((item) => item.id === id);
+    }
+
+    it('keeps Admin Panel in Mastery and off Account', () => {
+      signIn();
+      perms.adminRole = 'owner';
+      mockAuth.profile = {
+        id: 'u1',
+        email: 'admin@linearbits.com',
+        is_anonymous: false,
+        admin_role: 'owner',
+      };
+      const adminItem = masteryMenuItem('admin');
+      expect(adminItem?.label).toBe('Admin Panel');
+      adminItem?.onSelect();
+      expect(nav.enterAdmin).toHaveBeenCalledOnce();
+
+      expect(accountGroupItem('admin')).toBeUndefined();
+    });
+
+    it('is absent from Mastery and Account for readers and non-admin roles', () => {
+      signIn();
+      mockAuth.profile = { id: 'u1', email: 'ada@example.com', is_anonymous: false };
+      expect(masteryMenuItem('admin')).toBeUndefined();
+    });
+  });
+
+  describe('the feedback entry', () => {
+    afterEach(() => {
+      perms.adminRole = null;
+    });
+
+    function feedbackItem() {
+      const { result } = renderHook(() => useNavItems());
+      return result.current.groups
+        .flatMap((group) => group.items)
+        .find((item) => item.id === 'feedback');
+    }
+
+    it('reads "Send feedback" for an ordinary reader', () => {
+      signIn();
+      mockAuth.profile = { id: 'u1', email: 'ada@example.com', is_anonymous: false };
+      expect(feedbackItem()?.label).toBe('Send feedback');
+    });
+
+    it('names the form it actually opens for an operator', () => {
+      signIn();
+      // This entry raises whichever dialog FeedbackHost mounted. Labelled "Send
+      // feedback" for an operator, it would open a triage form nobody asked for.
+      mockAuth.profile = {
+        id: 'u1',
+        email: 'admin@linearbits.com',
+        is_anonymous: false,
+        admin_role: 'owner',
+      };
+      expect(feedbackItem()?.label).toBe('Report a task');
+    });
+
+    it('follows the feedback grant, not the admin role alone', () => {
+      signIn();
+      perms.adminRole = 'admin';
+      mockAuth.profile = {
+        id: 'u1',
+        email: 'ops@linearbits.com',
+        is_anonymous: false,
+        admin_role: 'admin',
+        admin_modules: {},
+      };
+      expect(feedbackItem()?.label).toBe('Send feedback');
+
+      mockAuth.profile = {
+        id: 'u1',
+        email: 'ops@linearbits.com',
+        is_anonymous: false,
+        admin_role: 'admin',
+        admin_modules: { feedback: 'view' },
+      };
+      expect(feedbackItem()?.label).toBe('Report a task');
+    });
+
+    it('disappears when feedback is off rather than opening nothing', () => {
+      signIn();
+      mockAuth.profile = { id: 'u1', email: 'ada@example.com', is_anonymous: false };
+      flags.feedback = false;
+      try {
+        // With the flag off App.tsx unmounts the only FeedbackHost, so this row
+        // would push into a bus with zero listeners: a click that does nothing,
+        // reports nothing, and cannot be told apart from a broken build.
+        expect(feedbackItem()).toBeUndefined();
+        const { result } = renderHook(() => useNavItems());
+        const support = result.current.groups.find((group) => group.id === 'support');
+        // The rest of Help is unaffected — only the feedback action is flagged.
+        expect(support?.items.map((item) => item.id)).toEqual([
+          'replay-walkthrough',
+          'page-tour',
+          'shortcuts',
+          'theme',
+          'github',
+          'about',
+          'company',
+        ]);
+      } finally {
+        flags.feedback = true;
+      }
+    });
+  });
+
+  describe('the replay-walkthrough entry', () => {
+    function supportIds() {
+      const { result } = renderHook(() => useNavItems());
+      return result.current.groups
+        .find((group) => group.id === 'support')
+        ?.items.map((item) => item.id);
+    }
+
+    it('stays off Help for a guest, who could not open the console it explains', () => {
+      expect(supportIds()).not.toContain('replay-walkthrough');
+    });
+
+    it('sits between feedback and shortcuts once the learner signs in', () => {
+      signIn();
+      expect(supportIds()).toEqual([
+        'feedback',
+        'replay-walkthrough',
+        'page-tour',
+        'shortcuts',
+        'theme',
+        'github',
+        'about',
+        'company',
+      ]);
+    });
+
+    it('follows the My Learning gate, so it leaves with the learn flag', () => {
+      signIn();
+      flags.learn = false;
+      try {
+        expect(supportIds()).not.toContain('replay-walkthrough');
+      } finally {
+        flags.learn = true;
+      }
+    });
+
+    it('omits Learn walkthrough and Learn shortcuts on ERP and walkthrough on Jobs', () => {
+      signIn();
+      try {
+        window.history.replaceState({}, '', '/erp/workspace');
+        const erpIds = supportIds();
+        expect(erpIds).not.toContain('replay-walkthrough');
+        expect(erpIds).not.toContain('shortcuts');
+
+        window.history.replaceState({}, '', '/jobs/pipeline');
+        const jobsIds = supportIds();
+        expect(jobsIds).not.toContain('replay-walkthrough');
+        expect(jobsIds).toContain('shortcuts');
+      } finally {
+        window.history.replaceState({}, '', '/');
+      }
+    });
+
+    it('asks for the replay before landing the learner on the dashboard', () => {
+      signIn();
+      const { result } = renderHook(() => useNavItems());
+      const item = result.current.groups
+        .flatMap((group) => group.items)
+        .find((entry) => entry.id === 'replay-walkthrough');
+
+      act(() => item?.onSelect());
+
+      expect(requestLearnTourReplay).toHaveBeenCalledTimes(1);
+      expect(nav.enterLearn).toHaveBeenCalledTimes(1);
+      expect(requestLearnTourReplay.mock.invocationCallOrder[0]).toBeLessThan(
+        nav.enterLearn.mock.invocationCallOrder[0] ?? -1,
+      );
+    });
+  });
+
+  describe('the page-tour entry', () => {
+    const onLibrary = () => {
+      nav.route = 'workspace';
+      nav.hubPage = 'gallery';
+      nav.problemFocused = false;
+    };
+    beforeEach(onLibrary);
+    afterEach(onLibrary);
+
+    function supportIds() {
+      const { result } = renderHook(() => useNavItems());
+      return result.current.groups
+        .find((group) => group.id === 'support')
+        ?.items.map((item) => item.id);
+    }
+
+    it('is offered on a screen that has a tour, guests included', () => {
+      expect(supportIds()).toContain('page-tour');
+    });
+
+    it('is offered on an open problem, which is its own screen', () => {
+      nav.problemFocused = true;
+      expect(supportIds()).toContain('page-tour');
+    });
+
+    it('stays off Help on a screen without a tour', () => {
+      nav.route = 'about';
+      expect(supportIds()).not.toContain('page-tour');
+    });
+
+    it('leaves with the learn_tour flag', () => {
+      flags.learn_tour = false;
+      try {
+        expect(supportIds()).not.toContain('page-tour');
+      } finally {
+        flags.learn_tour = true;
+      }
+    });
+
+    it('asks for the current screen tour without navigating', () => {
+      const { result } = renderHook(() => useNavItems());
+      const item = result.current.groups
+        .flatMap((group) => group.items)
+        .find((entry) => entry.id === 'page-tour');
+
+      act(() => item?.onSelect());
+
+      expect(requestPageTour).toHaveBeenCalledTimes(1);
+      expect(nav.enterLearn).not.toHaveBeenCalled();
+      expect(nav.enterBrowse).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('the Invite friends row', () => {
+  beforeEach(() => {
+    mockAuth.present = false;
+    mockAuth.isAnonymous = true;
+    mockAuth.profile = null;
+  });
+
+  afterEach(() => {
+    flags.referrals = false;
+  });
+
+  it('offers signed-in members a way into the referral card', async () => {
+    flags.referrals = true;
+    const { result: guest } = renderHook(() => useNavItems());
+    expect(
+      guest.current.groups.find((group) => group.id === 'account')?.items.map((item) => item.id),
+    ).not.toContain('invite-friends');
+
+    signIn();
+    const { result } = renderHook(() => useNavItems());
+    const account = result.current.groups.find((group) => group.id === 'account');
+    expect(account?.items.map((item) => item.id).slice(0, 2)).toEqual([
+      'profile',
+      'invite-friends',
+    ]);
+    const row = account?.items.find((item) => item.id === 'invite-friends');
+    expect(row?.label).toBe('Invite friends');
+    nav.enterProfile.mockClear();
+    act(() => row?.onSelect());
+    expect(nav.enterProfile).toHaveBeenCalledOnce();
+    const { consumeReferralFocus } = await import('@/lib/navigation/referralFocus');
+    expect(consumeReferralFocus()).toBe(true);
+  });
+
+  it('stays hidden while the referrals switch is off', () => {
+    signIn();
+    const { result } = renderHook(() => useNavItems());
+    expect(
+      result.current.groups.find((group) => group.id === 'account')?.items.map((item) => item.id),
+    ).not.toContain('invite-friends');
+  });
+});
+
+describe('the Pro features row', () => {
+  it('settles on its own route, so its highlight clears after leaving', () => {
+    const settled = (route: string, pathname: string) =>
+      settledNavIdForRoute({
+        route,
+        pathname,
+        inHub: () => false,
+        onMap: false,
+        extensionNavEntries: [],
+      });
+    expect(settled('pro', '/pro/debug-trace')).toBe('pro');
+    expect(settled('workspace', '/problems/two-sum')).toBeNull();
+  });
+});
+
+describe('the pricing row as an upgrade', () => {
+  beforeEach(() => {
+    entitlements.present = false;
+    entitlements.loading = false;
+    entitlements.me = { effective_plan_id: 'free' };
+    entitlements.isAdmin = false;
+    entitlements.can = (feature: string) => feature !== 'personalization';
+    flags.billing = true;
+  });
+
+  it('reads "Pricing" for a guest and while billing has not answered', () => {
+    const { result: guest } = renderHook(() => useNavItems());
+    const guestRow = guest.current.groups
+      .find((group) => group.id === 'account')
+      ?.items.find((item) => item.id === 'pricing');
+    expect(guestRow?.label).toBe('Pricing');
+
+    signIn();
+    entitlements.present = true;
+    entitlements.me = null;
+    const { result: unread } = renderHook(() => useNavItems());
+    expect(
+      unread.current.groups
+        .find((group) => group.id === 'account')
+        ?.items.find((item) => item.id === 'pricing')?.label,
+    ).toBe('Pricing');
+  });
+
+  it('reads "Upgrade to Pro" for a Free member who can already save learning', () => {
+    signIn();
+    entitlements.present = true;
+    entitlements.can = (feature: string) => feature === 'personalization';
+    const { result } = renderHook(() => useNavItems());
+    expect(
+      result.current.groups
+        .find((group) => group.id === 'account')
+        ?.items.find((item) => item.id === 'pricing')?.label,
+    ).toBe('Upgrade to Pro');
+  });
+
+  it('opens pricing from the upgrade row for a signed-in Free member', () => {
+    signIn();
+    entitlements.present = true;
+    const { result } = renderHook(() => useNavItems());
+    const row = result.current.groups
+      .find((group) => group.id === 'account')
+      ?.items.find((item) => item.id === 'pricing');
+    expect(row?.label).toMatch(/^Upgrade to /);
+    expect(row?.label).not.toBe('Pricing');
+    row?.onSelect();
+    expect(nav.enterPricing).toHaveBeenCalled();
+  });
+
+  it('gives a signed-in member the Pro page and keeps it out of a guest menu', () => {
+    const pro = (groups: ReturnType<typeof useNavItems>['groups']) =>
+      groups.find((group) => group.id === 'account')?.items.find((item) => item.id === 'pro');
+    mockAuth.present = false;
+    mockAuth.profile = null;
+    expect(pro(renderHook(() => useNavItems()).result.current.groups)).toBeUndefined();
+    signIn();
+    const row = pro(renderHook(() => useNavItems()).result.current.groups);
+    expect(row?.label).toBe('Pro features');
+    row?.onSelect();
+    expect(nav.enterPro).toHaveBeenCalled();
+  });
+
+  it('keeps "Pricing" for a paying member and for staff', () => {
+    signIn();
+    entitlements.present = true;
+    entitlements.me = { effective_plan_id: 'pro' };
+    entitlements.can = () => true;
+    const { result: paying } = renderHook(() => useNavItems());
+    expect(
+      paying.current.groups
+        .find((group) => group.id === 'account')
+        ?.items.find((item) => item.id === 'pricing')?.label,
+    ).toBe('Pricing');
+
+    entitlements.can = () => false;
+    entitlements.me = { effective_plan_id: 'free' };
+    entitlements.isAdmin = true;
+    const { result: staff } = renderHook(() => useNavItems());
+    expect(
+      staff.current.groups
+        .find((group) => group.id === 'account')
+        ?.items.find((item) => item.id === 'pricing')?.label,
+    ).toBe('Pricing');
+  });
+});

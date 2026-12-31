@@ -1,0 +1,62 @@
+version: "2"
+sql:
+  - schema:
+      - "db/migrations/base"
+      - "db/migrations/learn"
+    queries: "db/queries/content"
+    engine: "postgresql"
+    gen:
+      go:
+        package: "sqlcgen"
+        out: "internal/domains/learning/content/sqlcgen"
+        sql_package: "pgx/v5"
+  - schema:
+      - "db/migrations/base"
+      - "db/migrations/learn"
+    queries: "db/queries/learning"
+    engine: "postgresql"
+    gen:
+      go:
+        package: "sqlcgen"
+        out: "internal/domains/learning/learning/sqlcgen"
+        sql_package: "pgx/v5"
+  - schema:
+      - "db/migrations/base"
+      - "db/migrations/learn"
+    queries: "db/queries/games"
+    engine: "postgresql"
+    gen:
+      go:
+        package: "sqlcgen"
+        out: "internal/domains/learning/games/sqlcgen"
+        sql_package: "pgx/v5"
+  - schema:
+      - "db/migrations/base"
+      - "db/migrations/learn"
+    queries: "db/queries/prep"
+    engine: "postgresql"
+    gen:
+      go:
+        package: "sqlcgen"
+        out: "internal/domains/learning/prep/sqlcgen"
+        sql_package: "pgx/v5"
+  - schema:
+      - "db/migrations/base"
+      - "db/migrations/learn"
+    queries: "db/queries/problemcanvas"
+    engine: "postgresql"
+    gen:
+      go:
+        package: "sqlcgen"
+        out: "internal/domains/learning/problemcanvas/sqlcgen"
+        sql_package: "pgx/v5"
+  - schema:
+      - "db/migrations/base"
+      - "db/migrations/learn"
+    queries: "db/queries/techskills"
+    engine: "postgresql"
+    gen:
+      go:
+        package: "sqlcgen"
+        out: "internal/domains/learning/techskills/sqlcgen"
+        sql_package: "pgx/v5"

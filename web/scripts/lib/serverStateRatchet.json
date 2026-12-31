@@ -1,0 +1,25 @@
+{
+  "module-state": {
+    "lib/persistence/accountCloudChunks.ts": 2,
+    "lib/persistence/accountCloudStorage.ts": 5,
+    "lib/runtime/currentAppRuntime.ts": 1,
+    "lib/session/accountSession.ts": 2,
+    "lib/telemetry/crashReporter.ts": 4,
+    "store/persistence/bookmarks.ts": 1,
+    "store/persistence/codeDrafts.ts": 2,
+    "store/persistence/dailyChallenge.ts": 4,
+    "store/persistence/learnProfile.ts": 3,
+    "store/persistence/learningEventQueue.ts": 11,
+    "store/persistence/localLearningOwner.ts": 1,
+    "store/persistence/memoryLanguageQuizProgress.ts": 3,
+    "store/persistence/multiScratch/state.ts": 1,
+    "store/persistence/notes.ts": 6,
+    "store/persistence/problemMemoryCards.ts": 2,
+    "store/persistence/reading.ts": 1,
+    "store/persistence/sync/syncSession.ts": 5,
+    "store/persistence/typeAlongPrefs.ts": 1,
+    "store/persistence/typeAlongProgress.ts": 2,
+    "store/persistence/xp.ts": 1
+  },
+  "effect-guard": {}
+}

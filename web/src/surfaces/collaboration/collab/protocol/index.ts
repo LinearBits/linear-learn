@@ -1,0 +1,1 @@
+export { canMoveCanvasNodes } from './subdocPermissions';

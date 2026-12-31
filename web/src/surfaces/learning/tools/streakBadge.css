@@ -1,0 +1,194 @@
+/* Streak Badge: the page follows the app theme; only the card inside keeps its own colors. */
+.lb-badge-tool-container {
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  color: var(--text);
+  padding: 2.5rem 1.5rem;
+  box-sizing: border-box;
+}
+
+.lb-badge-tool-wrap {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.lb-badge-tool-header {
+  margin-bottom: 1.5rem;
+}
+
+.lb-badge-tool-badge {
+  display: inline-block;
+  margin-bottom: 0.625rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lb-badge-tool-title {
+  margin: 0 0 0.375rem;
+  font-size: 1.625rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.lb-badge-tool-subtitle {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.lb-badge-preview-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: clamp(0.875rem, 4vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.lb-badge-svg-render {
+  max-width: 100%;
+}
+
+.lb-badge-svg-render svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.lb-badge-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.875rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.lb-badge-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.lb-badge-label {
+  color: var(--text-2);
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+
+.lb-badge-input,
+.lb-badge-select {
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.lb-badge-input:focus,
+.lb-badge-select:focus {
+  border-color: var(--accent);
+}
+
+.lb-badge-input:focus-visible,
+.lb-badge-select:focus-visible,
+.lb-badge-btn-primary:focus-visible,
+.lb-badge-btn-secondary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lb-badge-copy-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.lb-badge-code-box {
+  resize: vertical;
+  min-height: 5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono, monospace);
+  font-size: 0.8125rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.lb-badge-code-box:focus-visible,
+.lb-badge-btn-secondary[aria-pressed='true'] {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lb-badge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.lb-badge-btn-primary,
+.lb-badge-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lb-badge-btn-primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.lb-badge-btn-primary:hover {
+  opacity: 0.9;
+}
+
+.lb-badge-btn-secondary {
+  border-color: var(--border);
+  background: var(--panel2);
+  color: var(--text);
+}
+
+.lb-badge-btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+@media (pointer: coarse) {
+  .lb-badge-input,
+  .lb-badge-select,
+  .lb-badge-btn-primary,
+  .lb-badge-btn-secondary {
+    min-height: 2.75rem;
+  }
+}

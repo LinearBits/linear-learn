@@ -1,0 +1,683 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://linearbits.com/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/company</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/company" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/company" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/pricing</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/pricing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/pricing" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/enterprise</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/enterprise" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/enterprise" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/integrations/discord</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/integrations/discord" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/integrations/discord" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/dojo</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/dojo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/dojo" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/mcp</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/mcp" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/mcp" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/streak-badge</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/streak-badge" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/streak-badge" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/certifications</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/certifications" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/certifications" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/pro</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/pro" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/pro" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/about</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/about" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/help</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/help" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/help" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/privacy" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/terms</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/terms" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/pages/refunds</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/pages/refunds" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/pages/refunds" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/pages/cookies</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/pages/cookies" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/pages/cookies" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/pages/subprocessors</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/pages/subprocessors" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/pages/subprocessors" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/data-structures</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/data-structures" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/data-structures" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/algorithms</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/algorithms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/algorithms" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/arrays</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/arrays" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/arrays" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/strings</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/strings" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/strings" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/hash-maps</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/hash-maps" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/hash-maps" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/linked-lists</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/linked-lists" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/linked-lists" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/stacks-queues</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/stacks-queues" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/stacks-queues" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/trees</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/trees" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/trees" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/tries</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/tries" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/tries" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/heaps</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/heaps" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/heaps" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/matrices</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/matrices" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/matrices" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/database</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/database" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/database" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/backtracking</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/backtracking" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/backtracking" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/graphs</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/graphs" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/graphs" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/binary-search</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/binary-search" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/binary-search" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/dynamic-programming</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/dynamic-programming" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/dynamic-programming" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/greedy</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/greedy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/greedy" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/sliding-window</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/sliding-window" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/sliding-window" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/sorting</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/sorting" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/sorting" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/intervals</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/intervals" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/intervals" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/prefix-sum</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/prefix-sum" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/prefix-sum" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/math</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/math" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/math" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/streams-io</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/streams-io" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/streams-io" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/design</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/design" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/design" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/algorithm-patterns</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/algorithm-patterns" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/algorithm-patterns" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/pointer-memory-class</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/pointer-memory-class" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/pointer-memory-class" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/golang-tiny</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/golang-tiny" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/golang-tiny" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/java-micro-coding</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/java-micro-coding" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/java-micro-coding" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/ext-math-calculus</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/ext-math-calculus" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/ext-math-calculus" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/map/python-micro-coding</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/map/python-micro-coding" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/map/python-micro-coding" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/rooms</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/rooms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/rooms" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/worlds</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/worlds" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/worlds" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/worlds/algorithms-house</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/worlds/algorithms-house" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/worlds/algorithms-house" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/worlds/data-structures-cabin</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/worlds/data-structures-cabin" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/worlds/data-structures-cabin" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/worlds/algorithms-quest</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/worlds/algorithms-quest" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/worlds/algorithms-quest" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/worlds/big-o-city</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/worlds/big-o-city" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/worlds/big-o-city" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/worlds/graph-manor</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/worlds/graph-manor" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/worlds/graph-manor" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/dojo/duel</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/dojo/duel" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/dojo/duel" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/dojo/quiz</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/dojo/quiz" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/dojo/quiz" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/keepers-and-first-signs</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/keepers-and-first-signs" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/keepers-and-first-signs" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/search-and-order</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/search-and-order" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/search-and-order" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/motion-and-state</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/motion-and-state" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/motion-and-state" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/strategy-shapes</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/strategy-shapes" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/strategy-shapes" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/structure-rooms</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/structure-rooms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/structure-rooms" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/paradigm-signs</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/paradigm-signs" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/paradigm-signs" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/field-signs</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/field-signs" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/field-signs" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/helper-steps-and-rooms</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/helper-steps-and-rooms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/helper-steps-and-rooms" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/rooms-of-record</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/rooms-of-record" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/rooms-of-record" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/props-of-the-run</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/props-of-the-run" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/props-of-the-run" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/props-of-cabinets-and-chains</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/props-of-cabinets-and-chains" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/props-of-cabinets-and-chains" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/props-of-boards-and-floors</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/props-of-boards-and-floors" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/props-of-boards-and-floors" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/props-of-shelves-and-machines</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/props-of-shelves-and-machines" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/props-of-shelves-and-machines" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/read-between-the-clues</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/read-between-the-clues" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/read-between-the-clues" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/grammar/separate-the-signals</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/grammar/separate-the-signals" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/grammar/separate-the-signals" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/arrays</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/arrays" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/arrays" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/strings</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/strings" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/strings" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/hash-maps</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/hash-maps" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/hash-maps" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/linked-lists</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/linked-lists" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/linked-lists" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/stacks-queues</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/stacks-queues" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/stacks-queues" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/trees</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/trees" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/trees" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/tries</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/tries" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/tries" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/heaps</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/heaps" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/heaps" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/matrices</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/matrices" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/matrices" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/database</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/database" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/database" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/backtracking</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/backtracking" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/backtracking" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/graphs</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/graphs" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/graphs" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/binary-search</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/binary-search" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/binary-search" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/dynamic-programming</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/dynamic-programming" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/dynamic-programming" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/greedy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/greedy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/greedy" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/sliding-window</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/sliding-window" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/sliding-window" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/sorting</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/sorting" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/sorting" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/intervals</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/intervals" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/intervals" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/prefix-sum</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/prefix-sum" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/prefix-sum" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/math</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/math" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/math" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/streams-io</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/streams-io" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/streams-io" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/learn/memory/recall/design</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/learn/memory/recall/design" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/learn/memory/recall/design" />
+  </url>
+  <url>
+    <loc>https://linearbits.com/capture-extension.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://linearbits.com/capture-extension.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://linearbits.com/capture-extension.html" />
+  </url>
+</urlset>

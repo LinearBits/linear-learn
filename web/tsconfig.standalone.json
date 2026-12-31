@@ -1,0 +1,146 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "useDefineForClassFields": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@memory/*": [
+        "../../linear-memory-language/web/apps/memory-language/*",
+        "src/lib/memory/unavailableMemoryLanguage/*"
+      ],
+      "@memory-platform/*": [
+        "../../linear-memory-language/web/memoryPlatform/*",
+        "src/lib/memory/unavailableMemoryLanguage/*"
+      ],
+      "@linearbits/design": [
+        "../../linear-bits/packages/design/src/index.ts",
+        "node_modules/@linearbits/design/dist/index.d.ts"
+      ],
+      "@linearbits/design/components": [
+        "../../linear-bits/packages/design/src/components/index.ts",
+        "node_modules/@linearbits/design/dist/components/index.d.ts"
+      ],
+      "@linearbits/design/*": [
+        "../../linear-bits/packages/design/src/*",
+        "node_modules/@linearbits/design/dist/*"
+      ],
+      "@linearbits/shared": [
+        "../../linear-bits/packages/shared/src/index.ts",
+        "node_modules/@linearbits/shared/dist/index.d.ts"
+      ],
+      "@linearbits/shared/*": [
+        "../../linear-bits/packages/shared/src/*",
+        "node_modules/@linearbits/shared/dist/*"
+      ],
+      "@linearbits/shell-kit": [
+        "../../linear-bits/packages/shell-kit/src/index.ts",
+        "node_modules/@linearbits/shell-kit/dist/index.d.ts"
+      ],
+      "@linearbits/shell-kit/*": [
+        "../../linear-bits/packages/shell-kit/src/*",
+        "node_modules/@linearbits/shell-kit/dist/*"
+      ],
+      "@linearbits/sdk": [
+        "../../linear-bits/packages/sdk/src/index.ts",
+        "node_modules/@linearbits/sdk/dist/index.d.ts"
+      ],
+      "@linearbits/sdk/plugin": ["../../linear-bits/packages/sdk/src/plugin/index.ts"],
+      "@linearbits/sdk/course-authoring": ["../../linear-bits/packages/sdk/src/plugin/courseAuthoring.ts"],
+      "@linearbits/sdk/course-toolkit": ["../../linear-bits/packages/sdk/src/plugin/courseToolkit.ts"],
+      "@linearbits/sdk/course-practice": ["../../linear-bits/packages/sdk/src/plugin/course-practice.ts"],
+      "@linearbits/sdk/micro-coding-authoring": ["../../linear-bits/packages/sdk/src/plugin/microCodingAuthoring.ts"],
+      "@linearbits/sdk/*": [
+        "../../linear-bits/packages/sdk/src/*",
+        "node_modules/@linearbits/sdk/dist/*"
+      ],
+      "@linearbits/realtime": [
+        "../../linear-bits/packages/realtime/src/index.ts",
+        "node_modules/@linearbits/realtime/dist/index.d.ts"
+      ],
+      "@linearbits/rooms-3d": [
+        "../../linear-bits/packages/rooms-3d/src/index.ts",
+        "node_modules/@linearbits/rooms-3d/dist/index.d.ts"
+      ],
+      "@linearbits/rooms-3d/*": [
+        "../../linear-bits/packages/rooms-3d/src/*",
+        "../../linear-bits/packages/rooms-3d/dist/*.d.ts"
+      ],
+      "@linearbits/block-editor": ["../../linear-bits/packages/block-editor/src/index.ts"],
+      "@linearbits/block-editor/*": ["../../linear-bits/packages/block-editor/src/*"],
+      "@linearbits/code-puzzle": ["../../linear-bits/packages/code-puzzle/src/index.ts"],
+      "@linearbits/code-puzzle/*": ["../../linear-bits/packages/code-puzzle/src/*"],
+      "@linearbits/draft-editor": ["../../linear-bits/packages/draft-editor/src/index.ts"],
+      "@linearbits/draft-editor/*": ["../../linear-bits/packages/draft-editor/src/*"],
+      "@linearbits/typealong": ["../../linear-bits/packages/typealong/src/index.ts"],
+      "@linearbits/typealong/*": ["../../linear-bits/packages/typealong/src/*"],
+      "@linearbits/recording-tools": ["../../linear-bits/packages/recording-tools/src/index.ts"],
+      "@linearbits/recording-tools/*": ["../../linear-bits/packages/recording-tools/src/*"],
+      "@linearbits/runtime": ["../../linear-bits/packages/anim-runtime/src/index.ts"],
+      "@linearbits/runtime/*": ["../../linear-bits/packages/anim-runtime/src/*"],
+      "@linear-anim/runtime": ["../../linear-bits/packages/anim-runtime/src/index.ts"],
+      "@linear-anim/runtime/*": ["../../linear-bits/packages/anim-runtime/src/*"],
+      "@linear-anim/animations": ["../../linear-bits/packages/anim-animations/src/entry.ts"],
+      "@linear-anim/animations/*": ["../../linear-bits/packages/anim-animations/*"],
+      "@linearbits/ext-animation-hub": ["../extensions/animation-hub/src/module.ts"],
+      "@linearbits/ext-animation-hub/*": ["../extensions/animation-hub/src/*"],
+      "@linearbits/ext-course-workbench": ["../extensions/course-workbench/src/module.ts"],
+      "@linearbits/ext-course-workbench/*": ["../extensions/course-workbench/src/*"],
+      "@linearbits/ext-study-journal": ["../extensions/study-journal/src/module.ts"],
+      "@linearbits/ext-study-journal/*": ["../extensions/study-journal/src/*"],
+      "@linearbits/encyclopedia": ["../../linear-encyclopedia/dist/index.d.ts"],
+      "@linearbits/encyclopedia/*": ["../../linear-encyclopedia/dist/*"],
+      "@linearbits/course-algorithms/*": ["../../linear-courses/courses/algorithms/*"],
+      "@linearbits/course-data-structures/*": ["../../linear-courses/courses/data-structures/*"],
+      "@linearbits/course-design/*": ["../../linear-courses/courses/design/*"],
+      "@linearbits/course-go/*": ["../../linear-courses/courses/go/*"],
+      "@linearbits/course-java/*": ["../../linear-courses/courses/java/*"],
+      "@linearbits/course-math/*": ["../../linear-courses/courses/math/*"],
+      "@linearbits/course-python/*": ["../../linear-courses/courses/python/*"],
+      "react": ["node_modules/@types/react/index.d.ts"],
+      "react/jsx-runtime": ["node_modules/@types/react/jsx-runtime.d.ts"],
+      "react/jsx-dev-runtime": ["node_modules/@types/react/jsx-dev-runtime.d.ts"],
+      "react-dom": ["node_modules/@types/react-dom/index.d.ts"],
+      "react-dom/client": ["node_modules/@types/react-dom/client.d.ts"],
+      "react-dom/server": ["node_modules/@types/react-dom/server.d.ts"],
+      "react-dom/*": ["node_modules/@types/react-dom/*"],
+      "lucide-react": ["node_modules/lucide-react/dist/lucide-react.d.ts"],
+      "react-router-dom": ["node_modules/react-router-dom/dist/index.d.ts"],
+      "@tanstack/react-query": ["node_modules/@tanstack/react-query/build/modern/index.d.ts"],
+      "csstype": ["node_modules/csstype"],
+      "@types/react": ["node_modules/@types/react"]
+    }
+  },
+  "include": ["src", "node_modules/vite-plugin-pwa/client.d.ts"],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/test/**",
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/*.live.test.ts",
+    "src/**/*.soft.test.ts",
+    "src/**/*.spec.ts",
+    "src/**/*.spec.tsx"
+  ]
+}

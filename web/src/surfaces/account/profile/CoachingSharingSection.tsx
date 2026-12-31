@@ -1,0 +1,542 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import {
+  CheckCircle2Icon,
+  FileLock2Icon,
+  Loader2Icon,
+  RefreshCwIcon,
+  ShieldCheckIcon,
+  UserRoundIcon,
+} from 'lucide-react';
+import type { EligibleEducator, LearnerSharingGrant, CoachingScope } from '@linearbits/shared';
+import { useAppRuntime } from '@/lib/runtime/RuntimeContext';
+import { LIVE_QUERY } from '@/platform/api/query/liveQuery';
+import { FormCard, FormCardContent, FormCardFooter, FormCardHeader } from '@linearbits/sdk/ui';
+import { Button } from '@linearbits/shared/ui/formControls';
+import { cn } from '@/lib/utils/cn';
+import { chromeText } from '@/shell/chromeUi';
+import { openAuthDialog } from '@/platform/session/authDialogStore';
+import { useAuth } from '@/platform/session/authContext';
+import {
+  getCoachingShares,
+  getEligibleEducators,
+  removeCoachingShare,
+  saveCoachingShare,
+} from '@/platform/api/coachingApi';
+import { usePersonalizationAccess } from '@/hooks/usePersonalizationAccess';
+import { PremiumFeatureUpsell } from '@/surfaces/learning/learn/premium/PremiumFeatureUpsell';
+import { humanizeRequestError } from '@/shell/auth/humanizeRequestError';
+import { CardHeader, IconChip } from '@/components/shared/profileUi';
+import { ExistingCoachingShares } from './ExistingCoachingShares';
+
+const SCOPES: Array<{
+  id: CoachingScope;
+  label: string;
+  description: string;
+}> = [
+  { id: 'progress', label: 'Progress', description: 'Completed activities and weak-skill totals' },
+  {
+    id: 'assessments',
+    label: 'Assessments',
+    description: 'Checkpoint scores and pass status',
+  },
+  { id: 'reviews', label: 'Reviews', description: 'Review backlog and scheduled-review evidence' },
+  {
+    id: 'assignments',
+    label: 'Assignments',
+    description: 'Let this coach assign published activities and see their status',
+  },
+  {
+    id: 'notes',
+    label: 'Coaching notes',
+    description: 'Let this coach write private notes visible only to that coach',
+  },
+];
+
+const SCOPE_LABEL_BY_ID = new Map(SCOPES.map((entry) => [entry.id, entry.label]));
+
+function sameScopes(left: CoachingScope[], right: CoachingScope[]): boolean {
+  if (left.length !== right.length) return false;
+  const sortedRight = [...right].sort();
+  return [...left].sort().every((scope, index) => scope === sortedRight[index]);
+}
+
+/**
+ * A signed-in Free account gets the Pro prompt instead of this section: granting
+ * is Pro-only. Shares made while on Pro keep working after a downgrade, so the
+ * prompt still lists them with a revoke button. Guests and Pro accounts see the
+ * section as before.
+ */
+export function CoachingSharingSection() {
+  const access = usePersonalizationAccess();
+  if (!access.needsSignIn && !access.planUnresolved && !access.canMark) {
+    return (
+      <div className="space-y-3">
+        <PremiumFeatureUpsell
+          feature="personalization"
+          title="Share your learning with a coach with Pro"
+          lede="Choosing which coaches can see your progress, notes and assignments is part of Pro."
+        />
+        <ExistingCoachingShares scopeLabelById={SCOPE_LABEL_BY_ID} />
+      </div>
+    );
+  }
+  return <CoachingSharingSectionBody />;
+}
+
+function CoachingSharingSectionBody() {
+  const runtime = useAppRuntime();
+  const { userId, isAnonymous, loading: authLoading, identityEpoch } = useAuth();
+  const accountId = !authLoading && userId && !isAnonymous ? userId : null;
+  const audienceKey = accountId ? JSON.stringify([accountId, identityEpoch]) : null;
+  const [educators, setEducators] = useState<EligibleEducator[]>([]);
+  const [shares, setShares] = useState<LearnerSharingGrant[]>([]);
+  const [drafts, setDrafts] = useState<Record<string, CoachingScope[]>>({});
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const activeMutationRef = useRef<{ audience: string } | null>(null);
+  const keepUnsavedExceptRef = useRef<string | undefined>(undefined);
+  const pendingDraftsRef = useRef<{
+    audience: string;
+    drafts: Record<string, CoachingScope[]>;
+  } | null>(null);
+  const audienceKeyRef = useRef(audienceKey);
+  audienceKeyRef.current = audienceKey;
+  const draftsRef = useRef(drafts);
+  draftsRef.current = drafts;
+  const sharesRef = useRef(shares);
+  sharesRef.current = shares;
+
+  const sharingQuery = useQuery(
+    {
+      queryKey: ['account', 'coaching-sharing', audienceKey],
+      enabled: !authLoading && Boolean(accountId && audienceKey),
+      ...LIVE_QUERY,
+      queryFn: async () => {
+        const [nextEducators, nextShares] = await Promise.all([
+          getEligibleEducators(),
+          getCoachingShares(),
+        ]);
+        return { nextEducators, nextShares, forAudience: audienceKey };
+      },
+    },
+    runtime.queryClient,
+  );
+
+  const applyLoaded = useCallback(
+    (
+      nextEducators: EligibleEducator[] | null,
+      nextShares: LearnerSharingGrant[] | null,
+      targetAudience: string,
+      keepUnsavedExcept?: string,
+    ) => {
+      // Shares are the privacy source of truth — only fail hard when that read
+      // fails. A missing educators list is an empty coaches state, not an alarm.
+      if (!nextShares) {
+        setEducators([]);
+        setShares([]);
+        setDrafts({});
+        setError(
+          'Sharing settings could not be verified. Existing coach access may still be active. Retry to review or revoke it.',
+        );
+        setLoadedFor(targetAudience);
+        setLoading(false);
+        return;
+      }
+      const listed = nextEducators ?? [];
+      const listedIds = new Set(listed.map((educator) => educator.id));
+      const orphanGrants = nextShares.filter((share) => !listedIds.has(share.educatorId));
+      const nextList = [
+        ...listed,
+        ...orphanGrants.map((share) => ({
+          id: share.educatorId,
+          displayName: share.educatorName?.trim() || 'Former coach',
+        })),
+      ];
+      // A reload after saving one coach keeps the unsaved choices for the
+      // others: it used to reset every card to the server, so ticking two
+      // coaches and saving one silently dropped the other's edits.
+      const previousScopes = (educatorId: string) =>
+        sharesRef.current.find((share) => share.educatorId === educatorId)?.scopes ?? [];
+      const unsaved = (educatorId: string) => {
+        if (keepUnsavedExcept === undefined || educatorId === keepUnsavedExcept) return null;
+        const draft = draftsRef.current[educatorId];
+        return draft && !sameScopes(draft, previousScopes(educatorId)) ? draft : null;
+      };
+      setEducators(nextList);
+      setShares(nextShares);
+      const nextDrafts: Record<string, CoachingScope[]> = Object.fromEntries(
+        nextList.map((educator) => [
+          educator.id,
+          unsaved(educator.id) ??
+            nextShares.find((share) => share.educatorId === educator.id)?.scopes ??
+            [],
+        ]),
+      );
+      const pendingDrafts =
+        pendingDraftsRef.current?.audience === targetAudience
+          ? pendingDraftsRef.current.drafts
+          : undefined;
+      if (pendingDrafts) {
+        for (const educator of nextList) {
+          const pending = pendingDrafts[educator.id];
+          if (pending) nextDrafts[educator.id] = pending;
+        }
+      }
+      if (nextEducators && pendingDraftsRef.current?.audience === targetAudience) {
+        pendingDraftsRef.current = null;
+      }
+      setDrafts(nextDrafts);
+      setError(
+        nextEducators
+          ? ''
+          : 'Eligible coaches could not be loaded. Existing sharing grants are shown; retry to review all coaches.',
+      );
+      setLoadedFor(targetAudience);
+      setLoading(false);
+    },
+    [],
+  );
+
+  const load = useCallback(
+    async (_signal?: AbortSignal, keepUnsavedExcept?: string) => {
+      if (!accountId || !audienceKey) {
+        pendingDraftsRef.current = null;
+        setEducators([]);
+        setShares([]);
+        setDrafts({});
+        setLoadedFor(null);
+        setError('Sign in free to manage who can see your learning evidence.');
+        setLoading(false);
+        return;
+      }
+      keepUnsavedExceptRef.current = keepUnsavedExcept;
+      setLoading(true);
+      setError('');
+      await sharingQuery.refetch();
+    },
+    [accountId, audienceKey, sharingQuery],
+  );
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (pendingDraftsRef.current?.audience !== audienceKey) pendingDraftsRef.current = null;
+    setBusyId(null);
+    if (!accountId || !audienceKey) {
+      setEducators([]);
+      setShares([]);
+      setDrafts({});
+      setLoadedFor(null);
+      setError('Sign in free to manage who can see your learning evidence.');
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError('');
+  }, [authLoading, accountId, audienceKey]);
+
+  useEffect(() => {
+    if (authLoading || !accountId || !audienceKey) return;
+    if (sharingQuery.isFetching) return;
+    if (sharingQuery.data?.forAudience !== audienceKey) return;
+    const keepUnsavedExcept = keepUnsavedExceptRef.current;
+    keepUnsavedExceptRef.current = undefined;
+    applyLoaded(
+      sharingQuery.data.nextEducators,
+      sharingQuery.data.nextShares,
+      audienceKey,
+      keepUnsavedExcept,
+    );
+  }, [
+    authLoading,
+    accountId,
+    audienceKey,
+    sharingQuery.data,
+    sharingQuery.dataUpdatedAt,
+    sharingQuery.isFetching,
+    applyLoaded,
+  ]);
+
+  const audienceLoaded = loadedFor === audienceKey;
+  const visibleEducators = audienceLoaded ? educators : [];
+  const visibleShares = audienceLoaded ? shares : [];
+  const viewLoading = authLoading || Boolean(accountId && (!audienceLoaded || loading));
+  const viewError =
+    !authLoading && !accountId
+      ? 'Sign in free to manage who can see your learning evidence.'
+      : audienceLoaded
+        ? error
+        : '';
+
+  const activeShareByEducator = useMemo(
+    () => new Map((audienceLoaded ? shares : []).map((share) => [share.educatorId, share])),
+    [audienceLoaded, shares],
+  );
+
+  const toggleScope = (educatorId: string, scope: CoachingScope) => {
+    if (activeMutationRef.current?.audience === audienceKey) return;
+    setDrafts((current) => {
+      const scopes = current[educatorId] ?? [];
+      return {
+        ...current,
+        [educatorId]: scopes.includes(scope)
+          ? scopes.filter((candidate) => candidate !== scope)
+          : [...scopes, scope],
+      };
+    });
+  };
+
+  const mutate = async (
+    educatorId: string,
+    request: () => ReturnType<typeof saveCoachingShare>,
+  ) => {
+    const actionAudience = audienceKey;
+    if (!actionAudience || activeMutationRef.current?.audience === actionAudience) return;
+    const token = { audience: actionAudience };
+    activeMutationRef.current = token;
+    const preserveDrafts: Record<string, CoachingScope[]> = {};
+    for (const [id, scopes] of Object.entries(drafts)) {
+      if (id === educatorId) continue;
+      const saved = shares.find((share) => share.educatorId === id)?.scopes ?? [];
+      if (scopes.length !== saved.length || scopes.some((scope) => !saved.includes(scope))) {
+        preserveDrafts[id] = scopes;
+      }
+    }
+    setBusyId(educatorId);
+    setError('');
+    try {
+      const result = await request();
+      if (audienceKeyRef.current !== actionAudience) return;
+      if (!result.ok) {
+        setError(humanizeRequestError(result, 'Could not update sharing. Please try again.'));
+        return;
+      }
+      if (Object.keys(preserveDrafts).length > 0) {
+        pendingDraftsRef.current = { audience: actionAudience, drafts: preserveDrafts };
+      }
+      await load(undefined, educatorId);
+    } finally {
+      if (activeMutationRef.current === token) activeMutationRef.current = null;
+      if (audienceKeyRef.current === actionAudience) setBusyId(null);
+    }
+  };
+
+  const save = async (educatorId: string) => {
+    const scopes = drafts[educatorId] ?? [];
+    if (scopes.length === 0) return;
+    await mutate(educatorId, () => saveCoachingShare(educatorId, scopes));
+  };
+
+  const revoke = async (educatorId: string) => {
+    await mutate(educatorId, () => removeCoachingShare(educatorId));
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="pf-card">
+        <CardHeader
+          icon={ShieldCheckIcon}
+          title="You control coaching access"
+          description="Nothing is shared by default. Choose what each coach may see or do. Your source code, mistakes, personal notes, and reflections are never shared."
+          actions={
+            <Button
+              variant="ghost"
+              size="xs"
+              onClick={() => void load()}
+              disabled={viewLoading}
+              className="active:scale-95 touch-manipulation transition-transform"
+            >
+              <RefreshCwIcon className={cn('h-3.5 w-3.5', viewLoading && 'animate-spin')} />
+              Refresh
+            </Button>
+          }
+        />
+      </div>
+
+      {viewError ? (
+        <div
+          role="alert"
+          className={cn(
+            'rounded-[var(--pf-radius-ctl)] border border-bad/30 bg-bad/10 p-3.5 text-bad',
+            chromeText.sm,
+          )}
+        >
+          <p>{viewError}</p>
+          {!accountId ? (
+            <Button
+              type="button"
+              size="xs"
+              className="mt-2 active:scale-95 touch-manipulation transition-transform"
+              onClick={() => openAuthDialog({ tab: 'signup', source: 'coaching-sharing' })}
+            >
+              Sign in free
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {!authLoading && !accountId ? (
+        <div aria-hidden="true" className="pf-card">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="pf-subhead">Granular evidence scopes you control</span>
+            <span className="pf-pill" data-tone="muted">
+              Private by default
+            </span>
+          </div>
+          <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2.5">
+            {SCOPES.slice(0, 3).map((scope) => (
+              <div key={scope.id} className="pf-inset">
+                <p className="text-xs font-semibold text-ink">{scope.label}</p>
+                <p className="mt-0.5 text-[0.6875rem] leading-relaxed text-ink3">
+                  {scope.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {viewLoading ? (
+        <div role="status" className="pf-card flex items-center gap-2.5 text-ink3">
+          <Loader2Icon className="h-4 w-4 animate-spin text-[var(--ph,var(--accent))]" />
+          <span className={chromeText.sm}>Loading privacy settings…</span>
+        </div>
+      ) : null}
+
+      {!viewLoading && !viewError && visibleEducators.length === 0 && visibleShares.length === 0 ? (
+        <div className="pf-empty">
+          <IconChip icon={FileLock2Icon} size="lg" />
+          <p className={cn('max-w-sm text-ink3', chromeText.sm)}>
+            No eligible coaches are available. Your evidence remains private.
+          </p>
+        </div>
+      ) : null}
+
+      {!viewLoading
+        ? visibleEducators.map((educator) => {
+            const active = activeShareByEducator.get(educator.id)?.scopes ?? [];
+            const draft = drafts[educator.id] ?? [];
+            const changed = !sameScopes(active, draft);
+            const isShared = active.length > 0;
+            return (
+              <article
+                key={educator.id}
+                className="min-w-0 [overflow-wrap:anywhere]"
+                aria-label={educator.displayName}
+              >
+                <FormCard className="pf-card">
+                  <FormCardHeader
+                    icon={<IconChip icon={UserRoundIcon} />}
+                    title={educator.displayName}
+                    description={
+                      isShared
+                        ? `Shared: ${active
+                            .map((scope) => SCOPE_LABEL_BY_ID.get(scope) ?? scope)
+                            .join(', ')}`
+                        : 'Private'
+                    }
+                    actions={
+                      isShared ? (
+                        <span className="pf-pill" data-tone="good">
+                          <CheckCircle2Icon className="h-3 w-3" />
+                          Active
+                        </span>
+                      ) : (
+                        <span className="pf-pill" data-tone="muted">
+                          <FileLock2Icon className="h-3 w-3" />
+                          Not shared
+                        </span>
+                      )
+                    }
+                  />
+                  <FormCardContent>
+                    <fieldset className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2.5">
+                      <legend className="sr-only">
+                        Coaching access for {educator.displayName}
+                      </legend>
+                      {SCOPES.map((scope) => (
+                        <label
+                          key={scope.id}
+                          className={cn(
+                            'group flex min-w-0 cursor-pointer items-start gap-2.5 rounded-md border p-3 transition-colors duration-150 touch-manipulation',
+                            draft.includes(scope.id)
+                              ? 'border-[var(--ph-line)] bg-[var(--ph-soft)]'
+                              : 'border-edge bg-panel hover:border-[var(--ph-line)]',
+                          )}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={draft.includes(scope.id)}
+                            disabled={busyId === educator.id}
+                            onChange={() => toggleScope(educator.id, scope.id)}
+                            className="pf-check mt-0.5"
+                          />
+                          <span>
+                            <span className="block text-xs font-semibold text-ink">
+                              {scope.label}
+                            </span>
+                            <span className={cn('mt-0.5 block leading-4 text-ink3', chromeText.xs)}>
+                              {scope.description}
+                            </span>
+                          </span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  </FormCardContent>
+                  <FormCardFooter
+                    dirty={changed}
+                    hint={
+                      <span className="tabular-nums" aria-live="polite">
+                        {changed && isShared && draft.length === 0
+                          ? 'Choose Revoke all access to stop sharing with this coach.'
+                          : `${draft.length} of ${SCOPES.length} selected${changed ? ' · Unsaved changes' : ''}`}
+                      </span>
+                    }
+                  >
+                    {changed ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={busyId !== null}
+                        onClick={() =>
+                          setDrafts((current) => ({ ...current, [educator.id]: [...active] }))
+                        }
+                      >
+                        Cancel
+                      </Button>
+                    ) : null}
+                    {isShared ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={busyId !== null}
+                        onClick={() => void revoke(educator.id)}
+                      >
+                        <FileLock2Icon className="h-3.5 w-3.5" />
+                        Revoke all access
+                      </Button>
+                    ) : null}
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      disabled={busyId !== null || draft.length === 0 || !changed}
+                      onClick={() => void save(educator.id)}
+                    >
+                      {busyId === educator.id ? (
+                        <Loader2Icon className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <ShieldCheckIcon className="h-3.5 w-3.5" />
+                      )}
+                      {isShared ? 'Save access' : 'Share selected access'}
+                    </Button>
+                  </FormCardFooter>
+                </FormCard>
+              </article>
+            );
+          })
+        : null}
+    </div>
+  );
+}

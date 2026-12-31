@@ -1,0 +1,501 @@
+import { STORAGE_KEYS } from '@/store/storageKeys';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useAppRuntime } from '@/lib/runtime/RuntimeContext';
+import { useLiveCatalog } from '@/content/catalogStore';
+import { copyText } from '@/platform/clipboard';
+import { useOptionalWorkspaceNavigation } from '@/store/workspace';
+
+import { useAccountCoachHighlightItems } from '@/store/user-prefs/coachHighlights';
+import {
+  type AssessmentData,
+  type ProgressData,
+  type ReadingData,
+  type SrsData,
+} from '@/store/persistence';
+import { readStorageText } from '@/store/persistence/storage';
+import { LAST_ITEM_KEY } from '@/store/workspace/workspaceConstants';
+import { schedulableSrsCards, useDueCount, useReviewQueue } from '@/store/study';
+import { useTypeAlongProgress } from '@/store/persistence/typeAlongProgress';
+import { useMemorizationEntitlement } from '@/surfaces/learning/learn/premium/useMemorizationEntitlement';
+import { useActiveReview } from '@/store/study/reviewSession';
+import { useOptionalEntitlements } from '@linearbits/shared/billing/EntitlementsProvider';
+import { useLockHold } from '@/surfaces/commerce/billing/cards/ContentLockChip';
+import { useAuthOptional } from '@/platform/session/authContext';
+import { useFeatureGate } from '@/platform/config/useSiteConfigFeatures';
+import { ROUTE_FLAG_GATES } from '@/lib/navigation/routeDefs';
+import {
+  saveLearnProfile,
+  useDeviceLearnProfile,
+  useLearnProfile,
+} from '@/store/persistence/learnProfile';
+import { usePersonalizationAccess } from '@/surfaces/learning/learn/marks/useProblemMarksAccount';
+import { useFeaturePlanAccess } from '@/surfaces/learning/learn/premium/featurePlanAccess';
+import { cityBadgeForItem } from './city/learnCityDistricts';
+import type { CompanionSignals } from './city/learnCompanion';
+import { CommandCenterGrid } from './CommandCenterGrid';
+import { DashboardAlerts } from './DashboardAlerts';
+import { useDashboardAggregates } from './useDashboardAggregates';
+import { LearnerCard } from './LearnerCard';
+import { DashboardWelcomeCard } from './DashboardWelcomeCard';
+import { isFirstRunLearner } from '@/store/learn/firstRunLearner';
+import { HabitStrip } from './HabitStrip';
+import { useIsPracticeBlocked } from '@/surfaces/learning/learn/premium/CatalogItemGate';
+import { useProgression } from '@/hooks/useProgression';
+import { armStageCarry } from '@/store/study/studioStageCarry';
+import { useCommandCenterDailyChallenge } from './learningCommandCenterDailyChallenge';
+import {
+  buildRunQueueLegs,
+  buildRunQueueSteps,
+  coachBriefText,
+  featuredCourseJourneys,
+  visibleMissions,
+} from './learningCommandCenterModel';
+import { useCommandCenterPrimaryAction } from './learningCommandCenterPrimaryAction';
+import { useCommandCenterRecommendation } from './learningCommandCenterRecommendation';
+import {
+  buildLearningInsights,
+  coachNextActionLine,
+  daysUntilInterview,
+  learningProfileWithEdit,
+  normalizeLearningProfile,
+  stateResolverFor,
+} from './learningInsights';
+const QuotaWarningBanner = lazy(() =>
+  import('@/surfaces/commerce/billing/usage/QuotaWarningBanner').then((m) => ({
+    default: m.QuotaWarningBanner,
+  })),
+);
+import './dashboard-command-center.css';
+
+interface LearningCommandCenterProps {
+  progress: ProgressData;
+  readings: ReadingData;
+  assessments: AssessmentData;
+  srs: SrsData;
+  weekDone: number;
+  weeklyGoal: number;
+  activityDays: Record<string, number>;
+  streak: number;
+  onOpenProblem: (id: string, options?: { stage?: string }) => void;
+  onEnterPlans: () => void;
+  onEnterMap: (courseId?: string) => void;
+  onEnterMobile: () => void;
+  onEnterOnboarding?: () => void;
+  onWeeklyGoalChange: (value: number) => void;
+}
+
+export function LearningCommandCenter({
+  progress,
+  readings,
+  assessments,
+  srs,
+  weekDone,
+  weeklyGoal,
+  activityDays,
+  streak,
+  onOpenProblem,
+  onEnterPlans,
+  onEnterMap,
+  onEnterMobile,
+  onEnterOnboarding,
+  onWeeklyGoalChange,
+}: LearningCommandCenterProps) {
+  const runtime = useAppRuntime();
+  const auth = useAuthOptional();
+  const workspaceNav = useOptionalWorkspaceNavigation();
+  const openStudioTool = (href: string) => {
+    if (workspaceNav) workspaceNav.navigateToAppUrl(href);
+    else window.location.assign(href);
+  };
+  const { requireAccount } = usePersonalizationAccess();
+  const entitlements = useOptionalEntitlements();
+  const lockHold = useLockHold();
+  const featureGate = useFeatureGate();
+  // Each studio link renders only while its Learn route is open.
+  const plansLinkOn = featureGate(ROUTE_FLAG_GATES.plans.keys);
+  const memoryLinkOn = featureGate(ROUTE_FLAG_GATES['learn-memory'].keys);
+  const certificationsLinkOn = featureGate(ROUTE_FLAG_GATES.certifications.keys);
+  const collabLinkOn = featureGate(ROUTE_FLAG_GATES.interviews.keys);
+  // Mock interviews and live boards sit behind the canvas plan wall.
+  const canvasLocked = useFeaturePlanAccess('canvas').locked;
+  const analyticsLinkOn = featureGate(ROUTE_FLAG_GATES.analytics.keys);
+  const studioLinksOn =
+    plansLinkOn || memoryLinkOn || certificationsLinkOn || collabLinkOn || analyticsLinkOn;
+  const ownerId = auth?.userId ?? '';
+  const savedCoachItems = useAccountCoachHighlightItems(ownerId || null);
+  const catalog = useLiveCatalog();
+  const storedProfile = useLearnProfile();
+  const deviceProfile = useDeviceLearnProfile();
+  // Normalized on read, never on write: the raw value round-trips through sync so
+  // a field a newer client added is preserved rather than flattened away here.
+  // Company, date, and daily load live on the device even before Pro sync, so
+  // today's queue can follow them. The rest of the profile stays on the
+  // personalization scope.
+  const profile = useMemo(() => {
+    const scoped = normalizeLearningProfile(storedProfile.profile);
+    const device = normalizeLearningProfile(deviceProfile.profile);
+    return {
+      ...scoped,
+      targetCompanyId: device.targetCompanyId,
+      interviewDate: device.interviewDate,
+      dailyMinutes: device.dailyMinutes,
+      prepWindow: device.prepWindow,
+    };
+  }, [deviceProfile.profile, storedProfile.profile]);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  // Owns the reset timer so navigating away mid-toast doesn't set state on an
+  // unmounted dashboard (the tri-state here doesn't fit `useCopyFeedback`).
+  const copyResetTimer = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (copyResetTimer.current !== null) window.clearTimeout(copyResetTimer.current);
+    },
+    [],
+  );
+  const lastItemId = readStorageText(LAST_ITEM_KEY, null)?.trim() ?? '';
+  // Bumped by the header's no-date chip; the queue opens its plan editor on change.
+  const [planOpenRequest, setPlanOpenRequest] = useState(0);
+
+  // A locked item must never be dealt as a daily challenge, a step or a CTA.
+  const isPracticeBlocked = useIsPracticeBlocked();
+  const { daily, withheldDailyId } = useCommandCenterDailyChallenge(
+    catalog,
+    progress,
+    isPracticeBlocked,
+  );
+  const progression = useProgression();
+  const typeAlong = useTypeAlongProgress();
+  // Queue/count/run hooks are gated internally; this instance drives the
+  // mission filter and the board's review readings.
+  const memorization = useMemorizationEntitlement();
+  const reviewQueue = useReviewQueue();
+  const dueCount = useDueCount();
+  const activeReview = useActiveReview(ownerId);
+  const scheduled = useMemo(() => schedulableSrsCards(srs.cards, catalog), [catalog, srs]);
+  // One resolver for every learning-state read on this page — insights, the
+  // recommendation walk, the featured courses and the queue steps each resolved
+  // the same items again, two of them uncached. Its cache is keyed on the Item
+  // object, so a thin -> live catalog swap cannot serve a superseded item's state.
+  const stateFor = useMemo(
+    () =>
+      stateResolverFor({
+        progress,
+        readings,
+        assessments,
+        srs,
+        ...(typeAlong != null ? { typeAlong } : {}),
+      }),
+    [progress, readings, assessments, srs, typeAlong],
+  );
+  // The build reads four profile fields. Keying it on the whole profile made
+  // every other field — the target role, guide settings — walk the catalog again.
+  const insightProfile = useMemo(
+    () => ({
+      roleFocus: profile.roleFocus,
+      experienceLevel: profile.experienceLevel,
+      dailyMinutes: profile.dailyMinutes,
+      interviewDate: profile.interviewDate,
+      targetCompanyId: profile.targetCompanyId,
+    }),
+    [
+      profile.roleFocus,
+      profile.experienceLevel,
+      profile.dailyMinutes,
+      profile.interviewDate,
+      profile.targetCompanyId,
+    ],
+  );
+  const insights = useMemo(
+    () =>
+      buildLearningInsights({
+        catalog,
+        progress,
+        readings,
+        assessments,
+        srs,
+        typeAlong,
+        weekDone,
+        weeklyGoal,
+        profile: insightProfile,
+        scheduled,
+        stateFor,
+        reviewAllowed: memorization.allowed,
+      }),
+    [
+      catalog,
+      progress,
+      readings,
+      assessments,
+      srs,
+      typeAlong,
+      weekDone,
+      weeklyGoal,
+      insightProfile,
+      scheduled,
+      stateFor,
+      memorization.allowed,
+    ],
+  );
+  // One place computes every review-derived reading, and the three-state
+  // entitlement gate sits at that DATA seam: while the answer is outstanding
+  // or withheld the numbers are never produced, so nothing downstream can leak
+  // one by forgetting to check.
+  const aggregates = useDashboardAggregates({
+    catalog,
+    srs,
+    topicJourneys: insights.topicJourneys,
+    scheduled,
+  });
+  const missions = useMemo(
+    () => visibleMissions(insights.missions, catalog, activeReview, memorization.allowed),
+    [catalog, insights, activeReview, memorization.allowed],
+  );
+  // Recomputed from the missions actually shown. `insights.todayMinutes` is the
+  // pre-filter total, so a locked account — whose review mission is dropped
+  // above — was still quoted the minutes for work it was not being given.
+  const todayMinutes = useMemo(
+    () => missions.reduce((sum, mission) => sum + mission.minutes, 0),
+    [missions],
+  );
+  // What the plan editor and the copied brief may state. `insights` is built
+  // from the RAW mission list, so for a locked account its agenda and minutes
+  // still quote the review mission this page has stripped — a due count that
+  // account is not allowed to see.
+  const displayedInsights = useMemo(
+    () => ({
+      ...insights,
+      todayMinutes,
+      coachAgenda: [
+        insights.coachAgenda[0] ?? '',
+        insights.coachAgenda[1] ?? '',
+        coachNextActionLine(missions[0]),
+      ],
+    }),
+    [insights, missions, todayMinutes],
+  );
+
+  // First-run stands the hero down, so no recommendation is on screen — an
+  // impression recorded then could never convert and pollutes the feedback loop.
+  const firstRun = isFirstRunLearner(progress, activityDays, readings);
+  // The welcome replaces the hero and the wallet card only while it is on
+  // screen. Once dismissed (its X, or finishing /start) a learner with no
+  // activity yet still needs a "next up" — otherwise the masthead is empty.
+  const [welcomeDismissed, setWelcomeDismissed] = useState(
+    () => readStorageText(STORAGE_KEYS.LEARN_WELCOME_DISMISSED, null) === '1',
+  );
+  const welcomeOpen = firstRun && !welcomeDismissed;
+  const recommendation = useCommandCenterRecommendation({
+    catalog,
+    progressStats: progress.stats,
+    stateFor,
+    missions,
+    reviewQueue,
+    scheduled,
+    isPracticeBlocked,
+    heroShown: !welcomeOpen,
+  });
+  const days = daysUntilInterview(profile.interviewDate);
+  const featuredCourses = useMemo(
+    () => featuredCourseJourneys(catalog, (item) => stateFor(item).completed),
+    [catalog, stateFor],
+  );
+
+  const updateProfile = (next: Partial<typeof profile>) => {
+    if (!requireAccount()) return;
+    // Into the store it writes to, never the normalized view of it.
+    saveLearnProfile(learningProfileWithEdit(deviceProfile.profile, next));
+  };
+
+  const refreshPlan = () => void entitlements?.refresh?.();
+  // The header's one next action. During first-run the welcome (inside the
+  // guide card) is the focal point, so the hero stands down for that visit.
+  const { hero, startMission } = useCommandCenterPrimaryAction({
+    catalog,
+    missions,
+    recommendation,
+    scheduled,
+    ownerId,
+    reviewAllowed: memorization.allowed,
+    dueCount,
+    activeReview,
+    lockHold,
+    isPracticeBlocked,
+    heroShown: !welcomeOpen,
+    onRefreshPlan: refreshPlan,
+    onOpenProblem,
+  });
+
+  const copyCoachBrief = async () => {
+    const ok = await copyText(coachBriefText(displayedInsights, missions));
+    setCopyState(ok ? 'copied' : 'failed');
+    if (copyResetTimer.current !== null) window.clearTimeout(copyResetTimer.current);
+    copyResetTimer.current = window.setTimeout(() => setCopyState('idle'), 1800);
+  };
+
+  const steps = buildRunQueueSteps({
+    catalog,
+    lastItem: lastItemId ? catalog.getItem(lastItemId) : undefined,
+    daily,
+    dailyItem: daily.itemId ? catalog.getItem(daily.itemId) : undefined,
+    withheldDailyItem: withheldDailyId ? catalog.getItem(withheldDailyId) : undefined,
+    missions,
+    dueCount,
+    activeReview,
+    reviewAllowed: memorization.allowed,
+    lockHold,
+    isPracticeBlocked,
+    isCompleted: (item) => stateFor(item).completed,
+    // Guide chips only while the learner has left the badges on.
+    guideFor: (itemId) =>
+      itemId && profile.guideChips ? cityBadgeForItem(catalog, itemId) : undefined,
+    onOpenProblem,
+    // Arm the stage carry rather than the persisted position: the studio seeds
+    // its opening stage from the URL (or a carry), so a saved position would no
+    // longer be read and the card would open on Understand.
+    onOpenDaily: (itemId) => {
+      armStageCarry('overview', runtime);
+      onOpenProblem(itemId);
+    },
+    onStartMission: (mission) => void startMission(mission),
+    onRefreshPlan: refreshPlan,
+  });
+  // Computed once and shared: the widget's stat and the guide's signals.
+  const doneCount = steps.filter((step) => step.done).length;
+  const legs = buildRunQueueLegs({
+    topicJourneys: insights.topicJourneys,
+    courses: featuredCourses,
+    isPracticeBlocked,
+    onOpenProblem,
+    onEnterMap,
+  });
+
+  const waypoint =
+    insights.phase.id === 'rehearsal' || insights.phase.id === 'sprint'
+      ? { guidance: insights.phase.guidance, onEnterPlans }
+      : null;
+
+  // Everything the guide is allowed to speak about, straight off the same
+  // readings the strip and the queue render.
+  const companionSignals: CompanionSignals = {
+    firstRun,
+    dueCount: memorization.allowed ? dueCount : 0,
+    stepsDone: doneCount,
+    stepsTotal: steps.length,
+    todayMinutes,
+    streak,
+  };
+
+  const startReviewsNow = () => {
+    const reviewMission = missions.find((m) => m.id === 'review');
+    if (reviewMission) {
+      void startMission(reviewMission);
+    } else if (dueCount > 0) {
+      void startMission({
+        id: 'review',
+        eyebrow: 'Reviews',
+        title: 'Due reviews',
+        detail: '',
+        itemId: null,
+        minutes: 10,
+      });
+    }
+  };
+
+  return (
+    <section
+      className="learning-command flex flex-col gap-5 w-full max-w-[82rem] mx-auto pt-2 pb-6"
+      aria-label="My Learning Studio"
+      data-first-run={welcomeOpen ? 'true' : undefined}
+    >
+      {/* Top Banner: Real-time learning alerts & notices */}
+      <DashboardAlerts
+        dueToday={aggregates.due ? aggregates.due.forecast.today : null}
+        memorization={aggregates.memorization}
+        signedIn={Boolean(auth?.configured && auth.profile && !auth.isAnonymous)}
+        streak={streak}
+        activityDays={activityDays}
+        progression={progression}
+        dailyCompletedToday={daily.completedToday}
+        dailyDeclinedByServer={daily.declinedByServer}
+      />
+
+      <Suspense fallback={null}>
+        <QuotaWarningBanner />
+      </Suspense>
+
+      {/* Prominent Hero: Learner Card with Next Action, Daily Challenge & Streak */}
+      <section
+        className="learn-studio-profile w-full"
+        aria-label="Your learning profile and progress"
+      >
+        <LearnerCard
+          accountSeed={auth?.profile?.avatar_seed}
+          learnerLabel={profile.learnerName || auth?.profile?.display_name || ''}
+          level={progression.level}
+          readiness={insights.readiness}
+          companionSettings={{
+            guideId: profile.guideId,
+            guideVoice: profile.guideVoice,
+            learnerName: profile.learnerName,
+            guideChips: profile.guideChips,
+          }}
+          companionSignals={companionSignals}
+          onCompanionSave={(next) => updateProfile(next)}
+          strip={<HabitStrip />}
+          hero={hero}
+          firstRun={welcomeOpen}
+        >
+          {welcomeOpen ? (
+            <DashboardWelcomeCard
+              onDismiss={() => setWelcomeDismissed(true)}
+              onOpenProblem={onOpenProblem}
+              onEnterPlans={onEnterPlans}
+              onEnterMobile={onEnterMobile}
+              {...(onEnterOnboarding ? { onEnterOnboarding } : {})}
+            />
+          ) : null}
+        </LearnerCard>
+      </section>
+
+      <CommandCenterGrid
+        steps={steps}
+        legs={legs}
+        doneCount={doneCount}
+        todayMinutes={todayMinutes}
+        waypoint={waypoint}
+        days={days}
+        profile={profile}
+        insights={insights}
+        displayedInsights={displayedInsights}
+        weeklyGoal={weeklyGoal}
+        weekDone={weekDone}
+        streak={streak}
+        activityDays={activityDays}
+        copyState={copyState}
+        planOpenRequest={planOpenRequest}
+        aggregates={aggregates}
+        dueCount={dueCount}
+        progression={progression}
+        welcomeOpen={welcomeOpen}
+        studioLinks={{
+          visible: studioLinksOn,
+          plansLinkOn,
+          memoryLinkOn,
+          certificationsLinkOn,
+          collabLinkOn,
+          analyticsLinkOn,
+          canvasLocked,
+          savedCoachCount: savedCoachItems.length,
+        }}
+        onOpenStudioTool={openStudioTool}
+        onUpdateProfile={updateProfile}
+        onWeeklyGoalChange={onWeeklyGoalChange}
+        onCopyCoachBrief={() => void copyCoachBrief()}
+        onOpenProblem={onOpenProblem}
+        onEnterMap={onEnterMap}
+        onStartReviews={startReviewsNow}
+        onRequestPlanOpen={() => setPlanOpenRequest((count) => count + 1)}
+      />
+    </section>
+  );
+}
