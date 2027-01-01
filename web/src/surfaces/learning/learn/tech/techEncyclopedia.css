@@ -975,8 +975,8 @@
 }
 
 .tech-skill-panel--good {
-  border-color: color-mix(in oklab, var(--good, #18794e) 28%, var(--edge));
-  background: color-mix(in oklab, var(--good, #18794e) 6%, var(--panel, var(--surface)));
+  border-color: color-mix(in oklab, var(--good, #0e7e4e) 28%, var(--edge));
+  background: color-mix(in oklab, var(--good, #0e7e4e) 6%, var(--panel, var(--surface)));
 }
 
 .tech-skill-panel--muted {
