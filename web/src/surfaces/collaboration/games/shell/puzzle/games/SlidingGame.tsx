@@ -12,7 +12,14 @@ import { useArcadeStrings } from '../../locale';
 import { IMG_H, IMG_W } from '../catArt';
 import { Confetti, GameBoard, GameToolbar, TOOL_BTN, WIN_BTN, WinCard } from '../gameCanvas';
 import { MuteToggle, PeekOverlay, PeekToggle, SizeSelect, useGameMute } from '../gameControls';
-import { formatTime, playMiss, playTick, playWin, recordScore } from '../lib';
+import {
+  formatTime,
+  playMiss,
+  playTick,
+  playWin,
+  recordScore,
+  subscribeBestScores,
+} from '../lib';
 import { PhotoPicker, type PictureDef } from '../photoPicker';
 import { useGameNightChannel, useSeat } from '../room';
 import { isSolved, shuffledSlots, SLIDE_MARGIN, slideNodes } from './slidingLib';
@@ -40,6 +47,7 @@ function SlidingBoard({
     [t],
   );
   const [size, setSize] = useState<SlideSize>(SIZES[0]);
+  useEffect(() => subscribeBestScores(), []);
   const [slots, setSlots] = useState<(number | null)[]>(() =>
     shuffledSlots(SIZES[0].rows, SIZES[0].cols),
   );

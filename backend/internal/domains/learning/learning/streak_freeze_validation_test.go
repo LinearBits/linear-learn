@@ -113,3 +113,43 @@ func TestStreakFreezeDoesNotSpendWhenActivityCannotBeRead(t *testing.T) {
 		t.Fatalf("status=%d freezes=%v body=%s", rec.Code, store.freezes, rec.Body.String())
 	}
 }
+
+type failOnSecondListActivityStore struct {
+	ActivityDayStore
+	calls int
+}
+
+func (s *failOnSecondListActivityStore) ListActivityDays(context.Context, string, time.Time, *time.Location) ([]time.Time, error) {
+	s.calls++
+	if s.calls > 1 {
+		return nil, errors.New("post-commit summary unavailable")
+	}
+	return nil, nil
+}
+
+func TestStreakFreezeReturnsDegradedSuccessWhenPostCommitSummaryFails(t *testing.T) {
+	store := &commercialLearningFakeStore{}
+	h := NewHandler(store, freeAuth())
+	h.activityDays = &failOnSecondListActivityStore{}
+	now := time.Date(2026, time.December, 15, 12, 0, 0, 0, time.UTC)
+	h.now = func() time.Time { return now }
+
+	rec := httptest.NewRecorder()
+	h.handleUseStreakFreeze(rec, httptest.NewRequest("POST", "/api/learning/streak-freezes", strings.NewReader(`{"date":"2026-12-12"}`)))
+	if rec.Code != 200 || len(store.freezes) != 1 {
+		t.Fatalf("status=%d freezes=%v body=%s", rec.Code, store.freezes, rec.Body.String())
+	}
+	var summary streakFreezeSummaryResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &summary); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(summary.Freezes, []string{"2026-12-12"}) {
+		t.Fatalf("freezes = %v", summary.Freezes)
+	}
+	if summary.MonthlyAllowance != freeMonthlyStreakFreezes {
+		t.Fatalf("monthlyAllowance = %d", summary.MonthlyAllowance)
+	}
+	if summary.StudiedDates == nil {
+		t.Fatalf("studiedDates should be non-nil slice")
+	}
+}

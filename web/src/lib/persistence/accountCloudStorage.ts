@@ -265,10 +265,14 @@ export function hydrateFromAccountCloud<T>(options: {
         hydrationRetryTimers.add(timer);
         return;
       }
-      hydratedEpochs.add(epochKey);
-      if (read.value !== null && read.value !== undefined) {
+      if (
+        read.value !== null &&
+        read.value !== undefined &&
+        (read.status === undefined || read.status === 200 || read.status === 404)
+      ) {
         options.applyRemote(read.value, accountId);
       }
+      hydratedEpochs.add(epochKey);
     });
   };
 

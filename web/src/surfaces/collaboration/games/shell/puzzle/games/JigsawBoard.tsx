@@ -11,7 +11,7 @@ import { useArcadeStrings } from '../../locale';
 import { makeGeometry } from '../catArt';
 import { Confetti, GameBoard, GameToolbar, TOOL_BTN } from '../gameCanvas';
 import { MuteToggle, PeekOverlay, PeekToggle, SizeSelect, useGameMute } from '../gameControls';
-import { playMiss, playSnap, playWin, recordScore } from '../lib';
+import { playMiss, playSnap, playWin, recordScore, subscribeBestScores } from '../lib';
 import type { PictureDef } from '../photoPicker';
 import { useGameNightChannel, useSeat } from '../room';
 import {
@@ -63,6 +63,7 @@ export function JigsawBoard({
     [t],
   );
   const [difficulty, setDifficulty] = useState<(typeof DIFFICULTIES)[number]>(DIFFICULTIES[1]);
+  useEffect(() => subscribeBestScores(), []);
   const g = useMemo(() => makeGeometry(difficulty.rows, difficulty.cols), [difficulty]);
   const [nodes, setNodes, onNodesChange] = useNodesState<PieceFlowNode>([]);
   const { getNodes } = useReactFlow<PieceFlowNode>();

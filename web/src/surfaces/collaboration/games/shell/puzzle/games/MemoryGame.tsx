@@ -18,7 +18,15 @@ import {
   WinCard,
 } from '../gameCanvas';
 import { MuteToggle, SizeSelect, useGameMute } from '../gameControls';
-import { formatTime, playMiss, playSnap, playTick, playWin, recordScore } from '../lib';
+import {
+  formatTime,
+  playMiss,
+  playSnap,
+  playTick,
+  playWin,
+  recordScore,
+  subscribeBestScores,
+} from '../lib';
 import { useGameNightChannel, useSeat } from '../room';
 import { useBoardLocalMatch } from '../useBoardLocalMatch';
 import {
@@ -48,6 +56,7 @@ function MemoryBoard() {
     [t],
   );
   const [size, setSize] = useState<(typeof SIZES)[number]>(SIZES[0]);
+  useEffect(() => subscribeBestScores(), []);
   const [players, setPlayers] = useState<1 | 2>(2);
   const [gs, setGs] = useState<MemoryState>(() => freshState(SIZES[0].pairs));
   const [fitKey, setFitKey] = useState(0);

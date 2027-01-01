@@ -3,6 +3,7 @@ package learning
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -184,7 +185,12 @@ func (h *Handler) handleUseStreakFreeze(w http.ResponseWriter, r *http.Request) 
 	}
 	summary, err := h.freezeSummaryForUser(r.Context(), p.ID, allowance, now, loc)
 	if err != nil {
-		httputil.LogAndWriteErrForRequest(w, r, err, http.StatusInternalServerError, "streak freeze query failed")
+		slog.WarnContext(r.Context(), "learning: streak freeze summary after commit failed", "error", err)
+		httputil.WriteJSON(w, http.StatusOK, streakFreezeSummaryResponse{
+			Freezes:          []string{target.Format(dayLayout)},
+			MonthlyAllowance: allowance,
+			StudiedDates:     []string{},
+		})
 		return
 	}
 	httputil.WriteJSON(w, http.StatusOK, summary)
