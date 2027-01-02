@@ -12,6 +12,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -67,6 +68,29 @@ func RequestMetaFromRequest(r *http.Request) RequestMeta {
 // Executor is satisfied by *pgxpool.Pool and pgx.Tx.
 type Executor interface {
 	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+}
+
+// RemoteRecorder forwards audit rows to Core Platform when Learn runs on its
+// own database (which does not carry platform.audit_logs).
+type RemoteRecorder func(ctx context.Context, actor *identitykit.Profile, meta RequestMeta, e Entry) error
+
+var (
+	remoteRecorderMu sync.RWMutex
+	remoteRecorder   RemoteRecorder
+)
+
+// SetRemoteRecorder configures a Core HTTP audit sink for standalone Learn.
+func SetRemoteRecorder(fn RemoteRecorder) {
+	remoteRecorderMu.Lock()
+	remoteRecorder = fn
+	remoteRecorderMu.Unlock()
+}
+
+func currentRemoteRecorder() RemoteRecorder {
+	remoteRecorderMu.RLock()
+	fn := remoteRecorder
+	remoteRecorderMu.RUnlock()
+	return fn
 }
 
 // Record writes one audit row best-effort: an audit failure must never fail or
@@ -145,6 +169,12 @@ func InsertEntry(ctx context.Context, exec Executor, actor *identitykit.Profile,
 
 // InsertEntryWithMeta is InsertWithMeta without nil checks.
 func InsertEntryWithMeta(ctx context.Context, exec Executor, actor *identitykit.Profile, meta RequestMeta, e Entry) error {
+	if fn := currentRemoteRecorder(); fn != nil {
+		if err := fn(ctx, actor, meta, e); err != nil {
+			slog.WarnContext(ctx, "audit: remote audit forward failed", "error", err, "action", e.Action, "resource", e.Resource)
+		}
+		return nil
+	}
 	var actorID *string
 	var actorEmail, actorRole string
 	if actor != nil {

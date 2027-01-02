@@ -1236,4 +1236,75 @@ describe('createServerSync', () => {
     flushDeletes.mockResolvedValueOnce(false);
     await expect(engine.flushAndWait()).resolves.toBe(false);
   });
+
+  it('hydrateReplace keeps dirty flag when pull fails so a subsequent flush still pushes', async () => {
+    const pushes: Box[] = [];
+    let pullResult: Box | null = null;
+    const engine = createServerSync<Box>({
+      key: 'linear-pad:test-replace-dirty-preserved',
+      empty: { n: 0 },
+      pull: async () => pullResult,
+      push: async (v) => {
+        pushes.push({ ...v });
+        return SYNC_OK;
+      },
+      merge: (l, r) => ({ n: Math.max(l.n, r.n) }),
+      debounceMs: 60_000,
+    });
+    const store = createSyncStore<Box>(
+      'linear-pad:test-replace-dirty-preserved',
+      () => ({ n: 0 }),
+      engine.save,
+    );
+    engine.attach(store);
+    setSyncActive(true);
+
+    store.set({ n: 42 });
+    await expect(engine.hydrateReplace()).resolves.toBe(false);
+    expect(pushes).toHaveLength(0);
+
+    await expect(engine.flushAndWait()).resolves.toBe(true);
+    expect(pushes).toEqual([{ n: 42 }]);
+    pullResult = { n: 42 };
+  });
+
+  it('hydrateReplace tracks inFlight during merged retry push so concurrent flush waits/dedupes', async () => {
+    vi.useFakeTimers();
+    const KEY = 'linear-pad:test-replace-inflight';
+    const pushes: Bag[] = [];
+    let releasePush!: () => void;
+    const pushGate = new Promise<void>((resolve) => {
+      releasePush = resolve;
+    });
+    const engine = createServerSync<Bag>({
+      key: KEY,
+      empty: { items: [] },
+      pull: async () => ({ items: ['A'] }),
+      push: async (v) => {
+        pushes.push({ ...v });
+        await pushGate;
+        return SYNC_OK;
+      },
+      merge: unionMerge,
+      debounceMs: 5,
+    });
+    const store = createSyncStore<Bag>(KEY, () => ({ items: [] }), engine.save);
+    engine.attach(store);
+    store.set({ items: ['A', 'B'] });
+    localStorage.setItem(`${KEY}:unpushed`, 'guest');
+    setSyncActive(true);
+
+    const hydratePromise = engine.hydrateReplace();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(pushes).toEqual([{ items: ['A', 'B'] }]);
+
+    // A non-keepalive scheduled push while hydrateReplace's retry push is inFlight must not start a duplicate push.
+    await vi.advanceTimersByTimeAsync(100);
+    expect(pushes).toHaveLength(1);
+
+    releasePush();
+    await expect(hydratePromise).resolves.toBe(true);
+    expect(localStorage.getItem(`${KEY}:unpushed`)).toBeNull();
+  });
 });

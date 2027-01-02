@@ -10,7 +10,6 @@ import {
   readAccountLocalItem,
 } from '@/lib/persistence/moduleState';
 import { getAudioContext } from '@/lib/utils/webAudio';
-import { readStorageJson, readStorageText } from '../../store/persistence/storage';
 import { formatClock } from '../ui/clock';
 
 const ERP_PUZZLE_CLOUD_EXTENSION = 'erp-games';
@@ -48,13 +47,20 @@ function isSavedPuzzleList(value: unknown): value is SavedPuzzle[] {
 }
 
 export function readGallery(): SavedPuzzle[] {
-  return readStorageJson<SavedPuzzle[]>(GALLERY_KEY, [], isSavedPuzzleList);
+  try {
+    const raw = readAccountLocalItem(globalThis.localStorage, GALLERY_KEY);
+    if (raw == null) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return isSavedPuzzleList(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 }
 
 /** Persist the gallery; returns false when storage rejects it (quota, privacy mode). */
 export function writeGallery(puzzles: SavedPuzzle[]): boolean {
   try {
-    globalThis.localStorage.setItem(GALLERY_KEY, JSON.stringify(puzzles));
+    globalThis.localStorage.setItem(accountLocalKey(GALLERY_KEY), JSON.stringify(puzzles));
     return true;
   } catch {
     return false;
@@ -70,22 +76,56 @@ function readAccountJson<T>(baseKey: string, fallback: T, accountId?: string | n
   }
 }
 
-function readBestScores(): Record<string, BestScore> {
-  const current = readAccountJson<Record<string, BestScore>>(BEST_KEY, {});
-  if (readStorageText(accountLocalKey(BEST_KEY)) === null) {
-    stateStore.hydrate<Record<string, BestScore>>('puzzle-best.v1', (remote, accountId) => {
-      if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return;
-      try {
-        const key = accountLocalKey(BEST_KEY, accountId);
-        if (globalThis.localStorage.getItem(key) === null) {
-          globalThis.localStorage.setItem(key, JSON.stringify(remote));
-        }
-      } catch {
-        // ignore
-      }
-    });
+function isBestScore(value: unknown): value is BestScore {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as BestScore).ms === 'number' &&
+    Number.isFinite((value as BestScore).ms) &&
+    (value as BestScore).ms >= 0 &&
+    typeof (value as BestScore).moves === 'number' &&
+    Number.isFinite((value as BestScore).moves) &&
+    (value as BestScore).moves >= 0
+  );
+}
+
+function mergeBestScores(
+  local: Record<string, BestScore>,
+  remote: Record<string, BestScore>,
+): Record<string, BestScore> {
+  const merged: Record<string, BestScore> = { ...local };
+  for (const [key, score] of Object.entries(remote)) {
+    if (!isBestScore(score)) continue;
+    const prev = merged[key];
+    if (!isBestScore(prev) || score.ms < prev.ms) {
+      merged[key] = score;
+    }
   }
-  return current;
+  return merged;
+}
+
+/** Subscribes to cloud best-score hydration and merges remote entries (keeping min ms). */
+export function subscribeBestScores(): () => void {
+  return stateStore.hydrate<Record<string, BestScore>>('puzzle-best.v1', (remote, accountId) => {
+    if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return;
+    try {
+      const local = readAccountJson<Record<string, BestScore>>(BEST_KEY, {}, accountId);
+      const merged = mergeBestScores(local, remote);
+      const key = accountLocalKey(BEST_KEY, accountId);
+      if (
+        globalThis.localStorage.getItem(key) === null ||
+        JSON.stringify(merged) !== JSON.stringify(local)
+      ) {
+        globalThis.localStorage.setItem(key, JSON.stringify(merged));
+      }
+    } catch {
+      // ignore storage failures
+    }
+  });
+}
+
+function readBestScores(): Record<string, BestScore> {
+  return readAccountJson<Record<string, BestScore>>(BEST_KEY, {});
 }
 
 /** Records a finish; returns true when it beat the stored best AND persisted. */

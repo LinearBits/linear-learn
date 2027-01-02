@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useAppRuntime } from '@/lib/runtime/RuntimeContext';
 import { useOptionalEntitlements } from '@linearbits/shared/billing/EntitlementsProvider';
+import { refreshTokens } from '@/store/billing/tokensStore';
 import { subscribeAccessGranted } from './accessGrantSignal';
 
 /**
@@ -16,7 +17,7 @@ export function AccessGrantRefresh({ refreshProfile }: { refreshProfile: () => P
         void Promise.allSettled([
           refreshProfile(),
           refreshEntitlements?.(),
-          import('@/store/billing/tokensStore').then((m) => m.refreshTokens(undefined, runtime)),
+          refreshTokens(undefined, runtime),
         ]);
       }),
     [refreshEntitlements, refreshProfile, runtime],

@@ -3,6 +3,7 @@ package orbit
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -394,6 +395,15 @@ with c as (
 select` + commentColumns + `
 from c`
 
+func (r *Repository) hydrateCommentBestEffort(ctx context.Context, c Comment, op string) Comment {
+	hydrated, err := r.hydrateComment(ctx, c)
+	if err != nil {
+		slog.WarnContext(ctx, "orbit: hydrate comment after "+op+" failed", "comment_id", c.ID, "error", err)
+		return c
+	}
+	return hydrated
+}
+
 // InsertComment writes a comment with no budget check (fixtures and backfills).
 func (r *Repository) InsertComment(ctx context.Context, entityType, entityID, profileID, reaction, body string) (Comment, error) {
 	uid, err := database.ParseUUID(profileID)
@@ -404,7 +414,7 @@ func (r *Repository) InsertComment(ctx context.Context, entityType, entityID, pr
 	if err != nil {
 		return Comment{}, err
 	}
-	return r.hydrateComment(ctx, c)
+	return r.hydrateCommentBestEffort(ctx, c, "insert"), nil
 }
 
 func (r *Repository) InsertCommentWithinBudget(ctx context.Context, entityType, entityID, profileID, reaction, body string, vote bool, since time.Time, budget int) (Comment, error) {
@@ -441,7 +451,7 @@ where profile_id = $1 and created_at > $2`, uid, since).Scan(&recent); err != ni
 	if err := tx.Commit(ctx); err != nil {
 		return Comment{}, err
 	}
-	return r.hydrateComment(ctx, comment)
+	return r.hydrateCommentBestEffort(ctx, comment, "insert"), nil
 }
 
 func (r *Repository) GetComment(ctx context.Context, id string) (Comment, error) {
@@ -486,7 +496,7 @@ from c`, cid, uid, body))
 	if err != nil {
 		return Comment{}, err
 	}
-	return r.hydrateComment(ctx, comment)
+	return r.hydrateCommentBestEffort(ctx, comment, "update"), nil
 }
 
 func (r *Repository) SoftDeleteComment(ctx context.Context, id, actorProfileID string, ownerOnly bool) (bool, error) {

@@ -3,7 +3,7 @@ import './styles/landing-chrome.css';
 import './styles/theme-cb-layer.css';
 import './styles/learn-dashboard-critical.css';
 import './styles/app-utilities.css';
-import React, { StrictMode, useSyncExternalStore } from 'react';
+import { StrictMode, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { captureFirstTouchCampaign } from '@/lib/analytics/acquisitionCampaign';
 import { initProductAnalytics } from '@/lib/analytics/posthogClient';
@@ -12,6 +12,7 @@ import { hasDecided, subscribeConsent } from '@/lib/consent/consentStore';
 import { installBackendStatus } from '@/lib/network/backendStatus';
 import { initErrorMonitoring } from '@/lib/observability/reportError';
 import { afterRoutePaint } from '@/lib/runtime/afterRoutePaint';
+import { cacheFirstVisit } from '@/lib/runtime/cacheFirstVisit';
 import { currentAppRuntime } from '@/lib/runtime/currentAppRuntime';
 import {
   ensureRuntimeQueries,
@@ -24,22 +25,13 @@ import {
   registerAccountSessionReset,
 } from '@/lib/session/accountSession';
 import { noteCheckoutReturn } from '@/platform/api/catalogFreshness';
+import { connectRuntimeQueries } from '@/platform/api/query/runtimeQueries';
+import { CookieConsentBanner } from '@/shell/consent/CookieConsentBanner';
 import { StandaloneRoot } from './StandaloneRoot';
-
-const CookieConsentBanner = React.lazy(() =>
-  import('@/shell/consent/CookieConsentBanner').then((module) => ({
-    default: module.CookieConsentBanner,
-  })),
-);
 
 function ConsentRoot() {
   const decided = useSyncExternalStore(subscribeConsent, hasDecided, () => true);
-  if (decided) return null;
-  return (
-    <React.Suspense fallback={null}>
-      <CookieConsentBanner />
-    </React.Suspense>
-  );
+  return decided ? null : <CookieConsentBanner />;
 }
 
 captureFirstTouchCampaign();
@@ -55,10 +47,7 @@ installBackendStatus(runtime);
 void loadAnalyticsRuntimeConfig(false, runtime);
 initProductAnalytics(runtime);
 noteCheckoutReturn(undefined, runtime);
-registerQueryRuntimeLoader(runtime, async (rt) => {
-  const { connectRuntimeQueries } = await import('@/platform/api/query/runtimeQueries');
-  return connectRuntimeQueries(rt);
-});
+registerQueryRuntimeLoader(runtime, async (rt) => connectRuntimeQueries(rt));
 {
   const stopBootReset = registerAccountSessionReset(() => runtime.resetAccountState());
   const stopBootRefresh = registerAccountSessionRefresh(() => runtime.refreshAccountState());
@@ -74,6 +63,7 @@ if (typeof window !== 'undefined') {
 }
 
 if (import.meta.env.PROD && typeof window !== 'undefined') {
+  cacheFirstVisit();
   const registerSw = () => {
     void Promise.all([
       import('virtual:pwa-register'),

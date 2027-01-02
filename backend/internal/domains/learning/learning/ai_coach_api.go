@@ -179,6 +179,10 @@ func (h *Handler) handleCreateAICoachThread(w http.ResponseWriter, r *http.Reque
 		httputil.WriteErr(w, http.StatusBadRequest, "contextMeta must be 8 KiB or smaller")
 		return
 	}
+	if strings.ContainsRune(body.Title, 0) || strings.ContainsRune(body.ContextItemID, 0) {
+		httputil.WriteErr(w, http.StatusBadRequest, "invalid control character in conversation fields")
+		return
+	}
 	var itemPtr *string
 	if trimmed := strings.TrimSpace(body.ContextItemID); trimmed != "" {
 		itemPtr = &trimmed
@@ -231,6 +235,11 @@ func (h *Handler) handleUpdateAICoachThread(w http.ResponseWriter, r *http.Reque
 	}
 	if len(body.ContextMeta) > coachChatMaxContextMeta {
 		httputil.WriteErr(w, http.StatusBadRequest, "contextMeta must be 8 KiB or smaller")
+		return
+	}
+	if (body.Title != nil && strings.ContainsRune(*body.Title, 0)) ||
+		(body.ContextItemID != nil && strings.ContainsRune(*body.ContextItemID, 0)) {
+		httputil.WriteErr(w, http.StatusBadRequest, "invalid control character in conversation fields")
 		return
 	}
 	threadID := strings.TrimSpace(r.PathValue("id"))

@@ -222,13 +222,23 @@ func (r *Repository) UpdateItemPublished(
 	published bool,
 ) (*ContentItem, error) {
 	defer r.cache.invalidateCatalog()
+	var updated *ContentItem
 	found, err := r.withPublishLocks(ctx, id, published, func(tx pgx.Tx) error {
-		return setPublishedAt(ctx, tx, id, published)
+		updated = nil
+		if err := setPublishedAt(ctx, tx, id, published); err != nil {
+			return err
+		}
+		item, err := adminItemByIDWith(ctx, r.q.WithTx(tx), id)
+		if err != nil {
+			return err
+		}
+		updated = item
+		return nil
 	})
 	if err != nil || !found {
 		return nil, err
 	}
-	return r.adminItemByID(ctx, id)
+	return updated, nil
 }
 
 func setPublishedAt(ctx context.Context, tx pgx.Tx, id string, published bool) error {

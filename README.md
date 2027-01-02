@@ -168,6 +168,8 @@ In production one container, built from the root [`Dockerfile`](Dockerfile), run
 
 Lessons and problems start as TypeScript in [`web/src/content/`](web/src/content) and in the course packs. Generators turn them into a browser bundle and a database seed, so the API can decide who may read each item. Features plug in through one contract, [`@linearbits/sdk`](packages/sdk/README.md): a module folder is discovered at build time and gets its pages, navigation, commands and settings without edits to the core. [Architecture](docs/ARCHITECTURE.md) explains the boundaries.
 
+The standalone Learn web app installs a small offline shell. It saves recently used scripts and styles as you visit pages, subject to browser storage limits. Open new pages while online. Account actions and content that requires the API still need a connection.
+
 ## Commands
 
 | Command | What it does |

@@ -286,7 +286,6 @@ export function createServerSync<T>(config: ServerSyncConfig<T>): ServerSync<T> 
     clearDebounce();
     clearRetry();
     retryAttempt = 0;
-    dirty = false;
     const startRevision = revision;
     const remote = await requestPull();
     if (epoch !== hydrateEpoch || !syncActive()) return false;
@@ -299,10 +298,17 @@ export function createServerSync<T>(config: ServerSyncConfig<T>): ServerSync<T> 
         return true;
       }
       const pushedRevision = revision;
-      const retried = await requestPush(merged);
+      inFlight += 1;
+      let retried: SyncResult;
+      try {
+        retried = await requestPush(merged);
+      } finally {
+        inFlight -= 1;
+      }
       if (epoch !== hydrateEpoch || !syncActive()) return true;
       if (retried.ok) {
         applyPushValue(retried, pushedRevision);
+        lastSyncedRevision = Math.max(lastSyncedRevision, pushedRevision);
         dirty = revision !== pushedRevision;
         if (!dirty) clearUnpushed();
         retryAttempt = 0;

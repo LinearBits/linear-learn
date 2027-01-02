@@ -67,10 +67,14 @@ where profile_id=$1::uuid for update`, profileID).Scan(&beforeUpdates, &beforePr
 	if err != nil {
 		return engagementEmailPreferences{}, err
 	}
-	_, err = tx.Exec(ctx, `
+	out := engagementEmailPreferences{ProgressAvailable: h.progressAvailable}
+	err = tx.QueryRow(ctx, `
 update learn.learning_engagement_email_preferences
 set product_updates=$2, progress_summary=$3, timezone=coalesce(nullif($4, ''), timezone), updated_at=now()
-where profile_id=$1::uuid`, profileID, productUpdates, progressSummary, timezone)
+where profile_id=$1::uuid
+returning product_updates, progress_summary, btrim(timezone)`,
+		profileID, productUpdates, progressSummary, timezone,
+	).Scan(&out.ProductUpdates, &out.ProgressSummary, &out.Timezone)
 	if err != nil {
 		return engagementEmailPreferences{}, err
 	}
@@ -94,7 +98,7 @@ values ($1::uuid,$2,$3,'profile')`, profileID, change.category, change.after); e
 	if err := tx.Commit(ctx); err != nil {
 		return engagementEmailPreferences{}, err
 	}
-	return h.get(ctx, profileID)
+	return out, nil
 }
 
 func (h *EngagementEmailHandler) optOutByToken(ctx context.Context, token string) (bool, error) {

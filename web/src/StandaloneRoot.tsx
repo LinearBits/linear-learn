@@ -6,7 +6,7 @@ import type { AppRuntime } from '@/lib/runtime/appRuntimeTypes';
 import { registerQueryRuntime } from '@/lib/runtime/createAppRuntime';
 import { currentAppRuntime } from '@/lib/runtime/currentAppRuntime';
 import { RuntimeProvider } from '@/lib/runtime/RuntimeContext';
-import { reloadOnceForStaleChunk } from '@/lib/runtime/staleChunkRecovery';
+import { isStaleChunkError, reloadOnceForStaleChunk } from '@/lib/runtime/staleChunkRecovery';
 import {
   registerAccountSessionRefresh,
   registerAccountSessionReset,
@@ -33,12 +33,17 @@ export function resolveLearnRouterBase(explicit?: string): string {
   return raw === '/learn' ? '/learn' : '';
 }
 
+function offlineChunkMissing(error: Error): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false && isStaleChunkError(error);
+}
+
 function StandaloneBootBoundary({ children }: { children: ReactNode }) {
   const [reloading, setReloading] = useState(false);
 
   return (
     <ErrorBoundary
       onError={(error, info) => {
+        if (offlineChunkMissing(error)) return;
         console.error('LinearBits Learn render failed.', error);
         if (reloadOnceForStaleChunk(error)) {
           setReloading(true);
@@ -63,26 +68,32 @@ function StandaloneBootBoundary({ children }: { children: ReactNode }) {
             </main>
           );
         }
-        const message = error.message || 'Unknown startup error';
+        const offline = offlineChunkMissing(error);
         return (
-          <main className="boot-shell" aria-label="LinearBits Learn could not start">
+          <main className="boot-shell" aria-labelledby="boot-title">
             <section className="boot-card">
               <span className="boot-mark" aria-hidden="true">
                 LB
               </span>
-              <h1>LinearBits needs a reload</h1>
-              <p>The workspace hit a startup error. Refresh the page to restore the session.</p>
-              <details className="boot-card__detail">
-                <summary>Technical details</summary>
-                <code>{message}</code>
-              </details>
+              <h1 id="boot-title">{offline ? 'You’re offline' : 'LinearBits needs a reload'}</h1>
+              {offline ? (
+                <p>This page isn’t saved on this device yet. Reconnect and try again.</p>
+              ) : (
+                <>
+                  <p>The workspace hit a startup error. Refresh the page to restore the session.</p>
+                  <details className="boot-card__detail">
+                    <summary>Technical details</summary>
+                    <code>{error.message || 'Unknown startup error'}</code>
+                  </details>
+                </>
+              )}
               <button
                 tabIndex={0}
                 type="button"
                 className="boot-card__reload"
                 onClick={() => location.reload()}
               >
-                Reload
+                {offline ? 'Try again' : 'Reload'}
               </button>
             </section>
           </main>

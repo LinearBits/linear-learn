@@ -17,6 +17,9 @@
     "typecheck": "NODE_OPTIONS='--max-old-space-size=8192' tsc -p tsconfig.standalone.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "test": "vitest run",
     "test:standalone": "vitest run src/StandaloneRoot.test.tsx",
+    "generate-themes": "node scripts/generators/generate-themes.mjs",
+    "check-themes": "node scripts/generators/generate-themes.mjs --check",
+    "check:small-text": "node scripts/gates/check-small-text.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.{mjs,mts,js}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.{mjs,mts,js}\""
   },

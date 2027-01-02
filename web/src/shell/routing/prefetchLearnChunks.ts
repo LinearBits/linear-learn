@@ -25,6 +25,7 @@ import {
   type LearnBootTarget,
 } from '@/shell/prefetchRouteChunks';
 import { prefetchAppHeader, prefetchLearningHubCanvas } from '@/shell/prefetchFrameChunks';
+import { loadProblemSimilarDialog } from '@/shell/memoryLanguageChunks';
 import { createRuntimeToken, type AppRuntime } from '@/lib/runtime/appRuntimeTypes';
 import { currentAppRuntime } from '@/lib/runtime/currentAppRuntime';
 
@@ -147,9 +148,7 @@ function warmStudioDeepLinkItem(state: PrefetchLearnChunksState): boolean {
   if (similarId && similarId !== prevSimilar) {
     // Dynamic imports keep the dialog and 128 KB index off non-similar boots;
     // evaluating the dialog module also kicks off its default CodeSplit chunk.
-    void import('@/shell/memoryLanguageChunks')
-      .then((chunks) => chunks.loadProblemSimilarDialog())
-      .catch(() => undefined);
+    void loadProblemSimilarDialog().catch(() => undefined);
     void import('@/content/similarProblems')
       .then((similar) => similar.ensureSimilarProblemsIndex())
       .catch(() => undefined);

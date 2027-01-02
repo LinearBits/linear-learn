@@ -8,19 +8,25 @@
 
 @source '../../index.html';
 @source '..';
-@source '../../../linear-bits/packages/design/src';
-@source '../../../linear-bits/packages/shared/src';
-@source '../../../linear-bits/packages/shell-kit/src';
-@source '../../../linear-bits/packages/realtime/src';
-@source '../../../linear-bits/packages/sdk/src';
-@source '../../extensions/animation-hub/src';
-@source '../../extensions/course-workbench/src';
-@source '../../extensions/study-journal/src';
-@source '../../../linear-memory-language/web/apps/memory-language';
-@source '../../../linear-memory-language/web/memoryPlatform';
-@source '../../../linear-memory-language/web/modules';
-@source '../../../linear-bits/packages/anim-runtime/src';
-@source '../../../linear-bits/packages/anim-animations/src';
+@source '../../node_modules/@linearbits/design/dist';
+@source '../../node_modules/@linearbits/shared/dist';
+@source '../../node_modules/@linearbits/shell-kit/dist';
+@source '../../node_modules/@linearbits/realtime/dist';
+@source '../../node_modules/@linearbits/sdk/dist';
+@source '../../node_modules/@linear-anim/*/src';
+@source '../../../../linear-bits/packages/design/src';
+@source '../../../../linear-bits/packages/shared/src';
+@source '../../../../linear-bits/packages/shell-kit/src';
+@source '../../../../linear-bits/packages/realtime/src';
+@source '../../../../linear-bits/packages/sdk/src';
+@source '../../../extensions/animation-hub/src';
+@source '../../../extensions/course-workbench/src';
+@source '../../../extensions/study-journal/src';
+@source '../../../../linear-memory-language/web/apps/memory-language';
+@source '../../../../linear-memory-language/web/memoryPlatform';
+@source '../../../../linear-memory-language/web/modules';
+@source '../../../../linear-bits/packages/anim-runtime/src';
+@source '../../../../linear-bits/packages/anim-animations/src';
 
 body {
   --notice-clearance: max(1rem, env(safe-area-inset-bottom));

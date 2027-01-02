@@ -21,6 +21,7 @@ import (
 	"github.com/LinearBits/linear-learn/internal/domains/learning/learndrip"
 	"github.com/LinearBits/linear-learn/internal/domains/learning/learning"
 	"github.com/LinearBits/linear-learn/internal/domains/learning/prep"
+	"github.com/LinearBits/linear-learn/internal/platform/database"
 	"github.com/LinearBits/linear-learn/internal/platform/domainevents"
 )
 
@@ -105,6 +106,12 @@ func handleInternalLearnPresence(app *learnApp) http.HandlerFunc {
 			return
 		}
 		pid := strings.TrimSpace(req.ProfileID)
+		if pid != "" {
+			if _, err := database.ParseUUID(pid); err != nil {
+				httputil.WriteErrForRequest(w, r, http.StatusBadRequest, "invalid_profile_id", "profile_id must be a valid UUID")
+				return
+			}
+		}
 		out := learncontract.LearnPresence{ProfileID: pid}
 		if app.learningRepo != nil && pid != "" {
 			val, err := app.learningRepo.ValueProgress(r.Context(), pid)
@@ -206,6 +213,12 @@ func handleInternalLearnSearch(app *learnApp) http.HandlerFunc {
 func handleInternalLearnValue(app *learnApp) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		pid := strings.TrimSpace(r.PathValue("id"))
+		if pid != "" {
+			if _, err := database.ParseUUID(pid); err != nil {
+				httputil.WriteErrForRequest(w, r, http.StatusBadRequest, "invalid_profile_id", "id must be a valid UUID")
+				return
+			}
+		}
 		var out learncontract.LearnValueSummary
 		if app.learningRepo != nil && pid != "" {
 			val, err := app.learningRepo.ValueProgress(r.Context(), pid)
@@ -280,6 +293,18 @@ func handleInternalEnrollmentsChangedAfter(app *learnApp) http.HandlerFunc {
 				return
 			}
 		}
+		for _, pid := range req.ProfileIDs {
+			if _, err := database.ParseUUID(strings.TrimSpace(pid)); err != nil {
+				httputil.WriteErrForRequest(w, r, http.StatusBadRequest, "invalid_profile_id", "profile_ids must be valid UUIDs")
+				return
+			}
+		}
+		if ap := strings.TrimSpace(req.AfterProfileID); ap != "" {
+			if _, err := database.ParseUUID(ap); err != nil {
+				httputil.WriteErrForRequest(w, r, http.StatusBadRequest, "invalid_cursor", "after_profile_id must be a valid UUID")
+				return
+			}
+		}
 		limit := min(max(req.Limit, 1), 500)
 		rows, err := app.learningRepo.EnrollmentProgressChangedAfter(r.Context(), req.ProfileIDs, afterAt, req.AfterProfileID, req.AfterCourseID, limit)
 		if err != nil {
@@ -309,6 +334,10 @@ func handleInternalEnrollmentsBatch(app *learnApp) http.HandlerFunc {
 		pids := make([]string, len(req.Pairs))
 		cids := make([]string, len(req.Pairs))
 		for i, p := range req.Pairs {
+			if _, err := database.ParseUUID(strings.TrimSpace(p.ProfileID)); err != nil {
+				httputil.WriteErrForRequest(w, r, http.StatusBadRequest, "invalid_profile_id", "profile_id must be a valid UUID")
+				return
+			}
 			pids[i] = p.ProfileID
 			cids[i] = p.CourseID
 		}
