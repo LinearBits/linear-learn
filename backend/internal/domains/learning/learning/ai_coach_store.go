@@ -11,6 +11,7 @@ import (
 
 	"github.com/LinearBits/linear-learn/internal/platform/database"
 	resumeopenai "github.com/LinearBits/linear-bits/shared/llm"
+	"github.com/LinearBits/linear-bits/shared/pgtext"
 )
 
 // AICoachThread is a persisted conversational AI Coach thread.
@@ -72,7 +73,11 @@ func normalizeCoachThreadJSONObject(raw json.RawMessage) []byte {
 	if trimmed == "" || !json.Valid([]byte(trimmed)) || !strings.HasPrefix(trimmed, "{") {
 		return []byte("{}")
 	}
-	return []byte(trimmed)
+	safe, err := database.JSONBSafe(json.RawMessage(trimmed))
+	if err != nil || len(safe) == 0 {
+		return []byte("{}")
+	}
+	return []byte(safe)
 }
 
 func scanAICoachThread(row pgx.Row) (AICoachThread, error) {
@@ -140,15 +145,15 @@ func (r *Repository) CreateAICoachThread(
 	if err != nil {
 		return AICoachThread{}, err
 	}
-	title = strings.TrimSpace(title)
+	title = strings.TrimSpace(pgtext.Text(title))
 	if title == "" {
 		title = "New conversation"
 	}
 	title = clipUTF8(title, 160)
 	contextKind = normalizeCoachContextKind(contextKind)
 	var itemVal any
-	if contextItemID != nil && strings.TrimSpace(*contextItemID) != "" {
-		clipped := clipUTF8(strings.TrimSpace(*contextItemID), 200)
+	if contextItemID != nil && strings.TrimSpace(pgtext.Text(*contextItemID)) != "" {
+		clipped := clipUTF8(strings.TrimSpace(pgtext.Text(*contextItemID)), 200)
 		itemVal = clipped
 	}
 	meta := normalizeCoachThreadJSONObject(contextMeta)

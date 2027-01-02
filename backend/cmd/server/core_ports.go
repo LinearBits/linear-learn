@@ -113,6 +113,15 @@ func (c *corePorts) ProfileFromRequest(ctx context.Context, r *http.Request) (*i
 	return profileFromIdentity(ident), 0, ""
 }
 
+// IsImpersonating reports whether the current request runs under an admin
+// impersonation session (enforced read-only across GET endpoints like daily-challenge).
+func (c *corePorts) IsImpersonating(ctx context.Context) bool {
+	if st := authStateFromContext(ctx); st != nil && st.resolved && st.ident != nil {
+		return st.ident.IsImpersonating
+	}
+	return false
+}
+
 func profileFromIdentity(ident *learncontract.SessionIdentity) *identitykit.Profile {
 	if ident == nil {
 		return nil

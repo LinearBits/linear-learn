@@ -12,6 +12,8 @@ import (
 	"github.com/LinearBits/linear-bits/shared/extcontract"
 	"github.com/LinearBits/linear-bits/shared/flagsync"
 	"github.com/LinearBits/linear-bits/shared/httproute"
+	"github.com/LinearBits/linear-bits/shared/httputil"
+	"github.com/LinearBits/linear-bits/shared/learncontract"
 	resumeopenai "github.com/LinearBits/linear-bits/shared/llm"
 	"github.com/LinearBits/linear-bits/shared/mail"
 	"github.com/LinearBits/linear-bits/shared/padml"
@@ -30,9 +32,9 @@ import (
 	"github.com/LinearBits/linear-learn/internal/domains/learning/reminders"
 	"github.com/LinearBits/linear-learn/internal/domains/learning/techskills"
 	"github.com/LinearBits/linear-learn/internal/entitlement"
+	"github.com/LinearBits/linear-learn/internal/platform/audit"
 	"github.com/LinearBits/linear-learn/internal/platform/database"
 	"github.com/LinearBits/linear-learn/internal/platform/domainevents"
-	"github.com/LinearBits/linear-learn/internal/platform/domainevents/outboxpg"
 	"github.com/LinearBits/linear-learn/internal/platform/entitlementkit"
 	"github.com/LinearBits/linear-learn/internal/platform/featureflags"
 	"github.com/LinearBits/linear-learn/internal/platform/freeaccess"
@@ -54,23 +56,12 @@ func (g learnFlagGate) FeatureEnabled(ctx context.Context, key featureflags.Key)
 }
 
 func defaultLearnFlags() map[string]bool {
-	keys := []featureflags.Key{
-		featureflags.Learn,
-		featureflags.Articles,
-		featureflags.Credentials,
-		featureflags.Certifications,
-		featureflags.Plans,
-		featureflags.StudyCanvas,
-		featureflags.Orbit,
-		featureflags.AICoach,
-		featureflags.Tech,
-		featureflags.TokenUnlocks,
-		featureflags.Key(extstudyjournal.FeatureFlagKey),
+	catalog := featureflags.Catalog()
+	out := make(map[string]bool, len(catalog)+1)
+	for _, def := range catalog {
+		out[string(def.Key)] = featureflags.Enabled(context.Background(), nil, def.Key)
 	}
-	out := make(map[string]bool, len(keys))
-	for _, k := range keys {
-		out[string(k)] = featureflags.Enabled(context.Background(), nil, k)
-	}
+	out[extstudyjournal.FeatureFlagKey] = featureflags.Enabled(context.Background(), nil, featureflags.Key(extstudyjournal.FeatureFlagKey))
 	return out
 }
 
@@ -202,13 +193,26 @@ func buildLearnApp(
 ) (*learnApp, error) {
 	flags := learnFlagGate{gate: flagSync}
 	events := domainevents.New(domainevents.Options{})
-	outboxStore := outboxpg.New(db.Pool())
-	var outbox *domainevents.Outbox
-	if outboxStore != nil {
-		outbox = domainevents.NewOutbox(outboxStore, domainevents.OutboxOptions{})
-		domainevents.DurableTopics(outbox)
-		outbox.Attach(events)
+	// Standalone Learn runs on its own learn.* database (without platform.event_outbox
+	// or platform.audit_logs); forward audit entries to Core over HTTP instead.
+	if ports != nil && ports.client != nil {
+		audit.SetRemoteRecorder(func(rCtx context.Context, actor *identitykit.Profile, _ audit.RequestMeta, e audit.Entry) error {
+			actorID, actorRole := "", ""
+			if actor != nil {
+				actorID = actor.ID
+				actorRole = actor.ResolvedAdminRole()
+			}
+			return ports.client.RecordAudit(rCtx, learncontract.AuditEntry{
+				ActorProfileID: actorID,
+				ActorRole:      actorRole,
+				Action:         e.Action,
+				ResourceType:   e.Resource,
+				ResourceID:     e.RecordID,
+				Summary:        e.Summary,
+			})
+		})
 	}
+	var outbox *domainevents.Outbox
 
 	entEngine := entitlement.NewEngine(nil, entitlement.WithRemoteBackend(ports))
 	entEngine.StartRefresh(ctx)
@@ -395,6 +399,7 @@ func buildLearnApp(
 		db,
 		orbit.WithBundledArticleChecker(articles.IsBundledArticle),
 		orbit.WithCatalogVisibilityChecker(contentRepo.CatalogEntityVisible),
+		orbit.WithPlanTemplateChecker(prepRepo.PlanTemplateVisible),
 		orbit.WithArticleStatusChecker(func(rCtx context.Context, slug string) (string, bool, error) {
 			return articles.ArticleStatus(rCtx, db.Pool(), slug)
 		}),
@@ -552,6 +557,13 @@ func (a *learnApp) register(mux *http.ServeMux) {
 	}
 	if a.studyJournalHandler != nil {
 		a.studyJournalHandler.Register(mux)
+		mux.HandleFunc("GET /api/ext/study-journal/_health", func(w http.ResponseWriter, r *http.Request) {
+			if err := a.studyJournalHandler.CheckHealth(r.Context()); err != nil {
+				httputil.WriteErr(w, http.StatusServiceUnavailable, "study journal unavailable")
+				return
+			}
+			httputil.WriteJSON(w, http.StatusOK, map[string]any{"ok": true, "module": "study-journal"})
+		})
 	}
 	if authoring.Enabled() {
 		authoring.Register(registry.Module("authoring"), a.ports)

@@ -30,6 +30,15 @@ export const CORE_API_PREFIXES: readonly string[] = [
   '/api/erp',
   '/api/jobs',
   '/api/mcp',
+  '/api/enterprise',
+  '/api/collab',
+  '/api/canvases',
+  '/api/client-errors',
+  '/api/admin/billing',
+  '/api/admin/learn/content-access',
+  '/api/admin/youtube/resources',
+  '/api/admin/youtube/ai',
+  '/api/studio/youtube/ai',
 ];
 
 const LEARN_OWNED_INTERVIEW_ATTEST_RE = /^\/api\/interviews\/[^/?#]+\/attest(?:[/?#]|$)/;

@@ -452,6 +452,9 @@ func UpsertArticle(ctx context.Context, pool *pgxpool.Pool, slug string, in Upse
 
 // PatchArticleStatus updates publish/review metadata on an existing article.
 func PatchArticleStatus(ctx context.Context, pool *pgxpool.Pool, slug string, in StatusPatchInput) (*ArticleRecord, error) {
+	if in.ActiveVersionNumber != nil && *in.ActiveVersionNumber < 1 {
+		return nil, ErrInvalidArticleInput
+	}
 	expectedUpdatedAt, err := parseExpectedUpdatedAt(in.ExpectedUpdatedAt)
 	if err != nil {
 		return nil, err

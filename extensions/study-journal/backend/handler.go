@@ -20,7 +20,12 @@ import (
 	"github.com/LinearBits/linear-bits/shared/extcontract"
 	"github.com/LinearBits/linear-bits/shared/extkit"
 	"github.com/LinearBits/linear-bits/shared/httputil"
+	"github.com/LinearBits/linear-bits/shared/migrate"
 )
+
+func init() {
+	migrate.RegisterModuleFS("study_journal", sjmigrations.FS())
+}
 
 const (
 	FeatureFlagKey    = "ext_study_journal_enabled"
