@@ -16,6 +16,29 @@ function receivesAppShell(url) {
 }
 
 describe('PWA navigation offline fallback', () => {
+  it('serves the Learn shell and lazy assets at either deployment base without caching APIs', () => {
+    for (const base of ['', '/learn']) {
+      const request = (path) => ({
+        url: new URL(base + path, 'https://linearbits.com'),
+        sameOrigin: true,
+      });
+      for (const path of [
+        '/api/private.png',
+        '/admin/report.png',
+        '/__runner/image.png',
+        '/r/link',
+      ]) {
+        assert.equal(receivesAppShell(base + path), false);
+        assert.equal(isPwaPublicMedia(request(path)), false);
+      }
+      assert.equal(isPwaLazyAsset(request('/assets/lesson.js')), true);
+      assert.equal(isPwaLazyAsset(request('/fonts/inter.css')), true);
+      assert.equal(isPwaLazyAsset(request('/api/fonts/inter.css')), false);
+      assert.equal(isPwaHashedMedia(request('/assets/lesson-A1b2C3d4.png')), true);
+      assert.equal(receivesAppShell(base + '/assets/lesson.js'), false);
+    }
+  });
+
   it('keeps book downloads and their metadata out of the application shell', () => {
     for (const path of [
       '/downloads/memory-language-book.pdf',

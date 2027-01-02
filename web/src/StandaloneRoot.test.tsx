@@ -18,6 +18,23 @@ describe('StandaloneRoot (Linear Learn)', () => {
     vi.restoreAllMocks();
   });
 
+  it('offers a retry for an uncached page while offline', () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Offline'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    function MissingPage(): never {
+      throw new TypeError('Failed to fetch dynamically imported module');
+    }
+    render(
+      <StandaloneRoot runtime={createTestRuntime()}>
+        <MissingPage />
+      </StandaloneRoot>,
+    );
+    expect(screen.getByRole('heading', { name: /offline/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(screen.queryByText('Technical details')).toBeNull();
+  });
+
   it('mounts the /learn shell standalone with Core app config fetch and zero host imports', async () => {
     window.history.replaceState(null, '', '/learn');
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {

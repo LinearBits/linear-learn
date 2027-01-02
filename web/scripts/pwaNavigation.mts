@@ -6,9 +6,9 @@ export function isPwaSpaNavigation({
   url: URL;
 }): boolean {
   if (request.mode !== 'navigate') return false;
-  const path = url.pathname;
+  const path = url.pathname.replace(/^\/learn\//, '/');
   return (
-    !/^\/(?:api|assets|downloads|catalog|fonts|erp-apps|admin|healthz|readyz|erp|jobs)(?:\/|$)/.test(
+    !/^\/(?:api|assets|downloads|catalog|fonts|erp-apps|admin|healthz|readyz|erp|jobs|r|__runner)(?:\/|$)/.test(
       path,
     ) &&
     // The path alone: a dot in the query (`/?ref=news.ycombinator.com`) is not a file.
@@ -36,7 +36,11 @@ export function isIsolatedCoreSpaNavigation({
  * `/api/` or query-string lookalikes.
  */
 export function isPwaLazyAsset({ url, sameOrigin }: { url: URL; sameOrigin: boolean }): boolean {
-  return sameOrigin && !url.search && /^\/assets\/.*\.(?:js|mjs|css|wasm)$/.test(url.pathname);
+  return (
+    sameOrigin &&
+    !url.search &&
+    /^\/(?:learn\/)?(?:assets\/.*\.(?:js|mjs|css|wasm)|fonts\/[\w-]+\.css)$/.test(url.pathname)
+  );
 }
 
 /**
@@ -48,7 +52,7 @@ export function isPwaHashedMedia({ url, sameOrigin }: { url: URL; sameOrigin: bo
     sameOrigin &&
     !url.search &&
     /^\/assets\/[^/]+-(?!(?:[a-z]+\d*|\d+)(?:-(?:[a-z]+\d*|\d+))*\.)[A-Za-z0-9_-]{8}\.(?:png|jpg|jpeg|svg|webp|avif|woff2?)$/.test(
-      url.pathname,
+      url.pathname.replace(/^\/learn\//, '/'),
     )
   );
 }
@@ -63,7 +67,7 @@ export function isPwaPublicMedia({ url, sameOrigin }: { url: URL; sameOrigin: bo
   return (
     sameOrigin &&
     !url.search &&
-    !/^\/api(?:\/|$)/.test(url.pathname) &&
+    !/^\/(?:learn\/)?(?:api|admin|erp|jobs|__runner|r)(?:\/|$)/.test(url.pathname) &&
     /\.(?:png|jpg|jpeg|svg|webp|avif|woff2?)$/.test(url.pathname)
   );
 }

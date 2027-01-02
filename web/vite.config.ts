@@ -20,7 +20,13 @@ import {
   resolveSiblingSuites,
   suiteMountFor,
 } from './scripts/lib/siblingSuites.mjs';
-import { isPwaSpaNavigation } from './scripts/pwaNavigation.mts';
+import { MAX_PRECACHE_BYTES, MAX_PRECACHE_FILES } from './scripts/lib/pwaBudget.mjs';
+import {
+  isPwaHashedMedia,
+  isPwaLazyAsset,
+  isPwaPublicMedia,
+  isPwaSpaNavigation,
+} from './scripts/pwaNavigation.mts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '..');
@@ -93,7 +99,26 @@ export default defineConfig(({ command, mode }): UserConfig => {
   const localCodeRunner = runnerEnabled && isEnabled(env.VITE_LOCAL_CODE_RUNNER);
   const remoteCodeRunner = runnerEnabled && !env.VITEST && shouldEnableCodeRunnerProxy(env);
 
+  const shellFiles = new Set<string>();
   const plugins: PluginOption[] = [
+    {
+      name: 'linearlearn-precache-shell',
+      apply: 'build',
+      enforce: 'post',
+      generateBundle(_, bundle) {
+        shellFiles.clear();
+        const visit = (name: string) => {
+          const chunk = bundle[name];
+          if (shellFiles.has(name) || chunk?.type !== 'chunk') return;
+          shellFiles.add(name);
+          for (const css of chunk.viteMetadata?.importedCss ?? []) shellFiles.add(css);
+          for (const dependency of chunk.imports) visit(dependency);
+        };
+        for (const output of Object.values(bundle)) {
+          if (output.type === 'chunk' && output.isEntry) visit(output.fileName);
+        }
+      },
+    },
     {
       name: 'linearlearn-sibling-host-deps',
       enforce: 'pre',
@@ -146,21 +171,72 @@ export default defineConfig(({ command, mode }): UserConfig => {
       scope: pwaScope,
       workbox: {
         inlineWorkboxRuntime: true,
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,avif,webmanifest,woff2}'],
-        globIgnores: [
-          'downloads/**',
-          'assets/**/*.pdf',
-          'assets/**/unifont-*.woff2',
-          'assets/**/*.wasm',
-          'assets/**/duckdb-*',
+        globPatterns: [
+          'index.html',
+          'manifest.webmanifest',
+          'favicon.{ico,svg}',
+          'apple-touch-icon.png',
+          'assets/{apple-touch-icon,favicon-192}.png',
+          'assets/*.{js,css}',
+        ],
+        manifestTransforms: [
+          (entries) => {
+            const manifest = entries.filter(
+              ({ url }) => !/\.(js|css)$/.test(url) || shellFiles.has(url),
+            );
+            const urls = new Set(manifest.map(({ url }) => url));
+            const missing = ['index.html', 'manifest.webmanifest', ...shellFiles].filter(
+              (url) => !urls.has(url),
+            );
+            if (!shellFiles.size || missing.length) {
+              throw new Error(`Incomplete Learn offline shell: ${missing.join(', ')}`);
+            }
+            const bytes = manifest.reduce((sum, file) => sum + file.size, 0);
+            if (manifest.length > MAX_PRECACHE_FILES || bytes > MAX_PRECACHE_BYTES) {
+              throw new Error(
+                `Learn precache exceeds its budget: ${manifest.length} files, ${bytes} bytes`,
+              );
+            }
+            return { manifest, warnings: [] };
+          },
         ],
         maximumFileSizeToCacheInBytes: 8_000_000,
-        navigateFallbackDenylist: [/^\/(?:api|erp|jobs|admin|r|__runner|healthz|readyz)(?:\/|$)/],
+        navigateFallback: null,
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
         runtimeCaching: [
           {
             urlPattern: isPwaSpaNavigation,
+            handler: 'NetworkOnly',
+            options: { precacheFallback: { fallbackURL: `${pwaScope}index.html` } },
+          },
+          {
+            urlPattern: isPwaLazyAsset,
             handler: 'NetworkFirst',
-            options: { cacheName: 'learn-spa-nav', networkTimeoutSeconds: 4 },
+            options: {
+              cacheName: 'linear-learn-lazy-assets-v2',
+              networkTimeoutSeconds: 12,
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 400, maxAgeSeconds: 14 * 86400 },
+            },
+          },
+          {
+            urlPattern: isPwaHashedMedia,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'linear-learn-media-v2',
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 86400 },
+            },
+          },
+          {
+            urlPattern: isPwaPublicMedia,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'linear-learn-public-media-v2',
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 200, maxAgeSeconds: 14 * 86400 },
+            },
           },
         ],
       },
@@ -332,6 +408,30 @@ export default defineConfig(({ command, mode }): UserConfig => {
       outDir: 'dist',
       sourcemap: false,
       target: 'es2023',
+      rollupOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'app-initial',
+                tags: ['$initial'],
+                priority: 100,
+                includeDependenciesRecursively: false,
+              },
+              {
+                name: 'common-chrome',
+                test: /[\\/](?:AppearanceSyncHooks|MaintenanceBanner|GuestMigrationRetryBanner|ProductAnalyticsBridge)\.tsx$/,
+                priority: 70,
+              },
+              {
+                name: 'global-search',
+                test: /[\\/]GlobalSearch\.tsx$/,
+                priority: 69,
+              },
+            ],
+          },
+        },
+      },
       chunkSizeWarningLimit: 2500,
     },
   };
