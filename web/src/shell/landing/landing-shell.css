@@ -286,6 +286,28 @@
   display: none;
 }
 
+@media (max-width: 639px), (pointer: coarse) {
+  .lb-header__nav {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .lb-header__pill {
+    min-height: 2.75rem;
+  }
+
+  .lb-header__icon-btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    height: auto;
+  }
+
+  .lb-btn--sm {
+    min-height: 2.75rem;
+  }
+}
+
 @media (max-width: 639px) {
   .lb-header__utilities {
     display: none;
